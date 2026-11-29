@@ -11,7 +11,7 @@ from test_preview_browser import browser, pytestmark  # noqa: F401
 def test_workspaces_and_settings_fit_the_viewport(browser, tmp_path, width, dark):
     browser.command('set', 'viewport', str(width), '812')
     browser.evaluate(f"document.documentElement.classList.toggle('dark', {json.dumps(dark)});true")
-    for workspace in ['dashboard', 'bank', 'import', 'paper', 'records', 'learning', 'qa']:
+    for workspace in ['dashboard', 'bank', 'import', 'paper', 'records', 'learning']:
         browser.evaluate("openSavedPapersModal();true" if workspace == 'records'
                          else f"selectWorkspace('{workspace}', '{workspace}');true")
         browser.settle()

@@ -954,19 +954,15 @@ def healthz():
 
 @app.get("/")
 def read_index():
-    from starhope.ui_settings import community_qa_enabled, render_qa_visibility
-
     index_path = str(STATIC_DIR / "index.html")
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as f:
             html_content = f.read()
-        qa_enabled = community_qa_enabled()
-        html_content = render_qa_visibility(html_content, enabled=qa_enabled)
-        
+
         # Inject dynamic cache-busting version parameter based on file mtime
         js_files = [
             "api.js", "subject-annotations.js", "editor.js", "semantic.js", "ocr.js", "import.js", "book-import.js", "document-import-session.js",
-            "paper.js", "dashboard.js", "learning.js", "workspace.js", "mobile-link.js", "qa-data.js", "qa.js",
+            "paper.js", "dashboard.js", "learning.js", "workspace.js", "mobile-link.js",
         ]
         for js in js_files:
             js_path = str(STATIC_JS_DIR / js)
@@ -986,7 +982,7 @@ def read_index():
         html_content = html_content.replace('/static/favicon.png', f'/static/favicon.png?v={fav_mtime}')
             
         # Inject the token and server_instance_id directly into index.html to bypass any cookie blocking policies
-        token_script = f'<script>window.__localToken = "{LOCAL_TOKEN}"; window.__serverInstanceId = "{SERVER_INSTANCE_ID}"; window.__qaEnabled = {json.dumps(qa_enabled)}; window.__pdfCloudOnly = {json.dumps(PDF_CLOUD_ONLY)}; window.__processingLimits = {json.dumps(public_processing_limits())};</script>'
+        token_script = f'<script>window.__localToken = "{LOCAL_TOKEN}"; window.__serverInstanceId = "{SERVER_INSTANCE_ID}"; window.__pdfCloudOnly = {json.dumps(PDF_CLOUD_ONLY)}; window.__processingLimits = {json.dumps(public_processing_limits())};</script>'
         html_content = html_content.replace('<head>', f'<head>\n    {token_script}')
         html_content = html_content.replace('</body>', '<script src="/static/js/storage-status.js"></script></body>')
             

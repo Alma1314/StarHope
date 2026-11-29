@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const workspaceIds = ['dashboard', 'bank', 'import', 'paper', 'records', 'learning', 'qa'];
+    const workspaceIds = ['dashboard', 'bank', 'import', 'paper', 'records', 'learning'];
 
     function closeWorkspaceDropdown() {
         const menu = document.getElementById('workspaceDropdownMenu');
@@ -48,8 +48,6 @@
     }
 
     window.selectWorkspace = function (workspaceId, workspaceName) {
-        if (workspaceId === 'qa' && window.__qaEnabled === false) return;
-
         document.documentElement.classList.remove('init-ws-dashboard', 'init-ws-paper');
         const previousWorkspace = document.body.dataset.workspace || 'dashboard';
         if (workspaceId !== previousWorkspace) {

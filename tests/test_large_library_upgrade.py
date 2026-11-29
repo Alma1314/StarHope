@@ -103,7 +103,7 @@ metadata['curriculum']['自编教材'] = {'用户历史章节': ['历史自定�
 metadata['upgrade_regression_marker'] = '保留用户自定义配置'
 Path('data_backup/custom_metadata.json').write_text(
     json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-Path('.env').write_text('DEEPSEEK_API_KEY=synthetic-upgrade-test-only\nSTARHOPE_QA_ENABLED=1\n', encoding='utf-8')
+Path('.env').write_text('DEEPSEEK_API_KEY=synthetic-upgrade-test-only\n', encoding='utf-8')
 
 audit = {'scope': ['(1)'], 'evidence_source': '旧题人工核验',
          'evidence': {'excerpt': '保留原证据'}, 'reason': '人工分类依据',
