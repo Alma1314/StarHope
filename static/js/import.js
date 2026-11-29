@@ -2002,29 +2002,56 @@
             if (blockEditorSessionChangeWhileSaving()) {
                 return;
             }
-            if (confirm('确认要在本地库中彻底删除此题目吗？不可恢复！')) {
-                fetch(`/api/questions/${id}`, {
-                    method: 'DELETE'
-                })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.status === 'success') {
-                        showToast('题目已成功删除！');
-                        if (EditorState.questionId === id) {
-                            startNewQuestion();
-                        } else {
-                            loadQuestions();
-                            loadCategories();
-                        }
-                        refreshRelatedDropdown(undefined, {refreshAfterDelete: true});
-                    } else {
-                        showToast(data.message, 'error');
-                    }
-                })
-                .catch(err => {
-                    showToast('删除题目出错: ' + err, 'error');
-                });
+            if (!confirm('确认要在本地库中彻底删除此题目吗？不可恢复！')) {
+                return;
             }
+            const targetId = Number(id);
+            // Refresh every visible surface as soon as the outcome is known so
+            // the deleted card never lingers until a manual page reload.
+            const applyDeletion = () => {
+                if (typeof document.querySelectorAll === 'function') {
+                    document.querySelectorAll('.bank-question-card').forEach(card => {
+                        if (Number(card.dataset && card.dataset.id) === targetId) card.remove();
+                    });
+                }
+                if (Number(EditorState.questionId) === targetId) {
+                    startNewQuestion();
+                } else {
+                    loadQuestions();
+                }
+                loadCategories();
+                refreshRelatedDropdown(undefined, {refreshAfterDelete: true});
+            };
+            const reconcileBank = () => {
+                // The outcome is unknown or failed; the delete may already have
+                // committed server-side, so resynchronize with the source of truth.
+                loadQuestions();
+                loadCategories();
+            };
+            fetch(`/api/questions/${targetId}`, {
+                method: 'DELETE'
+            })
+            .then(async response => {
+                let data = null;
+                try { data = await response.json(); } catch (_) { data = null; }
+                if (response.ok && data && data.status === 'success') {
+                    applyDeletion();
+                    showToast('题目已成功删除！');
+                    return;
+                }
+                if (response.status === 404) {
+                    applyDeletion();
+                    showToast('该题已不存在，题库列表已刷新', 'info');
+                    return;
+                }
+                const reason = (data && (data.detail || data.message)) || `HTTP ${response.status}`;
+                showToast('删除题目失败: ' + reason, 'error');
+                reconcileBank();
+            })
+            .catch(err => {
+                showToast('删除题目出错: ' + err, 'error');
+                reconcileBank();
+            });
         }
 
         // Toggle Paper Analysis reveal

@@ -109,7 +109,7 @@ const dropdown = elements.editRelatedQuestion;
 Object.defineProperty(dropdown, 'innerHTML', {set() {this.value = ''; this.options = [];}});
 dropdown.appendChild = function(option) {this.options.push(option); if (option.selected) this.value = String(option.value);};
 Object.defineProperty(dropdown, 'selectedIndex', {get() {return this.options.findIndex(o => String(o.value) === this.value);}});
-const document = {getElementById: id => elements[id] || null, createElement: () => makeElement('')};
+const document = {getElementById: id => elements[id] || null, createElement: () => makeElement(''), querySelectorAll: () => []};
 const getTypeText = () => '';
 const showToast = () => {};
 const localStorage = {getItem: () => ''};
@@ -309,5 +309,70 @@ function checkAndSwitch(action) {action();}
   invalidatePendingQuestionDetailLoad();
   assert.equal(secondSignal.aborted, true, 'new question or draft cancels detail GET');
   assert.equal(questionDetailLoading, false);
+})().catch(error => {process.stderr.write(String(error.stack)); process.exitCode = 1;});
+""")
+
+
+def test_question_deletion_refreshes_bank_without_manual_reload():
+    imports = (ROOT / "static/js/import.js").read_text()
+    deletion = imports[imports.index("function deleteQuestion(id)"):imports.index("// Toggle Paper Analysis reveal")]
+    _run_node(r"""
+const assert = require('node:assert/strict');
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const settle = async () => {await flush(); await flush();};
+let toasts = [], loads = 0, categories = 0, related = 0, started = 0;
+const showToast = (message, type) => toasts.push([message, type || 'success']);
+function blockEditorSessionChangeWhileSaving() {return false;}
+function loadQuestions() {loads += 1;}
+function loadCategories() {categories += 1;}
+function startNewQuestion() {started += 1;}
+function refreshRelatedDropdown(_value, _options) {related += 1;}
+let EditorState = {questionId: 17};
+let cards = [];
+const document = {querySelectorAll: () => cards};
+const confirm = () => true;
+const makeCard = () => ({dataset: {id: '50'}, removed: false, remove() {this.removed = true;}});
+const response = (status, body) => ({ok: status >= 200 && status < 300, status, json: async () => body});
+let fetch = async () => response(200, {status: 'success'});
+""" + deletion + r"""
+(async () => {
+  // Success: the card is dropped and every visible surface refreshes at once.
+  cards = [makeCard()];
+  fetch = async () => response(200, {status: 'success'});
+  deleteQuestion(50); await settle();
+  assert.equal(cards[0].removed, true, 'deleted card is removed without manual reload');
+  assert.equal(loads, 1); assert.equal(categories, 1); assert.equal(related, 1); assert.equal(started, 0);
+  assert.deepEqual(toasts.at(-1), ['题目已成功删除！', 'success']);
+
+  // 404 means another editor/tab already deleted it: still drop and refresh.
+  cards = [makeCard()]; toasts = []; loads = categories = related = started = 0;
+  fetch = async () => response(404, {detail: '未找到对应的题目'});
+  deleteQuestion(50); await settle();
+  assert.equal(cards[0].removed, true);
+  assert.equal(loads, 1); assert.equal(categories, 1);
+  assert.match(toasts.at(-1)[0], /已不存在/);
+
+  // A real failure keeps the card, shows the server detail, and resyncs.
+  cards = [makeCard()]; toasts = []; loads = categories = related = started = 0;
+  fetch = async () => response(400, {detail: '删除题目失败: 数据库忙'});
+  deleteQuestion(50); await settle();
+  assert.equal(cards[0].removed, false);
+  assert.equal(loads, 1); assert.equal(categories, 1);
+  assert.match(toasts.at(-1)[0], /数据库忙/);
+  assert.equal(toasts.at(-1)[1], 'error');
+
+  // An unknown/lost response must reconcile instead of silently leaving stale UI.
+  cards = [makeCard()]; toasts = []; loads = categories = related = started = 0;
+  fetch = async () => {throw new Error('network down');};
+  deleteQuestion(50); await settle();
+  assert.equal(loads, 1); assert.equal(categories, 1);
+  assert.match(toasts.at(-1)[0], /删除题目出错/);
+
+  // Deleting the question open in the editor resets it as well.
+  EditorState = {questionId: 50};
+  cards = [makeCard()]; toasts = []; loads = categories = related = started = 0;
+  fetch = async () => response(200, {status: 'success'});
+  deleteQuestion(50); await settle();
+  assert.equal(started, 1); assert.equal(loads, 0); assert.equal(categories, 1);
 })().catch(error => {process.stderr.write(String(error.stack)); process.exitCode = 1;});
 """)
