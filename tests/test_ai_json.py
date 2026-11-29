@@ -198,6 +198,10 @@ def test_updated_prompts_cover_symbol_safety_and_default_difficulty_rules():
         import_prompt = build_import_parse_system_prompt(curriculum, fmt)
         assert '`difficulty` 完整可选值为 `normal`、`easy_error`、`challenge`、`qiangji`' in import_prompt
         assert '统一填 `"normal"`' in import_prompt
+    for generate_answers in (False, True):
+        pdf_prompt = build_pdf_parse_system_prompt(curriculum, generate_answers)
+        assert "难度 `difficulty`（normal / easy_error / challenge / qiangji）" in pdf_prompt
+        assert "没有充分依据判定为易错、压轴或强基题时统一填 `normal`" in pdf_prompt
 
     solve_system, _ = build_ai_solve_prompts("detailed_answer", "求证平行四边形性质")
     assert r"\wideparen{AB}" in solve_system
