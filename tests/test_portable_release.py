@@ -97,7 +97,7 @@ def test_intel_macos_is_rejected_by_runtime_and_source_launchers(monkeypatch, tm
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX entry points")
-@pytest.mark.parametrize("name", ["StarHope.command", "StarHope.sh", "启动题库系统.command", "scripts/upgrade_portable.sh"])
+@pytest.mark.parametrize("name", ["StarHope.command", "StarHope.sh", "scripts/upgrade_portable.sh"])
 def test_shell_entry_points_reject_intel_macos_before_start_or_upgrade(tmp_path, name):
     root = tmp_path / "app"
     target = root / name
@@ -168,6 +168,51 @@ def test_launchers_are_thin_and_stage_with_windows_line_endings(tmp_path):
     if os.name != "nt":
         for name in ("StarHope.command", "StarHope.sh", "scripts/upgrade_portable.sh"):
             assert (tmp_path / name).stat().st_mode & 0o111
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX shell dispatch; Windows has native CI")
+@pytest.mark.parametrize('mode', ['source-uv', 'source-venv', 'portable', 'incomplete-portable'])
+def test_unified_starhope_shell_selects_environment_and_preserves_arguments(tmp_path, mode):
+    root = tmp_path / '中文 空格 题库'; root.mkdir()
+    shutil.copy2(ROOT / 'StarHope.sh', root / 'StarHope.sh')
+    fake_bin = tmp_path / 'bin'; fake_bin.mkdir()
+    uname = fake_bin / 'uname'
+    uname.write_text('#!/bin/sh\ncase "$1" in -s) echo Linux;; -m) echo x86_64;; esac\n')
+    uname.chmod(0o755)
+    target = root / ('runtime/linux-x64/python/bin/python3.14' if 'portable' in mode else
+                     '.venv/bin/python' if mode == 'source-uv' else 'venv/bin/python')
+    target.parent.mkdir(parents=True)
+    if mode != 'incomplete-portable':
+        target.write_text('''#!/bin/sh
+if [ "$1" = "-c" ]; then exit 0; fi
+printf '%s\\n' "$@" > "$LAUNCH_TEST_ARGS"
+printf '%s' "${STARHOPE_PORTABLE_RUNTIME:-unset}" > "$LAUNCH_TEST_MODE"
+exit 7
+''')
+        target.chmod(0o755)
+    args, flag = tmp_path / 'args', tmp_path / 'mode'
+    environment = {**os.environ, 'PATH': str(fake_bin) + os.pathsep + os.defpath,
+        'STARHOPE_NO_PAUSE': '1', 'STARHOPE_PORTABLE_RUNTIME': '1',
+        'LAUNCH_TEST_ARGS': str(args), 'LAUNCH_TEST_MODE': str(flag)}
+    result = subprocess.run(['sh', str(root / 'StarHope.sh'), '--check-write-access', 'with space'],
+        cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=10)
+    if mode == 'incomplete-portable':
+        assert result.returncode == 1 and '[E_RUNTIME]' in result.stderr
+        assert not args.exists()
+    else:
+        assert result.returncode == 7
+        expected = 'scripts.portable_launcher' if mode == 'portable' else 'scripts.local_launcher'
+        assert args.read_text().splitlines() == ['-B', '-m', expected, '--check-write-access', 'with space']
+        assert flag.read_text() == ('1' if mode == 'portable' else 'unset')
+    assert not (root / 'starhope.db').exists()
+
+
+def test_only_starhope_launchers_are_kept_and_release_guards_exclude_uv_environment():
+    assert not (ROOT / '启动题库系统.bat').exists()
+    assert not (ROOT / '启动题库系统.command').exists()
+    assert build_release.WINDOWS_LAUNCHER_NAME == 'StarHope.bat'
+    assert build_release._release_path_violation('.venv/pyvenv.cfg')
+    assert '.venv' in build_release.OVERLAY_PROTECTED_PATHS
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX lock semantics")

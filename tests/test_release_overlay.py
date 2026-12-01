@@ -18,7 +18,7 @@ def _write(root: Path, relative: str, content: bytes | str) -> Path:
 
 def _manifest_bytes(root: Path, platform: str, paths: list[str], version: str) -> bytes:
     required = ["main.py", "scripts/release_overlay.py"]
-    required.append("启动题库系统.command" if platform == "macos" else "启动题库系统.bat")
+    required.append("StarHope.command" if platform == "macos" else "StarHope.bat")
     if platform == "windows-x64":
         required.extend(("python/python.exe", "scripts/windows_launcher.py"))
     paths = list(dict.fromkeys([*paths, *required]))
@@ -343,6 +343,17 @@ def test_missing_release_manifest_is_rejected(tmp_path):
 
 def test_windows_overlay_requires_launcher_helper():
     assert "scripts/windows_launcher.py" in release_overlay.REQUIRED_FILES["windows-x64"]
+
+
+def test_historical_chinese_launcher_manifest_is_readable_but_not_a_new_release(tmp_path):
+    previous = _manifest_bytes(tmp_path, 'macos', [], '3.1.0').decode().replace('StarHope.command', '启动题库系统.command')
+    path = tmp_path / 'installed-release-manifest.json'
+    path.write_text(previous)
+    _, entries, _ = release_overlay._load_manifest(path, 'macos', 'historical', current_release=False)
+    assert '启动题库系统.command' in entries
+    assert release_overlay._is_protected(Path('.venv/pyvenv.cfg'))
+    with pytest.raises(release_overlay.ReleaseOverlayError, match='required application'):
+        release_overlay._load_manifest(path, 'macos', 'incoming')
 
 
 def test_windows_upgrade_accepts_pre_219_installed_manifest(tmp_path):

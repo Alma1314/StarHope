@@ -17,6 +17,7 @@ StarHope 便携包升级
 - data_backup/
 - static/uploads/
 - .system_generated/
+- .venv/ / venv/（源码环境）
 
 确认新版正常后，可以删除 data_backup/upgrade-* 下的旧备份与 applied.zip。
 
@@ -27,3 +28,6 @@ StarHope 便携包升级
 4. 回退时先关闭服务，再换回旧文件夹或备份。不要用旧版程序打开已经由新版本迁移过的数据库。
 
 Windows / macOS / Linux 便携包均内置对应平台的 Python 3.14.10 运行时，无需另行安装 Python。
+
+源码运行同样使用上述 StarHope 启动入口；没有 runtime/ 时使用本机 Python 3.14 和项目 .venv / venv。
+旧版已发布包的中文名启动文件按对应 Release 说明使用，新源码与新包不再提供该入口。

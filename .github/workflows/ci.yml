@@ -149,7 +149,7 @@ jobs:
           )
           New-Item -ItemType Directory -Path $testRoot | Out-Null
           Expand-Archive -LiteralPath $archive -DestinationPath $testRoot
-          $launcher = Join-Path $testRoot '启动题库系统.bat'
+          $launcher = Join-Path $testRoot 'StarHope.bat'
           $statePath = Join-Path $testRoot '.system_generated\server-state.json'
           $env:STARHOPE_NO_PAUSE = '1'
           $env:STARHOPE_NO_BROWSER = '1'
@@ -263,7 +263,9 @@ jobs:
       - name: Parse macOS launcher
         if: runner.os == 'macOS'
         shell: bash
-        run: bash -n '启动题库系统.command'
+        run: |
+          sh -n StarHope.command
+          sh -n StarHope.sh
       - name: Install macOS external storage test dependencies
         if: runner.os == 'macOS'
         run: uv pip install --system ".[dev]"

@@ -32,10 +32,10 @@ HISTORICAL_TOMBSTONES = frozenset({
     "static/test_uploads/tmp/pdf_page_test-force-ocr-task_0.png",
 })
 REQUIRED_FILES = {
-    "macos": {"main.py", "scripts/release_overlay.py", "启动题库系统.command"},
+    "macos": {"main.py", "scripts/release_overlay.py", "StarHope.command"},
     "windows-x64": {
         "main.py", "scripts/release_overlay.py", "scripts/windows_launcher.py",
-        "启动题库系统.bat", "python/python.exe",
+        "StarHope.bat", "python/python.exe",
     },
 }
 DATABASE_SUFFIXES = (
@@ -108,7 +108,8 @@ def _is_protected(relative, extra=()):
     folded = PurePosixPath(*(part.casefold() for part in relative.parts))
     roots = {
         PurePosixPath(*(part.casefold() for part in path.parts))
-        for path in (*HARD_PROTECTED_PATHS, *extra)
+        # Old manifests did not declare uv's .venv; it is still always protected.
+        for path in (*HARD_PROTECTED_PATHS, *extra, PurePosixPath(".venv"))
     }
     return _under(folded, roots)
 

@@ -297,18 +297,21 @@ def prepare_python(root: Path) -> tuple[Path, Path | None]:
     if os.environ.get("STARHOPE_PORTABLE_RUNTIME") == "1":
         # The portable launcher already selected a self-contained interpreter.
         return Path(sys.executable), None
-    if sys.platform != "darwin":
+    if sys.platform == "win32":
         # Windows BAT already selects the embedded interpreter or source venv.
         return Path(sys.executable), None
-    from scripts.portable_launcher import runtime_target
-    try:
-        runtime_target()
-    except RuntimeError as exc:
-        raise LauncherError(str(exc)) from exc
+    if sys.platform == "darwin":
+        from scripts.portable_launcher import runtime_target
+        try:
+            runtime_target()
+        except RuntimeError as exc:
+            raise LauncherError(str(exc)) from exc
     python = root / "venv" / "bin" / "python"
-    supported = "import sys;raise SystemExit(0 if sys.version_info[:2] == (3,14) else 1)"
-    if python.is_file() and environment_works(python, supported, root):
-        return python, None
+    supported = ("import sys,platform;raise SystemExit(0 if sys.version_info[:2] == (3,14) "
+                 "and (sys.platform != 'darwin' or platform.machine().lower() in {'arm64','aarch64'}) else 1)")
+    for candidate in (root / ".venv" / "bin" / "python", python):
+        if candidate.is_file() and environment_works(candidate, supported, root):
+            return candidate, None
     backup = None
     venv = root / "venv"
     if venv.exists():
@@ -346,8 +349,10 @@ def ensure_dependencies(root: Path, python: Path) -> None:
     if installed == digest and environment_works(python, IMPORT_CHECK, root):
         return
     print("正在安装或更新项目需要的依赖包（需要联网）...")
-    run_checked([str(python), "-m", "pip", "install", "--disable-pip-version-check",
-                 str(root)], root, "依赖安装失败，请检查网络后重试")
+    uv = shutil.which("uv")
+    install = ([uv, "pip", "install", "--python", str(python), str(root)] if uv else
+               [str(python), "-m", "pip", "install", "--disable-pip-version-check", str(root)])
+    run_checked(install, root, "依赖安装失败，请检查网络后重试")
     run_checked([str(python), "-c", IMPORT_CHECK], root, "依赖包仍无法正常导入")
     # This cache is a convenience, not a prerequisite for running the app.
     with contextlib.suppress(OSError):

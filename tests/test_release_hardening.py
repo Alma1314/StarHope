@@ -654,12 +654,12 @@ def _make_minimal_macos_tree(root):
         "static/index.html",
         *build_release.MOBILE_REQUIRED_FILES,
         "static/uploads/.gitkeep",
-        "启动题库系统.command",
+        "StarHope.command",
     ):
         path = root / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("safe\n", encoding="utf-8")
-    (root / "启动题库系统.command").chmod(0o755)
+    (root / "StarHope.command").chmod(0o755)
 
 
 def test_release_copy_excludes_internal_tools_and_preserves_runtime_imports(
@@ -669,7 +669,7 @@ def test_release_copy_excludes_internal_tools_and_preserves_runtime_imports(
     staged = tmp_path / "staged"
     for relative_path in (
         *build_release.ROOT_FILE_ALLOWLIST,
-        "启动题库系统.command",
+        "StarHope.command",
         "scripts/__init__.py",
         "scripts/backup.py",
         "scripts/restore.py",
@@ -739,7 +739,7 @@ def test_release_copy_excludes_internal_tools_and_preserves_runtime_imports(
         path.write_text(json.dumps(curriculum, ensure_ascii=False), encoding="utf-8")
 
     monkeypatch.setattr(build_release, "BASE_DIR", str(source))
-    build_release.copy_app_files(staged, "启动题库系统.command")
+    build_release.copy_app_files(staged, "StarHope.command")
 
     for relative_path in (*INTERNAL_TOOL_MODULE_PATHS, *NON_RUNTIME_RELEASE_SCRIPT_PATHS):
         assert not (staged / relative_path).exists(), relative_path
@@ -970,7 +970,7 @@ def test_finished_archive_crc_manifest_and_sidecar(tmp_path):
         staging,
         str(tmp_path / "StarHope-macOS"),
         "macos",
-        "启动题库系统.command",
+        "StarHope.command",
     )
     checksum_path = Path(archive_path + ".sha256")
     assert checksum_path.is_file()
@@ -979,7 +979,7 @@ def test_finished_archive_crc_manifest_and_sidecar(tmp_path):
     )
     with zipfile.ZipFile(archive_path, "r") as archive:
         names = {info.filename.rstrip("/") for info in archive.infolist()}
-        launcher = archive.getinfo("启动题库系统.command")
+        launcher = archive.getinfo("StarHope.command")
     assert {"main.py", "覆盖升级说明.txt", "RELEASE-MANIFEST.json"}.issubset(names)
     assert not any(name.startswith("StarHope-") for name in names)
     if launcher.create_system == 3:
@@ -1004,7 +1004,7 @@ def test_finished_archive_rejects_documentation_and_test_artifacts(
         staging,
         str(tmp_path / "StarHope-macOS"),
         "macos",
-        "启动题库系统.command",
+        "StarHope.command",
     )
     with zipfile.ZipFile(archive_path, "a") as archive:
         archive.writestr(forbidden_path, b"must not ship")
@@ -1012,7 +1012,7 @@ def test_finished_archive_rejects_documentation_and_test_artifacts(
     with pytest.raises(RuntimeError, match="forbidden artifacts"):
         build_release.verify_zip_archive(
             archive_path,
-            {"RELEASE-MANIFEST.json", "main.py", "启动题库系统.command"},
+            {"RELEASE-MANIFEST.json", "main.py", "StarHope.command"},
         )
 
 
@@ -1026,7 +1026,7 @@ def test_finished_archive_rejects_internal_tool_files_and_directories(
         staging,
         str(tmp_path / "StarHope-macOS"),
         "macos",
-        "启动题库系统.command",
+        "StarHope.command",
     )
     with zipfile.ZipFile(archive_path, "a") as archive:
         archive.writestr(forbidden_path, b"" if forbidden_path.endswith("/") else b"must not ship\n")
@@ -1035,7 +1035,7 @@ def test_finished_archive_rejects_internal_tool_files_and_directories(
     with pytest.raises(RuntimeError, match="forbidden artifacts"):
         build_release.verify_zip_archive(
             archive_path,
-            {"RELEASE-MANIFEST.json", "main.py", "启动题库系统.command"},
+            {"RELEASE-MANIFEST.json", "main.py", "StarHope.command"},
         )
 
 
@@ -1058,7 +1058,7 @@ def test_failed_final_verification_removes_archive_and_checksum(
             staging,
             str(archive_stem),
             "macos",
-            "启动题库系统.command",
+            "StarHope.command",
         )
 
     assert not archive_stem.with_suffix(".zip").exists()
@@ -1079,7 +1079,7 @@ def test_failed_release_preflight_also_removes_stale_outputs(tmp_path):
             staging,
             str(archive_stem),
             "macos",
-            "启动题库系统.command",
+            "StarHope.command",
         )
 
     assert not archive.exists()
@@ -1175,7 +1175,7 @@ def test_finished_archive_rejects_crc_valid_member_tampering(tmp_path):
             staging,
             str(tmp_path / "StarHope-macOS"),
             "macos",
-            "启动题库系统.command",
+            "StarHope.command",
         )
     )
     rewritten = tmp_path / "tampered.zip"
@@ -1195,7 +1195,7 @@ def test_finished_archive_rejects_crc_valid_member_tampering(tmp_path):
     with pytest.raises(RuntimeError, match="SHA-256 does not match manifest"):
         build_release.verify_zip_archive(
             rewritten,
-            {"RELEASE-MANIFEST.json", "main.py", "启动题库系统.command"},
+            {"RELEASE-MANIFEST.json", "main.py", "StarHope.command"},
         )
 
 
@@ -1207,7 +1207,7 @@ def test_finished_macos_archive_rejects_non_executable_launcher(tmp_path):
             staging,
             str(tmp_path / "StarHope-macOS"),
             "macos",
-            "启动题库系统.command",
+            "StarHope.command",
         )
     )
     rewritten = tmp_path / "non-executable.zip"
@@ -1219,7 +1219,7 @@ def test_finished_macos_archive_rejects_non_executable_launcher(tmp_path):
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = source_info.create_system
             info.external_attr = source_info.external_attr
-            if info.filename == "启动题库系统.command":
+            if info.filename == "StarHope.command":
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
             target.writestr(info, source.read(source_info.filename))
@@ -1227,7 +1227,7 @@ def test_finished_macos_archive_rejects_non_executable_launcher(tmp_path):
     with pytest.raises(RuntimeError, match="launcher is not executable"):
         build_release.verify_zip_archive(
             rewritten,
-            {"RELEASE-MANIFEST.json", "main.py", "启动题库系统.command"},
+            {"RELEASE-MANIFEST.json", "main.py", "StarHope.command"},
         )
 
 
@@ -1240,8 +1240,8 @@ def test_static_release_allowlist_excludes_uploads_and_test_assets():
 
 
 def test_launchers_use_shared_environment_and_startup_flow():
-    mac = (PROJECT_ROOT / "启动题库系统.command").read_text(encoding="utf-8")
-    windows = (PROJECT_ROOT / "启动题库系统.bat").read_text(encoding="utf-8")
+    mac = (PROJECT_ROOT / "StarHope.command").read_text(encoding="utf-8")
+    windows = (PROJECT_ROOT / "StarHope.bat").read_text(encoding="utf-8")
     shared = (PROJECT_ROOT / "scripts/local_launcher.py").read_text(encoding="utf-8")
     assert "scripts.local_launcher" in mac
     assert "scripts.windows_launcher" in windows

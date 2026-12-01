@@ -133,7 +133,7 @@ def test_bootstrap_preflight_runs_without_application_or_database_imports(tmp_pa
     assert not (root / "venv").exists()
     assert not (root / ".system_generated" / "launcher.lock").exists()
     assert not (root / ".system_generated" / "server.log").exists()
-    batch = (source_root / "启动题库系统.bat").read_bytes()
+    batch = (source_root / "StarHope.bat").read_bytes()
     assert batch.isascii()
     assert b"\n" not in batch.replace(b"\r\n", b"")
     preflight = batch.index(b"%BOOTSTRAP_CMD% -B -m scripts.windows_launcher --check-write-access")
@@ -255,6 +255,94 @@ def test_mac_rebuild_failure_restores_existing_venv(tmp_path, monkeypatch):
     with pytest.raises(launcher.LauncherError):
         launcher.prepare_python(tmp_path)
     assert (venv / "keep.txt").read_text() == "old environment"
+
+
+@pytest.mark.parametrize('folder', ['.venv', 'venv'])
+def test_posix_source_reuses_existing_project_environment(tmp_path, monkeypatch, folder):
+    monkeypatch.delenv('STARHOPE_PORTABLE_RUNTIME', raising=False)
+    monkeypatch.setattr(launcher.sys, 'platform', 'linux')
+    if os.name == 'nt':
+        pytest.skip('POSIX environment selection')
+    python = tmp_path / folder / 'bin/python'
+    python.parent.mkdir(parents=True); python.touch()
+    monkeypatch.setattr(launcher, 'environment_works', lambda *_: True)
+    monkeypatch.setattr(launcher, 'run_checked', lambda *_: pytest.fail('existing environment was rebuilt'))
+    assert launcher.prepare_python(tmp_path) == (python, None)
+
+
+@pytest.mark.parametrize('uv', ['/fixture/uv', None])
+def test_source_install_uses_available_uv_or_pip(tmp_path, monkeypatch, uv):
+    monkeypatch.delenv('STARHOPE_PORTABLE_RUNTIME', raising=False)
+    (tmp_path / 'pyproject.toml').write_text('[project]\n')
+    monkeypatch.setattr(launcher.shutil, 'which', lambda _: uv)
+    monkeypatch.setattr(launcher, 'environment_works', lambda *_: False)
+    commands = []
+    monkeypatch.setattr(launcher, 'run_checked', lambda command, *_: commands.append(command))
+    python = tmp_path / '.venv/bin/python'
+    launcher.ensure_dependencies(tmp_path, python)
+    assert commands[0] == ([uv, 'pip', 'install', '--python', str(python), str(tmp_path)] if uv else
+        [str(python), '-m', 'pip', 'install', '--disable-pip-version-check', str(tmp_path)])
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='actual POSIX source entry; BAT is exercised by Windows CI')
+def test_unified_source_entry_starts_reuses_and_normally_restarts_isolated_service(tmp_path):
+    import socket
+    import time
+    import urllib.request
+    from scripts import build_release
+    from starhope import __version__
+    root = tmp_path / '源码 中文 空格'
+    build_release.copy_app_files(root, ('StarHope.sh', 'StarHope.command'))
+    # A private venv borrows installed libraries through .pth; any accidental
+    # dependency repair can only write this disposable environment.
+    import site
+    python = root / '.venv/bin/python'
+    subprocess.run([sys.executable, '-m', 'venv', '--without-pip', str(root / '.venv')],
+        check=True, capture_output=True, timeout=20)
+    libraries = subprocess.check_output([str(python), '-c', 'import site;print(site.getsitepackages()[0])'], text=True).strip()
+    (Path(libraries) / 'starhope-test-libraries.pth').write_text('\n'.join(site.getsitepackages()) + '\n')
+    state = root / '.system_generated'; state.mkdir()
+    (state / 'dependencies.sha256').write_text(hashlib.sha256((root / 'pyproject.toml').read_bytes()).hexdigest())
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0)); port = sock.getsockname()[1]
+    environment = {**os.environ, 'STARHOPE_PORT': str(port), 'STARHOPE_NO_BROWSER': '1',
+        'STARHOPE_NO_PAUSE': '1', 'UV_OFFLINE': '1', 'PIP_NO_INDEX': '1'}
+    environment.pop('PYTHONPATH', None)
+    environment.pop('STARHOPE_PORTABLE_RUNTIME', None)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    base = f'http://127.0.0.1:{port}'
+    def read(route):
+        with opener.open(base + route, timeout=2) as response:
+            return json.load(response)
+    def start(name):
+        result = subprocess.run(['sh', str(root / name)], cwd=tmp_path, env=environment,
+            capture_output=True, text=True, timeout=45)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert read('/healthz')['ready']
+        assert read('/api/version')['current_version'] == __version__
+        return read('/healthz')['server_instance_id']
+    def stop():
+        try:
+            instance = read('/healthz')['server_instance_id']
+        except OSError:
+            return
+        token = (state / 'local_token').read_text().strip()
+        req = urllib.request.Request(base + '/api/shutdown', method='POST',
+            headers={'X-Local-Token': token, 'X-StarHope-Launch-ID': instance})
+        with opener.open(req, timeout=2) as response:
+            assert response.status == 200
+        deadline = time.monotonic() + 10
+        while launcher.runtime_is_busy(root) and time.monotonic() < deadline:
+            time.sleep(.1)
+        assert not launcher.runtime_is_busy(root)
+    try:
+        first = start('StarHope.sh')
+        assert start('StarHope.command') == first
+        stop()
+        assert start('StarHope.sh') != first
+    finally:
+        stop()
+    assert not (root / '.env').exists()
 
 
 def test_failure_keeps_service_log_and_does_not_kill_child(tmp_path, monkeypatch, capsys):

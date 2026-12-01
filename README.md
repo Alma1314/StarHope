@@ -200,7 +200,9 @@ $\ce{CH3-CH2-OH}$
 如果您不熟悉命令行或 Python 环境，请直接前往 [**V3.1.0 发布页面**](https://github.com/Alma1314/StarHope/releases/tag/V3.1.0)，在 Assets 中下载对应系统的 ZIP 附件并**完整解压**：
 
 * **Windows 用户**：使用 Windows 10/11 x64，下载 [`StarHope-Windows-x64.zip`](https://github.com/Alma1314/StarHope/releases/download/V3.1.0/StarHope-Windows-x64.zip)（内置完整 Python 3.14.10 与应用本地 VC++ 运行时，无需另行安装），完整解压后双击 **`启动题库系统.bat`**。
-* **macOS 用户**：下载 [`StarHope-macOS.zip`](https://github.com/Alma1314/StarHope/releases/download/V3.1.0/StarHope-macOS.zip)。**当前源码和后续 macOS 包仅支持 Apple Silicon、macOS 14+ 与原生 arm64 Python 3.14**（不内置 Python；已有下载版以对应 Release 说明为准）。首次准备或修复项目隔离环境 `venv` 时需保持联网，随后双击 **`启动题库系统.command`**。
+* **macOS 用户**：下载 [`StarHope-macOS.zip`](https://github.com/Alma1314/StarHope/releases/download/V3.1.0/StarHope-macOS.zip)，旧包双击 **`启动题库系统.command`**；Python 安装和首次环境准备按该 Release 说明操作。当前源码和后续 macOS 包仅支持 Apple Silicon、macOS 14+；源码启动要求原生 arm64 Python 3.14，新便携构建使用包内运行时。
+
+**启动入口统一（当前源码与新构建）**：Windows 使用 `StarHope.bat`，macOS 使用 `StarHope.command`，Linux 使用 `StarHope.sh`。同一入口自动识别便携包的 `runtime/`、旧版 Windows 的 `python/` 或源码环境；优先使用已有 `.venv` / `venv`，源码依赖优先通过已安装的 uv 补齐，无 uv 时使用 pip。便携运行时不完整会明确报错，不回退系统 Python。上述 V3.1.0 已发布包仍按旧包文件名操作，当前源码不再提供中文名启动文件。
 
 两个启动器会自动检查 Python 与依赖；若题库服务已在运行，会直接打开网页，无需先关闭再重开。端口冲突或启动失败时会直接显示具体原因与服务日志。
 
@@ -211,7 +213,7 @@ $\ce{CH3-CH2-OH}$
 1. **克隆项目**：
    ```bash
    git clone https://github.com/Alma1314/StarHope.git
-   cd math-question-bank
+   cd StarHope
    ```
 
 2. **安装依赖**（当前源码要求 Python 3.14）：
@@ -221,8 +223,9 @@ $\ce{CH3-CH2-OH}$
    参与开发或运行测试时，改用 `uv sync --extra dev`；随后用 `uv run python -m pytest tests/` 运行测试。依赖版本锁定于 `pyproject.toml` 与 `uv.lock`，升级时请同步更新锁文件并验证。未安装 uv 时，可先执行 `python -m pip install uv`。
 
 3. **启动项目**：
-   * **Mac 用户**：双击 **`启动题库系统.command`**
-   * **Windows 用户**：双击 **`启动题库系统.bat`**
+   * **Mac 用户**：双击 **`StarHope.command`**
+   * **Windows 用户**：双击 **`StarHope.bat`**
+   * **Linux 用户**：运行 `./StarHope.sh`
    * **命令行启动**：运行 `python -m uvicorn main:app --reload`，浏览器访问 `http://127.0.0.1:8000`
 
    **V3.0.3 启动器**：双击启动器默认使用 8000，并优先复用本目录已运行的题库；更新后旧服务未关闭时，会打开旧服务或提示先在原网页正常关闭，不另开一份。若端口被其他应用占用，启动器会建议可用端口，明确输入 `y` 后才切换并记住，下次优先使用记住的地址。可用环境变量 `STARHOPE_PORT` 固定端口；直接运行 Uvicorn 仍须使用 `--port`。浏览器草稿、选题篮及未保存的卷面信息按地址保存，换端口不会自动搬迁，原数据仍留在原浏览器、原地址；切换前请先保存需要保留的工作。

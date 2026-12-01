@@ -185,6 +185,7 @@ INTERNAL_TOOL_RELEASE_PATHS = frozenset({
     "scripts/build_release.py",
 })
 FORBIDDEN_RELEASE_PARTS = {
+    ".venv",
     ".DS_Store",
     ".git",
     ".github",
@@ -226,6 +227,7 @@ DEPENDENCY_TEST_PATHS = (
     Path("greenlet", "tests"),
 )
 OVERLAY_PROTECTED_PATHS = (
+    ".venv",
     ".env",
     ".system_generated",
     "data_backup",
@@ -247,7 +249,7 @@ OVERLAY_MANAGED_ROOTS = (
     "static",
     "templates",
 )
-WINDOWS_LAUNCHER_NAME = "启动题库系统.bat"
+WINDOWS_LAUNCHER_NAME = "StarHope.bat"
 WINDOWS_LAUNCHER_HELPER = "scripts/windows_launcher.py"
 
 
@@ -900,7 +902,7 @@ def validate_portable_tree(root):
         raise RuntimeError(f"portable staging tree is missing required files: {missing}")
     forbidden = (
         "starhope.db", "starhope.db-wal", "starhope.db-shm", ".env",
-        ".system_generated", "data_backup", "venv",
+        ".system_generated", "data_backup", "venv", ".venv",
     )
     present = [name for name in forbidden if (root / name).exists()]
     if present:
@@ -1020,7 +1022,7 @@ def _release_path_violation(relative_path):
         return "local runtime state"
     if name == "data_backup" or name.startswith("data_backup/"):
         return "local backups and metadata"
-    if name == "venv" or name.startswith("venv/"):
+    if name in {"venv", ".venv"} or name.startswith(("venv/", ".venv/")):
         return "local virtual environment"
     if name == "static/uploads" or name.startswith("static/uploads/"):
         return "user uploads"
@@ -1032,9 +1034,9 @@ def _release_path_violation(relative_path):
 def _overlay_managed_roots(platform_name):
     roots = list(OVERLAY_MANAGED_ROOTS)
     if platform_name == "windows-x64":
-        roots.extend(("启动题库系统.bat", "python"))
+        roots.extend(("StarHope.bat", "python"))
     elif platform_name == "macos":
-        roots.append("启动题库系统.command")
+        roots.append("StarHope.command")
     else:
         raise RuntimeError(f"unknown release platform: {platform_name}")
     return roots
@@ -1172,12 +1174,12 @@ def assert_release_tree_clean(root, platform_name):
                 "python/_sqlite3.pyd",
                 *(f"python/{name}" for name in MSVC_RUNTIME_DLLS),
                 f"python/{MSVC_RUNTIME_NOTICE_NAME}",
-                "启动题库系统.bat",
+                "StarHope.bat",
                 WINDOWS_LAUNCHER_HELPER,
             }
         )
     elif platform_name == "macos":
-        required.add("启动题库系统.command")
+        required.add("StarHope.command")
     else:
         raise RuntimeError(f"unknown release platform: {platform_name}")
 
@@ -1439,7 +1441,7 @@ def verify_zip_archive(zip_path, required_members):
             raise RuntimeError("finished release overlay contract is invalid")
 
         if manifest.get("platform") == "macos":
-            launcher_info = file_infos.get("启动题库系统.command")
+            launcher_info = file_infos.get("StarHope.command")
             if launcher_info is None:
                 raise RuntimeError("finished macOS release has no launcher")
             unix_mode = launcher_info.external_attr >> 16

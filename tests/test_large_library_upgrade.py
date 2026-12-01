@@ -48,8 +48,8 @@ def portable_source_trees(tmp_path_factory):
     root = tmp_path_factory.mktemp("starhope-portable-source")
     trees = {}
     for platform, launcher in (
-        ("macos", "启动题库系统.command"),
-        ("windows-x64", "启动题库系统.bat"),
+        ("macos", "StarHope.command"),
+        ("windows-x64", "StarHope.bat"),
     ):
         tree = root / platform
         build_release.copy_app_files(tree, launcher)
