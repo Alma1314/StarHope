@@ -1,4 +1,11 @@
 /* Local profiles are learning records, not login or permission boundaries. */
+window.LearningIdentity = (() => {
+    let fallback = 0;
+    return {
+        get() { try { return Number(localStorage.getItem('starhope.learning.active-learner')) || fallback; } catch (_) { return fallback; } },
+        set(id) { fallback = Number(id) || 0; try { localStorage.setItem('starhope.learning.active-learner', String(fallback)); } catch (_) {} }
+    };
+})();
 window.LearningWorkspace = (() => {
     'use strict';
     const $ = id => document.getElementById(id);
@@ -186,13 +193,15 @@ window.LearningWorkspace = (() => {
     function storageKey() { return 'starhope.learning.profile-task.' + learnerId; }
     function rememberTask(value) { try { value ? sessionStorage.setItem(storageKey(), value) : sessionStorage.removeItem(storageKey()); } catch (_) {} }
     function recalledTask() { try { return sessionStorage.getItem(storageKey()) || ''; } catch (_) { return ''; } }
-    async function loadProfiles(preferred = learnerId) {
+    async function loadProfiles(preferred = window.LearningIdentity.get() || learnerId) {
         const token = serial;
         const result = await request('learners');
+        if (!result.items.length) result.items.push(await request('default-learner', 'POST'));
         if (token !== serial) return;
         const select = $('learnerSelect'); select.replaceChildren();
         result.items.forEach(row => { const option = node('option', row.name, select); option.value = String(row.id); });
         learnerId = result.items.some(row => row.id === preferred) ? preferred : (result.items[0]?.id || 0);
+        window.LearningIdentity.set(learnerId);
         select.value = String(learnerId);
         $('learnerEdit').disabled = !learnerId; $('learningEmpty').hidden = Boolean(learnerId); $('learningContent').hidden = !learnerId;
         if (!learnerId) { message('点击“新建档案”，开始记录学习情况。'); return; }
@@ -873,7 +882,7 @@ window.LearningWorkspace = (() => {
             if (!mayReplace()) { $('learnerSelect').value = String(learnerId); return; }
             clearTimeout(profileTimer); clearTimeout(scanTimer); scanTask = ''; scanData = null; scanPending = null; scanSaved = false;
             $('learningScanResults').replaceChildren(); $('learningScanStatus').textContent = ''; $('learningScanApply').hidden = true;
-            serial++; learnerId = id; historyPage = 1; candidate = null; resetPractice();
+            serial++; learnerId = id; window.LearningIdentity.set(id); historyPage = 1; candidate = null; resetPractice();
             dailyData = null; dailySerial++; $('learningDailyList').replaceChildren(); $('learningDailyStart').hidden = true;
             $('learningDailyGenerate').hidden = true; $('learningDailyProgress').value = 0; $('learningDailyStatus').textContent = '正在读取当前档案…';
             $('learningProfileStatus').textContent = ''; $('learningApplyProfile').hidden = true; $('learningCancelProfile').hidden = true;
@@ -912,7 +921,7 @@ window.LearningWorkspace = (() => {
             });
         }));
     }
-    return {computeAbility, receivePhoto: file => {
+    return {computeAbility, showPanel, receivePhoto: file => {
         if (!initialized || saving) { showToast('请等待学习档案加载或保存完成。','info'); return false; }
         const input = $('learningScanFiles');
         if (input.files.length && !confirm('替换当前尚未提交的扫描文件？已有扫描结果会保留。')) return false;

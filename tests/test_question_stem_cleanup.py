@@ -33,6 +33,28 @@ def test_explicit_boundary_source_moves_to_metadata(raw):
     assert clean_question_fields(raw) == ("求$x$。", "", "某校模拟卷")
 
 
+@pytest.mark.parametrize("raw, source", [
+    ("12.（本小题5分）（2024 北京高考）求$x$。", "第12题 · 本小题5分 · 2024 北京高考"),
+    ("12.（5分）（2024 北京高考）求$x$。", "第12题 · 5分 · 2024 北京高考"),
+    ("【来源：某校模拟卷】12.（2024 北京高考）求$x$。", "某校模拟卷 · 第12题 · 2024 北京高考"),
+    ("12. 来源：某校模拟卷\n求$x$。", "第12题 · 某校模拟卷"),
+    ("求$x$。\n来源：某校模拟卷\n答案：$1$", "某校模拟卷"),
+    ("  来源：卷首来源\n求$x$。\n来源：卷尾来源", "卷尾来源 · 卷首来源"),
+])
+def test_cleanup_handles_metadata_exposed_by_previous_removal(raw, source):
+    expected_answer = "$1$" if "答案：" in raw else ""
+    result = clean_question_fields(raw)
+    assert result == ("求$x$。", expected_answer, source)
+    assert clean_question_fields(*result) == result
+
+
+def test_score_cleanup_preserves_answer_scoring_and_following_subquestions():
+    answer = "解：由条件得$x=1$。……3分\n所以结果为$2$。……5分"
+    assert clean_question_fields("1.（本小题5分）（1）求$x$。", answer) == (
+        "（1）求$x$。", answer, "第1题 · 本小题5分",
+    )
+
+
 @pytest.mark.parametrize("raw", [
     "（2024年某校高考人数为100人）求概率。",
     "（0,1）内的实数满足什么条件？",
@@ -42,9 +64,21 @@ def test_explicit_boundary_source_moves_to_metadata(raw):
     "题目\n```text\n答案：样例\n```",
     "题目\n$$\\text{答案：示例}$$",
     "答案：只有答案，不能删空题干",
+    "（5分）之一是多少？",
+    "（本题5分之一的同学答对）求人数。",
+    "（本题满分5分，得分为$x$）求$x$。",
+    "（本小题5分）",
+    "  [12](https://example.com) 求值。",
+    "[12][example] 求值。\n\n[example]: https://example.com",
+    "[12]: https://example.com\n求值。",
 ])
 def test_preserves_conditions_literals_and_ambiguous_text(raw):
     assert clean_question_fields(raw) == (raw, "", "")
+
+
+def test_literal_protection_uses_offsets_after_prefix_cleanup():
+    stem = "题目\n```text\n来源：示例\n答案：示例\n```"
+    assert clean_question_fields("（2024 北京高考）" + stem) == (stem, "", "2024 北京高考")
 
 
 def test_conflicting_answer_is_preserved_for_review():
@@ -72,10 +106,14 @@ def test_duplicate_comparison_ignores_extracted_number_source_and_answer():
     assert result.silent_exact
 
 
-def test_precheck_and_save_share_cleanup_and_snapshot(client):
+@pytest.mark.parametrize("content, source", [
+    ("[12]（2024 北京高考）求$x+1$。\n答案：$2$", "第12题 · 2024 北京高考"),
+    ("【来源：某校模拟卷】[12]（本小题5分）（2024 北京高考）求$x+1$。\n答案：$2$",
+     "某校模拟卷 · 第12题 · 本小题5分 · 2024 北京高考"),
+])
+def test_precheck_and_save_share_cleanup_and_snapshot(client, content, source):
     from main import LOCAL_TOKEN
     headers = {"X-Local-Token": LOCAL_TOKEN}
-    content = "[12]（2024 北京高考）求$x+1$。\n答案：$2$"
     payload = {"content": content, "answer_markdown": "", "source": "", "question_type": "detailed_answer"}
     checked = client.post("/api/questions/check-duplicates", headers=headers,
                           json={"items": [{"client_key": "cleanup", **payload}]})
@@ -88,7 +126,7 @@ def test_precheck_and_save_share_cleanup_and_snapshot(client):
     question = saved.json()["question"]
     assert question["content"] == "求$x+1$。"
     assert question["answer_markdown"] == "$2$"
-    assert question["source"] == "第12题 · 2024 北京高考"
+    assert question["source"] == source
     repeated = client.post("/api/questions", headers=headers, data={
         **payload, "content": "求$x+1$。", "difficulty": "normal", "image_paths": "[]",
     })
@@ -99,3 +137,12 @@ def test_precheck_and_save_share_cleanup_and_snapshot(client):
     })
     assert normalized.status_code == 409
     assert normalized.json()["code"] == "duplicate_already_exists"
+    updated = client.put(f"/api/questions/{question['id']}", headers=headers, data={
+        **payload, "content": "13.（本题满分6分）求$y+1$。\n答案：$3$",
+        "difficulty": "normal", "image_paths": "[]",
+    })
+    assert updated.status_code == 200, updated.text
+    stored = client.get(f"/api/questions/{question['id']}").json()
+    assert stored["content"] == "求$y+1$。"
+    assert stored["answer_markdown"] == "$3$"
+    assert stored["source"] == "第13题 · 本题满分6分"

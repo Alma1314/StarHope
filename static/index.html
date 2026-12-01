@@ -109,6 +109,8 @@
                 <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
                 <span>试卷记录</span>
             </button>
+            <button type="button" id="appNavPractice" class="app-nav-item" data-app-nav-target="practice" onclick="selectWorkspace('practice', '智能刷题')"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>智能刷题</span></button>
+            <button type="button" id="appNavCorrections" class="app-nav-item" data-app-nav-target="corrections" onclick="selectWorkspace('corrections', '题目纠错')"><i class="fa-solid fa-wrench" aria-hidden="true"></i><span>题目纠错</span></button>
             <button type="button" id="appNavLearning" class="app-nav-item" data-app-nav-target="learning" onclick="selectWorkspace('learning', '学习档案')">
                 <i class="fa-solid fa-user-graduate" aria-hidden="true"></i><span>学习档案</span>
             </button>
@@ -167,6 +169,8 @@
                         <span>组卷排版工作台</span>
                         <i class="fa-solid fa-check text-[10px] text-brand-600 dark:text-brand-500 hidden" id="ws-check-paper"></i>
                     </button>
+                    <button type="button" onclick="selectWorkspace('practice', '智能刷题')" class="glass-dropdown-item w-full px-3.5 py-2.5 text-xs text-left flex items-center justify-between rounded-xl" id="ws-btn-practice"><span>智能刷题</span><i class="fa-solid fa-check hidden" id="ws-check-practice"></i></button>
+                    <button type="button" onclick="selectWorkspace('corrections', '题目纠错')" class="glass-dropdown-item w-full px-3.5 py-2.5 text-xs text-left flex items-center justify-between rounded-xl" id="ws-btn-corrections"><span>题目纠错</span><i class="fa-solid fa-check hidden" id="ws-check-corrections"></i></button>
                     <button type="button" onclick="selectWorkspace('learning', '学习档案')" class="glass-dropdown-item w-full px-3.5 py-2.5 text-xs text-left flex items-center justify-between rounded-xl" id="ws-btn-learning">
                         <span>学习档案</span><i class="fa-solid fa-check text-[10px] text-brand-600 hidden" id="ws-check-learning"></i>
                     </button>
@@ -1316,6 +1320,28 @@
         </section>
         <!-- End of Saved Paper Records Workspace -->
 
+        <section id="practiceWorkspaceSection" class="practice-workspace hidden w-full h-full overflow-y-auto custom-scrollbar" aria-labelledby="practiceTitle">
+            <div class="practice-shell">
+                <header class="practice-heading"><div><p class="practice-eyebrow">每一次练习，都有下一步</p><h2 id="practiceTitle">智能刷题</h2><p>优先复习到期题，再练需要巩固的知识点。</p></div><button class="glass-btn" type="button" onclick="selectWorkspace('learning', '学习档案')">管理学习档案</button></header>
+                <div class="practice-scope"><span id="practiceIdentity">正在载入学习档案…</span><label>教育学段<select id="practiceStage" class="glass-select"><option value="高中">高中</option><option>未标注</option><option>小学</option><option>初中</option><option>本科</option><option>研究生</option><option>其他</option><option value="">全部学段（跨学段）</option></select></label><label>学科<select id="practiceSubject" class="glass-select"><option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option><option>历史</option><option>地理</option><option>政治</option><option>信息技术</option><option>其他</option><option value="">全部学科</option></select></label></div>
+                <p id="practiceStatus" role="status" aria-live="polite"></p>
+                <div class="practice-grid">
+                    <aside class="practice-card practice-plan"><div class="practice-card-heading"><h3>今天练什么</h3><button id="practiceRefresh" class="glass-btn" type="button" aria-label="刷新推荐"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button></div><p id="practiceProgress"></p><progress id="practiceProgressBar" max="5" value="0" aria-label="今日作答进度"></progress><button id="practiceStart" class="glass-btn ui-primary-action" type="button">开始今日练习</button><div id="practiceRecommendations" class="practice-stack"></div></aside>
+                    <article class="practice-card practice-question"><div class="practice-card-heading"><h3 id="practiceQuestionTitle" tabindex="-1">准备好，开始下一道题</h3><button id="practiceReport" class="glass-btn" type="button" hidden>题目有误</button></div><p id="practiceReason"></p><div id="practiceQuestionBody" class="learning-preview practice-question-body">从今日题单中选择一道题，作答后即可对照原答案核对。</div>
+                        <form id="practiceForm" class="practice-stack" hidden><fieldset id="practiceChoices" class="practice-choices" hidden><legend id="practiceChoiceLegend">选择答案</legend></fieldset><label>你的作答<textarea id="practiceAnswer" class="glass-input" rows="6" maxlength="10000" placeholder="写下答案或关键步骤；选择题的步骤可选填"></textarea></label><button id="practiceSubmit" class="glass-btn ui-primary-action" type="submit">提交并查看原答案</button></form>
+                        <section id="practiceReview" class="practice-stack" hidden aria-label="核对作答"><div><h4>你的作答</h4><pre id="practiceSubmitted" class="practice-pre"></pre></div><div><h4>题库原答案</h4><div id="practiceReference" class="learning-preview"></div></div><p>请对照答案核对；题目本身有误时，使用“题目有误”标注。</p><label>核对结果<select id="practiceOutcome" class="glass-select"><option value="ungraded">待核对</option><option value="correct">正确</option><option value="partial">部分正确</option><option value="incorrect">错误</option></select></label><label>错因或备注<textarea id="practiceNotes" class="glass-input" rows="2" maxlength="2000"></textarea></label><fieldset id="practiceErrors" class="practice-choices"><legend>错误类型（可多选）</legend></fieldset><div class="practice-actions"><button id="practiceGrade" class="glass-btn ui-primary-action" type="button">保存核对，更新画像</button><button id="practiceNext" class="glass-btn" type="button">下一题</button></div></section>
+                    </article>
+                    <aside class="practice-card practice-profile"><div class="practice-card-heading"><h3>我的学习画像</h3><span class="practice-live">随记录更新</span></div><p>与学习档案共用同一份画像。</p><div id="practiceProfile" class="practice-stack"></div><p id="practiceProfileStatus" role="status"></p><button type="button" class="glass-btn" onclick="selectWorkspace('learning', '学习档案'); LearningWorkspace.showPanel('profile')">查看完整画像与历史</button></aside>
+                </div>
+            </div>
+        </section>
+        <section id="correctionsWorkspaceSection" class="practice-workspace hidden w-full h-full overflow-y-auto custom-scrollbar" aria-labelledby="correctionsTitle"><div class="practice-shell">
+            <header class="practice-heading"><div><p class="practice-eyebrow">让每一道题都值得练习</p><h2 id="correctionsTitle">题目纠错</h2><p>核对问题、修正原题，再记录处理结果。</p></div><button id="correctionsRefresh" class="glass-btn" type="button">刷新列表与当前题目</button></header>
+            <p id="correctionsStatus" role="status" aria-live="polite"></p>
+            <div class="corrections-grid"><aside class="practice-card"><label>处理状态<select id="correctionsFilter" class="glass-select"><option value="open">待处理</option><option value="resolved">已修正</option><option value="dismissed">核对无误／不处理</option><option value="all">全部</option></select></label><div id="correctionsList" class="practice-stack"></div><div class="practice-actions"><button id="correctionsPrev" class="glass-btn" type="button">上一页</button><span id="correctionsPage"></span><button id="correctionsNext" class="glass-btn" type="button">下一页</button></div></aside>
+            <article class="practice-card practice-stack"><div id="correctionEmpty"><h3>选择一条待处理问题</h3><p>这里处理题目内容的问题；个人做错的题保留在学习档案。</p></div><div id="correctionDetail" class="practice-stack" hidden><h3 id="correctionHeading"></h3><p id="correctionDescription" class="practice-pre"></p><p id="correctionMeta"></p><div class="practice-actions"><button id="correctionEdit" class="glass-btn ui-primary-action" type="button">编辑原题</button><button id="correctionReload" class="glass-btn" type="button">保存后重新核对</button></div><h4>当前题干</h4><div id="correctionQuestion" class="learning-preview"></div><h4>当前答案与解析</h4><div id="correctionAnswer" class="learning-preview"></div><form id="correctionForm" class="practice-stack"><label>处理结果<select id="correctionOutcome" class="glass-select"><option value="resolved">已修正</option><option value="dismissed">核对无误／不处理</option><option value="open">继续待处理</option></select></label><label>处理说明<textarea id="correctionResolution" rows="3" maxlength="2000" class="glass-input" placeholder="说明修正了什么，或无需修改的依据"></textarea></label><button id="correctionSave" class="glass-btn ui-primary-action" type="submit">保存处理结果</button></form></div></article></div>
+        </div></section>
+        <dialog id="questionReportDialog" class="learning-dialog practice-dialog" aria-labelledby="questionReportTitle"><form id="questionReportForm" class="practice-stack"><h2 id="questionReportTitle">标注题目问题</h2><p>报错不会计入个人答错记录，待处理题暂不进入推荐。</p><label>问题类型<select id="questionReportKind" class="glass-select"><option value="content">题干或选项错误</option><option value="answer">答案或解析错误</option><option value="image">配图缺失或有误</option><option value="metadata">学段、学科或知识点错误</option><option value="other">其他问题</option></select></label><label>问题说明<textarea id="questionReportDescription" class="glass-input" rows="5" maxlength="2000" required placeholder="指出具体位置、错误内容及你的判断依据"></textarea></label><p id="questionReportStatus" role="status"></p><div class="practice-actions"><button id="questionReportSubmit" class="glass-btn ui-primary-action" type="submit">提交报错</button><button id="questionReportCancel" class="glass-btn" type="button">取消</button></div></form></dialog>
         <section id="learningWorkspaceSection" class="learning-workspace hidden w-full h-full overflow-y-auto custom-scrollbar" aria-labelledby="learningTitle">
             <div class="learning-shell">
                 <div class="learning-heading">
@@ -2729,6 +2755,7 @@
     <script src="/static/js/paper.js"></script>
     <script src="/static/js/dashboard.js"></script>
     <script src="/static/js/learning.js"></script>
+    <script src="/static/js/practice.js"></script>
     <script src="/static/js/workspace.js"></script>
     <script src="/static/js/mobile-link.js"></script>
 

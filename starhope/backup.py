@@ -93,6 +93,8 @@ def _backup_count_tables(schema_version: int) -> set[str]:
         tables.add("learning_reviews")
     if schema_version >= 21:
         tables.add("question_relations")
+    if schema_version >= 25:
+        tables.add("question_issues")
     return tables
 
 
@@ -1007,7 +1009,8 @@ def verify_full_backup(archive_path: Path) -> dict[str, Any]:
                                 _validate_learning_schema(validation_connection,
                                                           reviews=schema_version >= 19,
                                                           assessments=schema_version >= 23,
-                                                          daily_practice=schema_version >= 24)
+                                                          daily_practice=schema_version >= 24,
+                                                          question_issues=schema_version >= 25)
                             if schema_version >= 11:
                                 from starhope.db_migrations import _validate_sub_knowledge_schema
                                 _validate_sub_knowledge_schema(validation_connection)

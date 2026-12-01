@@ -946,7 +946,7 @@ def read_index():
         # Inject dynamic cache-busting version parameter based on file mtime
         js_files = [
             "api.js", "subject-annotations.js", "editor.js", "semantic.js", "ocr.js", "import.js", "book-import.js", "document-import-session.js",
-            "paper.js", "dashboard.js", "learning.js", "workspace.js", "mobile-link.js",
+            "paper.js", "dashboard.js", "learning.js", "practice.js", "workspace.js", "mobile-link.js",
         ]
         for js in js_files:
             js_path = str(STATIC_JS_DIR / js)
@@ -2777,6 +2777,8 @@ app.include_router(create_subject_router(get_db, load_metadata=lambda: METADATA_
 from starhope.learning.learning import create_learning_router, PROFILE_TASKS, AutoProfileUpdater
 LEARNING_UPDATER = AutoProfileUpdater(lambda: SessionLocal())
 app.include_router(create_learning_router(get_db, updater=LEARNING_UPDATER))
+from starhope.api.question_issues import create_question_issues_router
+app.include_router(create_question_issues_router(get_db))
 from starhope.api.import_sources import create_import_sources_router
 app.include_router(create_import_sources_router(
     get_curriculum=lambda: get_current_curriculum(),

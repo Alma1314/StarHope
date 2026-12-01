@@ -6575,3 +6575,77 @@ button.learning-row:hover { border-color: rgba(var(--brand-500-rgb), .6); backgr
     .learning-section-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
     .learning-section-nav button { flex-direction: column; gap: 5px; min-width: 0; min-height: 58px; padding: 7px 2px; font-size: 12px; }
 }
+
+/* Focused practice and local question-quality review. */
+.practice-workspace { background: var(--workspace-surface-muted); color: var(--text-primary); }
+.practice-shell { max-width: 1700px; margin: 0 auto; padding: 28px; font-size: 16px; line-height: 1.65; }
+.practice-heading, .practice-card-heading, .practice-scope, .practice-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.practice-heading { margin-bottom: 22px; }
+.practice-heading h2 { font-size: 28px; font-weight: 750; letter-spacing: -.035em; }
+.practice-heading p, .practice-card > p, #practiceReason, #practiceStatus, #correctionsStatus, #correctionMeta, #practiceProfileStatus { color: var(--text-secondary); font-size: 14px; }
+.practice-eyebrow { color: rgb(var(--brand-600-rgb)) !important; font-weight: 650; }
+.practice-scope { justify-content: flex-start; margin-bottom: 12px; }
+.practice-scope > span { margin-right: auto; font-weight: 600; }
+.practice-shell label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.practice-scope label { flex-direction: row; align-items: center; }
+.practice-shell :is(button,select) { min-height: 44px; padding: 8px 14px; border-radius: 11px; font-size: 14px; }
+.practice-shell button:disabled { opacity: .5; cursor: default; }
+.practice-shell textarea { width: 100%; padding: 12px; border-radius: 12px; resize: vertical; font-size: 16px; }
+.practice-shell h3 { font-size: 17px; font-weight: 700; }
+.practice-shell h4 { font-size: 15px; font-weight: 650; }
+.practice-grid { display: grid; grid-template-columns: minmax(210px,.85fr) minmax(0,2.4fr) minmax(230px,1fr); align-items: start; gap: 18px; margin-top: 18px; }
+.practice-card { background: var(--workspace-surface); border: 1px solid var(--workspace-border); border-radius: 18px; padding: 20px; min-width: 0; overflow-wrap: anywhere; }
+.practice-card-heading { margin-bottom: 14px; }
+.practice-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.practice-stack[hidden], .practice-shell [hidden] { display: none; }
+.practice-shell progress { display: block; width: 100%; height: 7px; accent-color: rgb(var(--brand-500-rgb)); margin: 8px 0 16px; }
+.practice-plan > button { width: 100%; margin: 4px 0 18px; }
+.practice-recommendation { display: flex; flex-direction: column; text-align: left; gap: 8px; width: 100%; padding: 14px !important; border: 1px solid var(--workspace-border); background: var(--workspace-surface-muted); color: var(--text-primary); }
+.practice-recommendation:hover { border-color: rgb(var(--brand-500-rgb)); }
+.practice-recommendation small { font-size: 13px; color: var(--text-secondary); }
+.practice-recommendation .learning-preview { max-height: 110px; overflow: hidden; width: 100%; font-size: 14px; }
+.practice-question-body { min-height: 190px; padding: 18px 0 28px; font-size: 17px; line-height: 1.9; }
+.practice-question form, #practiceReview { border-top: 1px solid var(--workspace-border); padding-top: 22px; }
+.practice-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.practice-choices label { flex-direction: row; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--workspace-border); border-radius: 10px; cursor: pointer; }
+.practice-choices input { width: 18px; height: 18px; accent-color: rgb(var(--brand-500-rgb)); }
+.practice-choices legend { margin-bottom: 8px; font-size: 14px; }
+.practice-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.practice-live { color: rgb(var(--brand-600-rgb)); font-size: 13px; }
+.practice-profile > button { margin-top: 20px; width: 100%; }
+.practice-metric { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 14px; }
+.practice-metric progress, .practice-metric small { grid-column: 1/-1; margin: 0; }
+.practice-metric small { font-size: 13px; color: var(--text-secondary); }
+.corrections-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px; margin-top: 18px; }
+#correctionsList { margin: 18px 0; }
+.practice-dialog { width: min(520px, calc(100% - 32px)); max-height: 85vh; max-height: 85dvh; overflow: auto; padding: 24px; border: 1px solid var(--workspace-border); border-radius: 20px; font-size: 15px; }
+.practice-dialog::backdrop { background: rgba(15,23,42,.5); backdrop-filter: blur(3px); }
+.practice-dialog h2 { font-size: 20px; font-weight: 700; }
+.practice-dialog label { display: flex; flex-direction: column; gap: 8px; }
+.practice-dialog :is(select,textarea,button) { min-height: 44px; padding: 10px 12px; border-radius: 10px; }
+.practice-dialog textarea { width: 100%; resize: vertical; }
+.practice-dialog p { color: var(--text-secondary); font-size: 14px; }
+.practice-actions { justify-content: flex-start; }
+@media(max-width:1200px) { .practice-grid { grid-template-columns: minmax(200px,.8fr) minmax(0,2fr); } .practice-profile { grid-column: 1/-1; } }
+@media(max-width:700px) {
+    .practice-shell { padding: 16px; }
+    .practice-grid, .corrections-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+    .practice-heading h2 { font-size: 24px; }
+    .practice-heading > button { width: 100%; }
+    .practice-scope { align-items: stretch; }
+    .practice-scope > span { width: 100%; }
+    .practice-scope label { flex: 1 1 120px; flex-direction: column; align-items: stretch; }
+    .practice-scope select { width: 100%; min-width: 0; }
+    .practice-card { padding: 16px; }
+    #practiceRecommendations { max-height: 240px; overflow-y: auto; }
+    .practice-question-body { min-height: 130px; }
+}
+.practice-shell progress { appearance: none; overflow: hidden; border: 0; border-radius: 8px; background: var(--workspace-border); }
+.practice-shell progress::-webkit-progress-bar { background: var(--workspace-border); }
+.practice-shell progress::-webkit-progress-value { background: rgb(var(--brand-500-rgb)); }
+.practice-shell progress::-moz-progress-bar { background: rgb(var(--brand-500-rgb)); }
+@media (max-width: 768px) {
+    .app-nav-primary { display: flex; flex-direction: row; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .app-nav-primary::-webkit-scrollbar { display: none; }
+    .app-nav-primary > .app-nav-item { flex: 0 0 calc((100% - 20px) / 6); min-width: 56px; }
+}

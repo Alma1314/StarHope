@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const workspaceIds = ['dashboard', 'bank', 'import', 'paper', 'records', 'learning'];
+    const workspaceIds = ['dashboard', 'bank', 'import', 'paper', 'records', 'learning', 'practice', 'corrections'];
 
     function closeWorkspaceDropdown() {
         const menu = document.getElementById('workspaceDropdownMenu');
@@ -33,6 +33,9 @@
         document.querySelectorAll('[data-app-nav-target]').forEach(button => {
             if (button.dataset.appNavTarget === workspaceId) {
                 button.setAttribute('aria-current', 'page');
+                if (window.matchMedia('(max-width: 768px)').matches) {
+                    button.scrollIntoView({block: 'nearest', inline: 'nearest'});
+                }
             } else {
                 button.removeAttribute('aria-current');
             }
@@ -78,6 +81,8 @@
         if (target === 'dashboard') window.loadDashboardData?.();
         if (target === 'paper') window.renderPaperWorkspace?.();
         if (target === 'learning') window.LearningWorkspace?.open();
+        if (target === 'practice') window.PracticeWorkspace?.open();
+        if (target === 'corrections') window.QuestionCorrections?.open();
     };
 
     // Place the import center beside the other workspaces in the shared shell.

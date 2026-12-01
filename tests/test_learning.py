@@ -407,7 +407,7 @@ def test_daily_plan_is_in_full_backup_without_copying_question_or_student_text(i
     uploads = root / 'uploads'; uploads.mkdir()
     archive = create_full_backup(database_path=Path(engine.url.database), uploads_dir=uploads,
         metadata_path=root / 'metadata.json', output_dir=root / 'backups', retention=None)
-    assert verify_full_backup(archive)['database']['schema_version'] == 24
+    assert verify_full_backup(archive)['database']['schema_version'] == LATEST_SCHEMA_VERSION
     with zipfile.ZipFile(archive) as bundle:
         member = next(name for name in bundle.namelist() if name.startswith('database/') and not name.endswith('/'))
         restored = root / 'backup-copy.sqlite'; restored.write_bytes(bundle.read(member))

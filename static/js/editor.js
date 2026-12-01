@@ -1839,7 +1839,7 @@ window.visualViewport?.addEventListener('scroll', repositionKnowledgePointPicker
 
         function setQuestionEditorBackgroundInert(isInert) {
             document.querySelectorAll(
-                '#appNavigation, #appContentShell > header, #bankWorkspaceSection > :not(#editorSection)'
+                '#appNavigation, #appContentShell > header, #appMain > section'
             ).forEach(element => {
                 element.inert = isInert;
                 if (isInert) {
@@ -1865,6 +1865,9 @@ window.visualViewport?.addEventListener('scroll', repositionKnowledgePointPicker
                 showToast('请先从题库中选择一道题目', 'info');
                 return;
             }
+
+            // The shared editor must also open above non-bank workspaces.
+            if (modal.parentElement !== document.body) document.body.append(modal);
 
             questionEditorRestoreFocus = document.activeElement;
             switchQuestionEditorPanel(panelId);

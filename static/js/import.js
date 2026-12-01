@@ -879,7 +879,7 @@
             updateQuestionSaveButtonState();
 
             // Lazy-load details asynchronously
-            fetch(`/api/questions/${requestedQuestionId}`, {signal: controller.signal})
+            return fetch(`/api/questions/${requestedQuestionId}`, {signal: controller.signal})
                 .then(r => {
                     if (!r.ok) throw new Error('无法加载题目详情');
                     return r.json();
@@ -1033,6 +1033,7 @@
                     if (typeof window.setQuestionDetailEditAvailability === 'function') {
                         window.setQuestionDetailEditAvailability(true);
                     }
+                    return fullItem;
                 })
                 .catch(err => {
                     if (loadSequence !== questionDetailLoadSequence || err.name === 'AbortError') return;

@@ -20,7 +20,7 @@ from starhope.ai.ai_http import post_chat_completion
 from starhope.ai.ai_providers import apply_model_thinking_policy, resolve_text_provider
 from starhope.ai.ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS
 from starhope.asset_lifecycle import serialize_asset_lifecycle
-from starhope.database import Learner, LearningAttempt, LearningReview, Question, QuestionKnowledgePoint, KnowledgePoint
+from starhope.database import Learner, LearningAttempt, LearningReview, Question, QuestionIssue, QuestionKnowledgePoint, KnowledgePoint
 from starhope.pdf.vision_request import completion_content
 from starhope.source_review_results import parse_review_response
 from starhope.task_manager import TaskManager, TaskCancelled, TaskQueueFull
@@ -307,6 +307,8 @@ def recommendation_items(db, learner_id, education_stage, subject, limit, *, day
     mastered = exists(select(a.id).where(a.learner_id == learner_id, a.question_id == Question.id,
                                         a.outcome == "correct", ~later))
     base = db.query(Question.id, Question.content, Question.subject, Question.education_stage, Question.difficulty)
+    base = base.filter(~exists(select(QuestionIssue.id).where(
+        QuestionIssue.question_id == Question.id, QuestionIssue.status == "open")))
     if education_stage: base = base.filter(Question.education_stage == education_stage)
     if subject: base = base.filter(Question.subject == subject)
     if day:
@@ -388,6 +390,8 @@ def daily_plan_result(db, learner, education_stage, subject):
             LearningAttempt.created_at.desc(), LearningAttempt.id.desc()).all()
     latest = {}
     for row in attempts: latest.setdefault(row.question_identity, row)
+    flagged = set(db.scalars(select(QuestionIssue.question_id).where(
+        QuestionIssue.question_id.in_([item["id"] for item in plan["items"]]), QuestionIssue.status == "open")))
     for item in plan["items"]:
         question = db.get(Question, item["id"])
         try:
@@ -395,11 +399,11 @@ def daily_plan_result(db, learner, education_stage, subject):
         except HTTPException as error:
             if error.status_code != 400: raise
             snapshot = None
-        available = bool(snapshot and snapshot["question_revision"] == item["revision"])
+        available = bool(snapshot and snapshot["question_revision"] == item["revision"] and item["id"] not in flagged)
         attempt = latest.get(item["identity"])
         result["items"].append({"id": item["id"], "reason": item["reason"], "kind": item["kind"],
             "evidence_ids": [identifier for identifier in item["evidence_ids"] if identifier in existing_evidence], "available": available,
-            "content_excerpt": preview_excerpt(question.content, 240) if available else "原题已删除或题目资料已变化，请从其他推荐中选择练习。",
+            "content_excerpt": preview_excerpt(question.content, 240) if available else "原题已删除、资料已变化或有待处理报错，请从其他推荐中选择练习。",
             "education_stage": question.education_stage if available else education_stage, "subject": question.subject if available else subject,
             "completed": attempt is not None, "attempt_id": attempt.id if attempt else None,
             "outcome": attempt.outcome if attempt else None})
@@ -614,6 +618,16 @@ def create_learning_router(get_db, *, updater=None):
     @router.get("/learners")
     def learners(db=Depends(get_db)):
         return {"items": [_public(row) for row in db.query(Learner).order_by(Learner.id).limit(500)]}
+
+    @router.post("/default-learner")
+    def default_learner(db=Depends(get_db)):
+        # Both learning pages use this identity; concurrent first visits create one row.
+        db.execute(text("BEGIN IMMEDIATE"))
+        learner = db.query(Learner).order_by(Learner.id).first()
+        if learner is None:
+            learner = Learner(name="我的学习档案")
+            db.add(learner); db.commit(); db.refresh(learner)
+        return _public(learner)
 
     @router.post("/learners")
     def create_learner(payload: dict, db=Depends(get_db)):

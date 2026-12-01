@@ -853,6 +853,29 @@ class PaperQuestion(Base):
             "score": self.score
         }
 
+class QuestionIssue(Base):
+    """Local question-quality reports, separate from a learner's mistakes."""
+    __tablename__ = "question_issues"
+    __table_args__ = (
+        CheckConstraint("status IN ('open', 'resolved', 'dismissed')", name="ck_question_issue_status"),
+        CheckConstraint("kind IN ('content', 'answer', 'image', 'metadata', 'other')", name="ck_question_issue_kind"),
+        Index("idx_question_issues_status_date", "status", "created_at", "id"),
+        Index("idx_question_issues_question", "question_id", "status"),
+    )
+    id = Column(String(36), primary_key=True)
+    question_id = Column(Integer, ForeignKey("questions.id", ondelete="SET NULL"), nullable=True)
+    learner_id = Column(Integer, ForeignKey("learners.id", ondelete="SET NULL"), nullable=True)
+    request_hash = Column(String(64), nullable=False)
+    question_revision = Column(String(64), nullable=False)
+    kind = Column(String(20), nullable=False)
+    description = Column(Text, nullable=False)
+    status = Column(String(20), nullable=False, default="open")
+    resolution = Column(Text, nullable=False, default="")
+    revision = Column(Integer, nullable=False, default=1)
+    created_at = Column(DateTime, nullable=False, default=_utcnow_naive)
+    updated_at = Column(DateTime, nullable=False, default=_utcnow_naive)
+
+
 class Learner(Base):
     """Local learning identity; this is not an authentication account."""
     __tablename__ = "learners"

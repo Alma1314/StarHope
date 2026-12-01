@@ -18,7 +18,7 @@ _LEADING_NUMBER = re.compile(
     r"^\s*(?:"
     r"(?:(?:题目|第)\s*)?(?P<plain>\d{1,3})\s*[.．、:：]"
     r"|[（(]\s*(?P<paren>\d{1,3})\s*[）)]"
-    r"|(?:\[\s*(?P<bracket>\d{1,3})\s*\]|【\s*(?P<boxed>\d{1,3})\s*】)"
+    r"|(?:\[\s*(?P<bracket>\d{1,3})\s*\](?![\[(:])|【\s*(?P<boxed>\d{1,3})\s*】)"
     r"|(?:题目\s*|第\s*)?(?P<label>\d{1,3})\s*题(?=[\s:：.．、]|$)\s*[:：.．、]?"
     r")\s*"
 )
@@ -67,6 +67,7 @@ _ANSWER_LINE = re.compile(
     r"|(?:参考答案|答案|解析|详解|解答)\s*[:：])[ \t]*"
 )
 _PAREN_ANSWER = re.compile(r"[（(]([^()（）\n]{1,80})[)）][。．]?\s*$")
+_SCORE_LABEL = re.compile(r"(?:(?:本小题|本题)\s*(?:满分|共)?|满分)\s*\d+(?:\.\d+)?\s*分")
 
 
 def split_trailing_parenthesis_answer(content: str, question_type: str) -> tuple[str, str]:
@@ -89,14 +90,15 @@ def split_trailing_parenthesis_answer(content: str, question_type: str) -> tuple
 def clean_question_fields(content: str, answer: str = "", source: str = "", question_type: str = "") -> tuple[str, str, str]:
     """Move explicit peripheral metadata/answers out of a stem without guessing.
 
-    Only boundary source lines/labelled exam prefixes and a trailing explicit
-    answer block are eligible. Conflicting answers remain in the stem for review.
+    Only boundary source lines, labelled exam/score prefixes and a trailing
+    explicit answer block are eligible. Conflicting answers remain for review.
     This is for new saves and derived comparison copies, never a bulk migration.
     """
     content, answer, source = str(content or ""), str(answer or ""), str(source or "")
 
-    def protected(text, position):
-        return any(start <= position < end for start, end in (
+    def protected(text, position, stop=None):
+        stop = position + 1 if stop is None else stop
+        return any(start < stop and position < end for start, end in (
             word_literal_ranges(text) + [(span.start, span.end) for span in iter_word_math_spans(text)]
         ))
 
@@ -106,46 +108,59 @@ def clean_question_fields(content: str, answer: str = "", source: str = "", ques
         if value and value not in source.split(" · ") and value != source.strip():
             source = f"{source.rstrip()} · {value}" if source.strip() else value
 
-    # A source line is metadata only at the document boundary, never in a
-    # quoted example, formula, or in the middle of the problem's conditions.
-    for match in reversed(list(_SOURCE_LINE.finditer(content))):
-        if ((not content[:match.start()].strip() or not content[match.end():].strip())
-                and not protected(content, match.start())):
-            rest = content[:match.start()] + content[match.end():]
-            if rest.strip():
-                add_source(match[1])
-                content = rest.strip()
+    number_moved = False
 
-    # Strip the number first so a conventional source prefix can be recognized.
     def move_number(text):
+        nonlocal number_moved
+        match = _LEADING_NUMBER.match(text)
+        if number_moved or not match or protected(text, match.start(), match.end()):
+            return text
         stripped = strip_leading_question_number(text, source)
-        if stripped != text and not _source_numbers(source):
-            match = _LEADING_NUMBER.match(text)
-            number = int(next(value for value in match.groupdict().values() if value))
-            add_source(f"第{number}题")
+        if stripped != text:
+            number_moved = True
+            if not _source_numbers(source):
+                number = int(next(value for value in match.groupdict().values() if value))
+                add_source(f"第{number}题")
         return stripped
 
-    content = move_number(content)
-    prefix = _SOURCE_PREFIX.match(content)
-    if prefix:
-        label = next(value for value in prefix.groups() if value)
-        explicit = re.fullmatch(r"(?:题目来源|试题来源|来源)\s*[:：]\s*(.+)", label)
-        exam = (re.search(r"(?:19|20)\d{2}", label) and
-                re.search(r"高考|中考|模拟|联考|月考|期中|期末|统考|学考|真题", label) and
-                not re.search(r"[$\\=<>]|已知|设|若|当|求|函数|概率|人|增长|减少|总分|平均|满足|条件|参加|录取|为|是|有|无", label) and
-                not re.search(r"\d", re.sub(r"(?:19|20)\d{2}|第\s*\d{1,3}\s*题|\d{1,2}\s*分", "", label)))
-        if (explicit or exam) and content[prefix.end():].strip():
-            add_source(explicit[1] if explicit else label)
-            content = move_number(content[prefix.end():])
+    # Removing one peripheral block can expose another. Continue until stable,
+    # but remove at most one paper number so a following subquestion survives.
+    while True:
+        previous = content
+        # Source lines are metadata only at the document boundary.
+        for match in reversed(list(_SOURCE_LINE.finditer(content))):
+            if ((not content[:match.start()].strip() or not content[match.end():].strip())
+                    and not protected(content, match.start())):
+                rest = content[:match.start()] + content[match.end():]
+                if rest.strip():
+                    add_source(match[1])
+                    content = rest.strip()
+                    break  # Trimming can shift the other matches' offsets.
 
-    for marker in _ANSWER_LINE.finditer(content):
-        stem, extracted = content[:marker.start()].rstrip(), content[marker.end():].strip()
-        if stem and extracted and not protected(content, marker.start()):
+        content = move_number(content)
+        prefix = _SOURCE_PREFIX.match(content)
+        if prefix and not protected(content, prefix.start(), prefix.end()):
+            label = next(value for value in prefix.groups() if value).strip()
+            explicit = re.fullmatch(r"(?:题目来源|试题来源|来源)\s*[:：]\s*(.+)", label)
+            exam = (re.search(r"(?:19|20)\d{2}", label) and
+                    re.search(r"高考|中考|模拟|联考|月考|期中|期末|统考|学考|真题", label) and
+                    not re.search(r"[$\\=<>]|已知|设|若|当|求|函数|概率|人|增长|减少|总分|平均|满足|条件|参加|录取|为|是|有|无", label) and
+                    not re.search(r"\d", re.sub(r"(?:19|20)\d{2}|第\s*\d{1,3}\s*题|\d{1,2}\s*分", "", label)))
+            score = (_SCORE_LABEL.fullmatch(label) or
+                     (number_moved and re.fullmatch(r"\d+(?:\.\d+)?\s*分", label)))
+            if (explicit or exam or score) and content[prefix.end():].strip():
+                add_source(explicit[1] if explicit else label)
+                content = content[prefix.end():]
+
+        for marker in _ANSWER_LINE.finditer(content):
+            stem, extracted = content[:marker.start()].rstrip(), content[marker.end():].strip()
+            if stem and extracted and not protected(content, marker.start()):
+                if not answer.strip() or answer.strip() == extracted:
+                    content, answer = stem, answer if answer.strip() else extracted
+                break
+        stem, extracted = split_trailing_parenthesis_answer(content, question_type)
+        if extracted and not protected(content, len(stem)):
             if not answer.strip() or answer.strip() == extracted:
-                return stem, answer if answer.strip() else extracted, source
-            break
-    stem, extracted = split_trailing_parenthesis_answer(content, question_type)
-    if extracted and not protected(content, len(stem)):
-        if not answer.strip() or answer.strip() == extracted:
-            content, answer = stem, answer if answer.strip() else extracted
-    return content, answer, source
+                content, answer = stem, answer if answer.strip() else extracted
+        if content == previous:
+            return content, answer, source

@@ -1235,6 +1235,6 @@ def test_v23_daily_plan_column_is_backup_first_and_transactional(tmp_path, monke
         assert connection.exec_driver_sql('PRAGMA user_version').scalar_one() == 23
         assert 'daily_practice' not in {row[1] for row in connection.exec_driver_sql('PRAGMA table_info(learners)')}
     result = db_migrations.migrate_database(engine)
-    assert result['from_version'] == 23 and result['to_version'] == 24 and Path(result['backup']).is_file()
+    assert result['from_version'] == 23 and result['to_version'] == db_migrations.LATEST_SCHEMA_VERSION and Path(result['backup']).is_file()
     with engine.connect() as connection:
         assert connection.exec_driver_sql('SELECT name,grade,goal,revision,daily_practice FROM learners').one() == ('旧昵称','高一','旧目标',7,'{}')

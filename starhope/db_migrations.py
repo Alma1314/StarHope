@@ -20,7 +20,7 @@ from starhope.paths import SCHEMA_SNAPSHOT_DIR
 from starhope.sub_knowledge import normalize_sub_knowledge
 
 
-LATEST_SCHEMA_VERSION = 24
+LATEST_SCHEMA_VERSION = 25
 LEGACY_REQUIRED_TABLES = {
     "questions",
     "question_curriculums",
@@ -29,7 +29,7 @@ LEGACY_REQUIRED_TABLES = {
 }
 KNOWLEDGE_POINT_TABLES = {"knowledge_points", "knowledge_point_curriculums", "question_knowledge_points"}
 QUESTION_REFERENCE_TABLES = {"question_source_labels", "question_references"}
-LEARNING_TABLES = {"learners", "learning_attempts", "learning_reviews"}
+LEARNING_TABLES = {"learners", "learning_attempts", "learning_reviews", "question_issues"}
 RELATION_TABLES = {"question_relations"}
 REQUIRED_TABLES = LEGACY_REQUIRED_TABLES | {"question_fingerprints", "question_sub_knowledge", "document_import_receipts", "library_import_receipts"} | KNOWLEDGE_POINT_TABLES | QUESTION_REFERENCE_TABLES | LEARNING_TABLES | RELATION_TABLES
 
@@ -404,9 +404,11 @@ def _ensure_subject_columns(connection):
     connection.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_questions_education_stage ON questions(education_stage)")
 
 
-def _validate_learning_schema(connection, *, reviews=True, assessments=True, daily_practice=True):
-    from starhope.database import Learner, LearningAttempt, LearningReview
+def _validate_learning_schema(connection, *, reviews=True, assessments=True, daily_practice=True, question_issues=True):
+    from starhope.database import Learner, LearningAttempt, LearningReview, QuestionIssue
     models = (Learner, LearningAttempt, LearningReview) if reviews else (Learner, LearningAttempt)
+    if question_issues:
+        models += (QuestionIssue,)
     for model in models:
         table = model.__table__
         info = {row[1]: row for row in connection.exec_driver_sql(f'PRAGMA table_info("{table.name}")')}
@@ -441,8 +443,8 @@ def _validate_learning_schema(connection, *, reviews=True, assessments=True, dai
 
 
 def _ensure_learning_tables(connection):
-    from starhope.database import Learner, LearningAttempt, LearningReview
-    for model in (Learner, LearningAttempt, LearningReview):
+    from starhope.database import Learner, LearningAttempt, LearningReview, QuestionIssue
+    for model in (Learner, LearningAttempt, LearningReview, QuestionIssue):
         model.__table__.create(connection, checkfirst=True)
     attempt_columns = {row[1] for row in connection.exec_driver_sql('PRAGMA table_info("learning_attempts")')}
     if "assessment" not in attempt_columns:
