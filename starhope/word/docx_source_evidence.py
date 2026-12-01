@@ -399,7 +399,8 @@ def _font_visibility(page) -> dict:
     return {"cjk_characters": count, "zero_width_cjk": 0, "cjk_fonts": sorted(fonts)}
 
 
-def _native_pdf(renderer: str, docx_path: Path, work: Path, check_cancelled: Callable[[], None]) -> Path:
+def _native_pdf(renderer: str, docx_path: Path, work: Path, check_cancelled: Callable[[], None],
+                *, pdf_filter: str = "writer_pdf_Export", document_label: str = "原Word") -> Path:
     profile = work / "profile"
     (profile / "user").mkdir(parents=True)
     # No user profile is touched. Embedded macros and linked-document updates
@@ -413,7 +414,7 @@ def _native_pdf(renderer: str, docx_path: Path, work: Path, check_cancelled: Cal
     destination = work / "converted"
     destination.mkdir()
     command = [renderer, f"-env:UserInstallation={profile.resolve().as_uri()}", "--headless", "--nologo", "--nodefault",
-               "--norestore", "--nolockcheck", "--convert-to", "pdf:writer_pdf_Export", "--outdir", str(destination), str(docx_path)]
+               "--norestore", "--nolockcheck", "--convert-to", "pdf:" + pdf_filter, "--outdir", str(destination), str(docx_path)]
     environment = dict(os.environ)
     if sys.platform == "darwin" and Path("/private/tmp").is_dir():
         environment["TMPDIR"] = "/private/tmp"
@@ -427,18 +428,18 @@ def _native_pdf(renderer: str, docx_path: Path, work: Path, check_cancelled: Cal
             while process.poll() is None:
                 check_cancelled()
                 if time.monotonic() - started > RENDER_TIMEOUT_SECONDS:
-                    raise _EvidenceError(f"原Word原生渲染超过{RENDER_TIMEOUT_SECONDS}秒上限")
+                    raise _EvidenceError(f"{document_label}原生渲染超过{RENDER_TIMEOUT_SECONDS}秒上限")
                 if log.tell() > 2 * 1024 * 1024:
-                    raise _EvidenceError("原Word原生渲染日志异常，已停止转换")
+                    raise _EvidenceError(f"{document_label}原生渲染日志异常，已停止转换")
                 time.sleep(0.1)
             check_cancelled()
             if process.returncode != 0:
-                raise _EvidenceError(f"原Word原生渲染未成功结束（退出码{process.returncode}）")
+                raise _EvidenceError(f"{document_label}原生渲染未成功结束（退出码{process.returncode}）")
         finally:
             _stop_own_process(process)
-    pdf = destination / "original.pdf"
+    pdf = destination / (docx_path.stem + ".pdf")
     if not pdf.is_file() or not 0 < pdf.stat().st_size <= MAX_PDF_BYTES:
-        raise _EvidenceError("原Word原生渲染未生成有效且有界的PDF")
+        raise _EvidenceError(f"{document_label}原生渲染未生成有效且有界的PDF")
     return pdf
 
 

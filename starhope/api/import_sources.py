@@ -13,6 +13,7 @@ import json
 import os
 import re
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import JSONResponse
@@ -133,7 +134,9 @@ def create_import_sources_router(*, get_curriculum, get_upload_dirs):
                 status_code=400,
             )
         try:
-            result = extract_pptx_markdown(content, asset_prefix=f"pptx_{uuid.uuid4().hex[:8]}")
+            uploads, relative = get_upload_dirs()
+            result = extract_pptx_markdown(content, output_dir=Path(uploads),
+                url_prefix="/" + relative.strip("/"), asset_prefix=f"pptx_{uuid.uuid4().hex[:8]}")
             return {
                 "status": "success",
                 "source": result["markdown"],

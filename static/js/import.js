@@ -4700,7 +4700,7 @@
                         if (Array.isArray(diagnostics.warnings) && diagnostics.warnings.length) {
                             showToast(`PPTX 提取提示：${diagnostics.warnings[0]}`, 'warning');
                         }
-                        showToast(`已从 PPTX 提取 ${data.slide_count || 0} 页幻灯片文字，可编辑后开始解析。`, 'success');
+                        showToast(`已从 PPTX 提取 ${data.slide_count || 0} 页文字与 ${diagnostics.images_extracted || 0} 张图片，可编辑后开始解析。`, 'success');
                     })
                     .catch(error => {
                         if (window.currentTexReadToken !== readToken) return;
@@ -5222,7 +5222,10 @@
                     }
                 });
             } else {
-                appendImportLog('无插图需关联，直接运行大文本 AI 拆解。', 'current');
+                const embeddedImages = Object.keys(window.currentPptxImageMapping || {}).length;
+                appendImportLog(embeddedImages
+                    ? `已沿用 PPTX 提取的 ${embeddedImages} 张配图，开始拆题。`
+                    : '无插图需关联，直接运行大文本 AI 拆解。', 'current');
             }
 
             uploadPromise
