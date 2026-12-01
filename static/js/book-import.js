@@ -1,12 +1,101 @@
 /* Book-specific controls share the existing import cards and save pipeline. */
 function syncBookImportOptions() {
-    const book = document.getElementById('pdfDocumentKind')?.value === 'book';
-    ['bookSubjectOption', 'bookEducationStageOption', 'bookImportHint'].forEach(id => { document.getElementById(id).hidden = !book; });
-    const importStage = document.getElementById('importEducationStageOption');
-    if (importStage) importStage.hidden = book;
+    const book = Boolean(window.currentPdfFile) && document.getElementById('pdfDocumentKind')?.value === 'book';
+    ['bookSubjectOption', 'bookImportHint'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !book; });
     const generate = document.getElementById('importGenerateAnswers');
-    if (generate) { generate.disabled = book && Boolean(window.currentPdfFile); if (generate.disabled) generate.checked = false; }
+    if (generate) generate.disabled = book;
+    const answerOption = document.getElementById('importAnswerOption');
+    if (answerOption) answerOption.hidden = book;
+    window.StarHopeImportConfig?.refresh();
 }
+
+// One shared configuration gate for file selection, pasted text and task retries.
+window.StarHopeImportConfig = (() => {
+    const el = id => document.getElementById(id);
+    let busy = false;
+    function missing() {
+        const problems = [];
+        if (window.currentTexReadToken) problems.push(['texDropzone', '等待文件读取完成']);
+        if (!window.currentPdfFile && !window.currentDocxFile && !el('importLatexContent')?.value.trim()) {
+            problems.push(['texDropzone', '上传文件或粘贴题目内容']);
+        }
+        if (!el('importEducationStage')?.value) problems.push(['importEducationStage', '选择教育学段']);
+        const pdf = Boolean(window.currentPdfFile);
+        const book = pdf && el('pdfDocumentKind')?.value === 'book';
+        if (pdf && !['paper', 'book'].includes(el('pdfDocumentKind')?.value)) problems.push(['pdfDocumentKind', '选择 PDF 内容类型']);
+        if (book && !el('bookSubject')?.value) problems.push(['bookSubject', '选择书籍学科']);
+        if (!book && !['preserve', 'generate'].includes(el('importGenerateAnswers')?.value)) problems.push(['importGenerateAnswers', '选择缺失答案处理方式']);
+        if (pdf && el('pdfPageRange')?.value.trim()) {
+            const range = el('pdfPageRange').value.trim();
+            const valid = range.split(',').every(part => {
+                const match = /^\s*([1-9]\d*)(?:\s*-\s*([1-9]\d*))?\s*$/.exec(part);
+                return match && Number.isSafeInteger(Number(match[1])) && (!match[2]
+                    || (Number.isSafeInteger(Number(match[2])) && Number(match[2]) >= Number(match[1])));
+            });
+            if (!valid) problems.push(['pdfPageRange', '填写有效页码范围，如 1-6, 8（或留空处理全部）']);
+        }
+        if (pdf && el('pdfParseProvider')?.value && !el('pdfParseModel')?.value.trim()) {
+            problems.push(['pdfParseModel', '填写所选 API 的拆题模型名']);
+        }
+        return problems;
+    }
+    function refresh() {
+        const pdf = Boolean(window.currentPdfFile);
+        const word = Boolean(window.currentDocxFile);
+        if (el('pdfDocumentKind')) el('pdfDocumentKind').disabled = !pdf;
+        if (el('bookSubject')) el('bookSubject').disabled = !pdf || el('pdfDocumentKind')?.value !== 'book';
+        const verification = el('importVerificationOption');
+        const enabled = word || (pdf && selectedPdfStrategy() === 'layout_aware');
+        if (verification) verification.hidden = !enabled;
+        if (el('pdfVerifySuspicions')) el('pdfVerifySuspicions').disabled = !enabled;
+        if (el('pdfVerifySuspicionsNote')) el('pdfVerifySuspicionsNote').textContent = word
+            ? '对照 Word 原页核对疑点；明确差异自动修正并复核，最多 3 轮。'
+            : enabled ? '对照 PDF 原页核对疑点，保留待核对说明；题文可在本地校对后入库。'
+                : '仅智能图文提取模式可用；当前模式不额外调用模型核验疑点。';
+        // MinerU OCR already supplies figure locations; show this choice once.
+        const figures = el('pdfMineruFigures');
+        if (figures) figures.parentElement.hidden = el('pdfOcrEngine')?.value === 'mineru';
+        const dpi = el('pdfWholePageOcrDpi');
+        if (dpi) dpi.parentElement.hidden = el('pdfOcrEngine')?.value === 'mineru';
+        const problems = missing();
+        if (el('runParseBtn')) el('runParseBtn').disabled = busy || problems.length > 0;
+        if (el('importConfiguration')) el('importConfiguration').disabled = busy;
+        const hint = el('importReadinessHint');
+        if (hint) {
+            hint.textContent = busy ? '正在解析，请等待完成或中止当前任务。'
+                : problems.length ? '还需：' + problems.map(([, text]) => text).join('；') + '。'
+                    : '必选项已完成，可以开始解析。校对题卡后再入库。';
+            hint.classList.toggle('is-complete', !busy && !problems.length);
+        }
+        ['importEducationStage', 'pdfDocumentKind', 'bookSubject', 'importGenerateAnswers', 'pdfPageRange', 'pdfParseModel'].forEach(id => {
+            el(id)?.setAttribute('aria-invalid', String(problems.some(([target]) => target === id)));
+        });
+        return problems;
+    }
+    function validate() {
+        const problems = refresh();
+        if (busy || problems.length) {
+            showToast(busy ? '当前解析尚未结束，请等待完成。' : '请先' + problems[0][1] + '。', 'warning');
+            const target = el(problems[0]?.[0]);
+            const details = target?.closest('details');
+            if (details) details.open = true;
+            target?.scrollIntoView({block: 'center'});
+            target?.focus();
+            return false;
+        }
+        return true;
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const pane = el('importInputPane');
+        pane?.addEventListener('input', refresh);
+        pane?.addEventListener('change', refresh);
+        // Includes async programmatic fills and restored document state.
+        syncBookImportOptions();
+        const cards = el('parsedCardsContainer');
+        ['input', 'change'].forEach(event => cards?.addEventListener(event, () => updateSelectedCount()));
+    });
+    return {refresh, validate, get busy() { return busy; }, setBusy(value) { busy = value; refresh(); }};
+})();
 
 function renderBookImportQuestion(host, source, options = {}) {
     host.replaceChildren();

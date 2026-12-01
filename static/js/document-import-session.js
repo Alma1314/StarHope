@@ -1173,6 +1173,7 @@
                 element('importPlaceholder')?.classList.add('hidden');
                 element('importLoadingState')?.classList.remove('hidden');
                 if (element('runParseBtn')) element('runParseBtn').disabled = true;
+                window.StarHopeImportConfig?.setBusy(true);
                 pollPdfTaskStatus(resolvedId, generation);
             }
             flush();
@@ -1218,6 +1219,7 @@
             update({ phase: 'running', canResume: false, error: '' });
             element('importLoadingState')?.classList.remove('hidden');
             if (element('runParseBtn')) element('runParseBtn').disabled = true;
+            window.StarHopeImportConfig?.setBusy(true);
             pollPdfTaskStatus(taskId, generation);
         } catch (error) {
             if (state !== owner || sessionEpoch !== epoch) return;
@@ -1367,6 +1369,7 @@
             const loading = element('importLoadingState');
             if (loading) loading.classList.toggle('hidden', !projectTaskIsActive());
             if (element('runParseBtn')) element('runParseBtn').disabled = projectTaskIsActive();
+            window.StarHopeImportConfig?.setBusy(projectTaskIsActive());
         }
     }
 

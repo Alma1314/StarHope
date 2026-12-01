@@ -104,6 +104,9 @@ if [ "$(uname -s)" = "Darwin" ]; then
 else
     cp -a "$staging/." "$ROOT/"
 fi
+# Large overlay writes can stay in page cache for minutes on slow USB drives;
+# flush before reporting success so removing the drive cannot truncate them.
+sync
 
 mv "$ZIP" "$backup/applied.zip"
 if [ -f "$ZIP.sha256" ]; then mv "$ZIP.sha256" "$backup/applied.zip.sha256"; fi

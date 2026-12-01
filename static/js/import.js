@@ -2466,7 +2466,7 @@
                 details.appendChild(summary);
                 const original = document.createElement('p');
                 original.className = 'card-classification-original mt-1 whitespace-pre-wrap break-words';
-                const labels = {category_compulsory: '学段', category_chapter: '章节', category_knowledge: '小节'};
+                const labels = {category_compulsory: '教材册次', category_chapter: '章节', category_knowledge: '小节'};
                 original.textContent = Object.entries(labels).map(([field, label]) =>
                     `${label}：${String(review.original?.[field] || '（未提供）')}`).join('\n');
                 if (review.candidates) original.textContent += '\n目录候选：' + JSON.stringify(review.candidates);
@@ -2498,7 +2498,7 @@
             message.hidden = !required;
             message.textContent = problem === 'catalog_pending' ? '教材目录尚未加载，请稍后确认分类。'
                 : review.catalog_changed ? '教材目录已变化，请重新选择或确认当前分类。'
-                : (String(review.message || '') || '原分类无法唯一匹配当前目录，请选择学段和章节后导入。');
+                : (String(review.message || '') || '原分类无法唯一匹配当前目录，请选择教材册次和章节后导入。');
             const confirm = panel.querySelector('.card-classification-confirm');
             confirm.hidden = !required || Boolean(problem && problem !== 'knowledge');
             confirm.textContent = !problem && values.category_knowledge ? '确认当前分类' : '按整章保留';
@@ -3514,17 +3514,13 @@
                 const runBtn = document.getElementById('runParseBtn');
                 if (runBtn) {
                     runBtn.disabled = false;
+                    window.StarHopeImportConfig?.setBusy(false);
                     runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>开始解析</span>';
                 }
             }
         }
 
         function updateImportSourceView(kind) {
-            const wordVerification = document.getElementById('docxVerificationContainer');
-            if (wordVerification) {
-                wordVerification.hidden = kind !== 'docx';
-                wordVerification.classList.toggle('hidden', kind !== 'docx');
-            }
             const details = document.getElementById('importSourceDetails');
             const summary = document.getElementById('importFileSummary');
             const images = document.getElementById('texImagesSection');
@@ -3615,7 +3611,7 @@
         }
 
         function selectedDocxSourceVerification() {
-            return document.getElementById('docxVerifySuspicions')?.checked !== false;
+            return document.getElementById('pdfVerifySuspicions')?.checked !== false;
         }
 
         function updatePdfVerificationOption() {
@@ -3629,11 +3625,13 @@
             if (note) note.textContent = enabled
                 ? '对照原页核对疑点，保留待核对说明；题文可在本地校对后入库。'
                 : '仅智能图文提取模式可用；当前模式不额外调用模型核验疑点。';
+            window.StarHopeImportConfig?.refresh();
         }
 
         function updatePdfParseModelOption() {
             const provider = document.getElementById('pdfParseProvider')?.value;
             document.getElementById('pdfParseModelOption')?.classList.toggle('hidden', !provider);
+            window.StarHopeImportConfig?.refresh();
         }
 
         function originalPdfPageNumber(pageIndex) {
@@ -4611,7 +4609,7 @@
             }
 
             function handleTexFileSelect(file) {
-                if (!file) return;
+                if (!file || window.StarHopeImportConfig?.busy) return;
                 const lowerFileName = file.name.toLowerCase();
                 if (!lowerFileName.endsWith('.tex') && !lowerFileName.endsWith('.md') && !lowerFileName.endsWith('.pdf') && !lowerFileName.endsWith('.docx') && !lowerFileName.endsWith('.pptx')) {
                     showToast('仅支持 .tex、.md、.pdf、.docx 或 .pptx 试卷文件。', 'warning');
@@ -4719,6 +4717,7 @@
                         window.currentTexReadToken = null;
                         if (runBtn) {
                             runBtn.disabled = false;
+                            window.StarHopeImportConfig?.setBusy(false);
                             runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>开始解析</span>';
                         }
                     });
@@ -4832,6 +4831,7 @@
                         window.currentTexReadToken = null;
                         if (runBtn) {
                             runBtn.disabled = false;
+                            window.StarHopeImportConfig?.setBusy(false);
                             runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>开始解析</span>';
                         }
                     });
@@ -4952,6 +4952,7 @@
         }
 
         function runAIPaperParse() {
+            if (window.StarHopeImportConfig && !window.StarHopeImportConfig.validate()) return;
             const titleInput = document.getElementById('importPaperTitle');
             const title = titleInput.value.trim();
             const latex = document.getElementById('importLatexContent').value.trim();
@@ -4961,13 +4962,6 @@
             if (!latex && !window.currentPdfFile && !window.currentDocxFile) {
                 showToast('请粘贴或上传 LaTeX、Markdown 试卷内容，或拖入 PDF、Word、PowerPoint 文件！', 'warning');
                 return;
-            }
-
-            if (!title) {
-                if (!confirm('试卷标题为空，导入后题目来源将显示为空。\n确定继续吗？')) {
-                    titleInput.focus();
-                    return;
-                }
             }
 
             const pdfParseProvider = document.getElementById('pdfParseProvider')?.value || '';
@@ -5003,10 +4997,11 @@
             
             const runBtn = document.getElementById('runParseBtn');
             runBtn.disabled = true;
+            window.StarHopeImportConfig?.setBusy(true);
             runBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin inline-block"></i> <span>正在全力拆解中...</span>';
 
-            const generateAnswersCheckbox = document.getElementById('importGenerateAnswers');
-            const generateAnswers = generateAnswersCheckbox ? generateAnswersCheckbox.checked : false;
+            const answerPolicy = document.getElementById('importGenerateAnswers');
+            const generateAnswers = answerPolicy ? !answerPolicy.disabled && answerPolicy.value === 'generate' : false;
 
             // Handle Word (.docx) branch
             if (window.currentDocxFile) {
@@ -5081,6 +5076,7 @@
                     }
                     resetBtn.classList.remove('hidden');
                     runBtn.disabled = false;
+                    window.StarHopeImportConfig?.setBusy(false);
                     runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                 });
                 return;
@@ -5100,7 +5096,7 @@
                 pdfFormData.append('paper_title', title);
                 pdfFormData.append('generate_answers', generateAnswers ? "true" : "false");
                 pdfFormData.append('pdf_document_kind', document.getElementById('pdfDocumentKind')?.value || 'paper');
-                pdfFormData.append('book_education_stage', document.getElementById('bookEducationStage')?.value || '未标注');
+                pdfFormData.append('book_education_stage', document.getElementById('importEducationStage')?.value || '未标注');
                 pdfFormData.append('book_subject', document.getElementById('bookSubject')?.value || '数学');
                 
                 const pdfPageRangeInput = document.getElementById('pdfPageRange');
@@ -5186,6 +5182,7 @@
                     }
                     resetBtn.classList.remove('hidden');
                     runBtn.disabled = false;
+                    window.StarHopeImportConfig?.setBusy(false);
                     runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                 });
                 return;
@@ -5322,6 +5319,7 @@
                 .finally(() => {
                     if (!isCurrentDocumentImportTask(importTaskGeneration)) return;
                     runBtn.disabled = false;
+                    window.StarHopeImportConfig?.setBusy(false);
                     runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                 });
         }
@@ -5456,6 +5454,7 @@
                 const runBtn = document.getElementById('runParseBtn');
                 if (runBtn) {
                     runBtn.disabled = false;
+                    window.StarHopeImportConfig?.setBusy(false);
                     runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                 }
             
@@ -5671,12 +5670,14 @@
                         }
 
                         runBtn.disabled = false;
+                        window.StarHopeImportConfig?.setBusy(false);
                         runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                     } else if (task.status === 'cancelled') {
                         if (!finishDocumentPoll(identity)) return;
                         window.StarHopeDocumentImportSession?.update({ phase: 'cancelled', canResume: false });
                         document.getElementById('importLoadingState').classList.add('hidden');
                         runBtn.disabled = false;
+                        window.StarHopeImportConfig?.setBusy(false);
                         runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                     } else if (task.status === 'error' || task.status === 'interrupted') {
                         if (!finishDocumentPoll(identity)) return;
@@ -5730,6 +5731,7 @@
                         resetBtn.classList.remove('hidden');
                         
                         runBtn.disabled = false;
+                        window.StarHopeImportConfig?.setBusy(false);
                         runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                         showToast(localDraft ? '本地题稿已保留，可继续校对；未完成的分类可手工选择。'
                             : `${documentLabel} 拆解分析失败: ${task.error || '未知错误'}`, localDraft ? 'warning' : 'error');
@@ -5754,6 +5756,7 @@
                         const icon = document.querySelector('#importLoadingState .fa-circle-notch, #importLoadingState .fa-spinner');
                         if (icon) icon.className = 'fa-solid fa-circle-exclamation text-amber-500 text-3xl';
                         runBtn.disabled = false;
+                        window.StarHopeImportConfig?.setBusy(false);
                         runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
                         showToast('后台确认任务不存在；已停止自动查询，当前校对内容仍保留。', 'warning');
                     } else {
@@ -5877,6 +5880,12 @@
             if (pdfRangeContainer) pdfRangeContainer.classList.add('hidden');
             const texImagesSection = document.getElementById('texImagesSection');
             if (texImagesSection) texImagesSection.classList.remove('hidden');
+            document.getElementById('importConfigurationForm')?.reset();
+            const advanced = document.getElementById('importAdvancedOptions');
+            if (advanced) advanced.open = false;
+            updatePdfVerificationOption();
+            updatePdfParseModelOption();
+            if (typeof syncBookImportOptions === 'function') syncBookImportOptions();
         }
 
         function resetImportState(showToastMessage = true) {
@@ -5913,6 +5922,7 @@
             // 重置按钮状态
             const runBtn = document.getElementById('runParseBtn');
             runBtn.disabled = false;
+            window.StarHopeImportConfig?.setBusy(false);
             runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>开始解析</span>';
 
             // 清空解析结果数据
@@ -7080,7 +7090,7 @@
                     <!-- Curriculum linkage section -->
                     <div class="grid grid-cols-3 gap-2 border-b pb-3 shrink-0">
                         <select class="card-compulsory glass-select px-2 py-1.5 rounded-lg text-[10px] font-semibold">
-                            <option value="">所有学段</option>
+                            <option value="">选择教材册次</option>
                         </select>
                         <select class="card-chapter glass-select px-2 py-1.5 rounded-lg text-[10px] font-semibold">
                             <option value="">所有章节</option>
@@ -7226,7 +7236,7 @@
             };
             const updateCompulsories = (selected = '', preserve = false) => {
                 const tree = parsedClassificationCatalog();
-                compSelect.innerHTML = '<option value="">-- 选择学段 --</option>';
+                compSelect.innerHTML = '<option value="">-- 选择教材册次 --</option>';
                 Object.keys(tree).forEach(c => {
                     const opt = document.createElement('option');
                     opt.value = c;
@@ -7413,12 +7423,16 @@
             }
             const content = card.querySelector('.card-content-textarea')?.value.trim() || '';
             const questionType = card.querySelector('.card-qtype')?.value || '';
+            const stage = card.querySelector('.card-education-stage');
+            const subject = card.querySelector('.card-subject');
             const compulsory = card.querySelector('.card-compulsory')?.value || '';
             const chapter = card.querySelector('.card-chapter')?.value || '';
             // Refresh stale evidence labels without turning them into a save
             // gate. Content/category and duplicate checks remain in force.
-            parsedQuestionNeedsSourceReview(index, q);
-            updateParsedSourceReviewState(index);
+            if (!options.checkOnly) {
+                parsedQuestionNeedsSourceReview(index, q);
+                updateParsedSourceReviewState(index);
+            }
             let message = '';
             let target = null;
             if (!content) {
@@ -7427,14 +7441,20 @@
             } else if (!questionType) {
                 message = `请确认第 ${index + 1} 题的题型！`;
                 target = card.querySelector('.card-qtype');
-            } else if (q.difficulty === null && !card.querySelector('.card-difficulty')?.value) {
+            } else if (stage && !stage.value) {
+                message = `请选择第 ${index + 1} 题的教育学段！`;
+                target = stage;
+            } else if (subject && !subject.value) {
+                message = `请选择第 ${index + 1} 题的学科！`;
+                target = subject;
+            } else if (!card.querySelector('.card-difficulty')?.value) {
                 message = `请选择第 ${index + 1} 题的难度，当前识图稿尚未分类！`;
                 target = card.querySelector('.card-difficulty');
             } else if (parsedQuestionNeedsClassificationReview(index, q)) {
-                updateParsedClassificationReview(index);
+                if (!options.checkOnly) updateParsedClassificationReview(index);
                 const problem = parsedClassificationProblem(parsedClassificationValues(card, q));
                 message = problem === 'catalog_pending' ? '教材目录尚未加载，请稍后再导入。'
-                    : problem === 'compulsory' ? `请选择第 ${index + 1} 题在当前教材中的学段！`
+                    : problem === 'compulsory' ? `请选择第 ${index + 1} 题的教材册次！`
                     : problem === 'chapter' ? `请选择第 ${index + 1} 题在当前教材中的所属章节！`
                     : problem === 'knowledge' ? `请重新选择第 ${index + 1} 题的小节，或按整章保留！`
                     : `请确认第 ${index + 1} 题的分类，可选择小节或按整章保留。`;
@@ -7443,15 +7463,15 @@
                     : problem === 'knowledge' ? card.querySelector('.card-knowledge')
                     : card.querySelector('.card-classification-confirm');
             } else if (parsedUsesMathCurriculum(q) && (!compulsory || !chapter)) {
-                message = `请选择第 ${index + 1} 题的学段与所属章节！`;
+                message = `请选择第 ${index + 1} 题的教材册次与所属章节！`;
                 target = !compulsory
                     ? card.querySelector('.card-compulsory')
                     : card.querySelector('.card-chapter');
             }
             if (!message) return true;
             options.onInvalid?.(message);
-            if (options.notify !== false) showToast(message, 'warning');
-            if (options.focus !== false && target) {
+            if (!options.checkOnly && options.notify !== false) showToast(message, 'warning');
+            if (!options.checkOnly && options.focus !== false && target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 target.focus();
             }
@@ -7570,7 +7590,7 @@
 
             const restoreButton = () => {
                 if (!isParsedQuestionSaveContextCurrent(saveGeneration, index, q) || !saveBtn) return;
-                saveBtn.disabled = Boolean(parsedBatchSaveInFlight);
+                saveBtn.disabled = Boolean(parsedBatchSaveInFlight) || !validateParsedQuestionBeforeImport(index, {checkOnly: true});
                 saveBtn.innerHTML = q.saved
                     ? '<i class="fa-solid fa-rotate-right"></i> <span>再次导入</span>'
                     : '<i class="fa-solid fa-file-arrow-up"></i> <span>导入此题</span>';
@@ -7646,7 +7666,7 @@
                     throw new Error('Content empty');
                 }
                 if (parsedUsesMathCurriculum(q) && (!category_compulsory || !category_chapter)) {
-                    showToast(`请选择第 ${index + 1} 题的学段与所属章节！`, 'warning');
+                    showToast(`请选择第 ${index + 1} 题的教材册次与所属章节！`, 'warning');
                     const compSelect = card.querySelector('.card-compulsory');
                     const chapSelect = card.querySelector('.card-chapter');
                     const targetSelect = !category_compulsory ? compSelect : chapSelect;
@@ -7821,6 +7841,7 @@
                 if (parsedQuestionSaveInFlight.get(q) === trackedSave) {
                     parsedQuestionSaveInFlight.delete(q);
                 }
+                if (isParsedQuestionSaveContextCurrent(saveGeneration, index, q)) updateSelectedCount();
             });
             parsedQuestionSaveInFlight.set(q, trackedSave);
             return trackedSave;
@@ -7871,14 +7892,22 @@
             const checkboxes = document.querySelectorAll('.card-select-checkbox');
             let unsavedCount = 0;
             let checkedCount = 0;
+            let incompleteCount = 0;
+            let firstProblem = '';
             
             checkboxes.forEach(cb => {
                 const idx = parseInt(cb.getAttribute('data-index'), 10);
                 const q = parsedQuestionsData[idx];
+                const valid = q && validateParsedQuestionBeforeImport(idx, {
+                    checkOnly: true, onInvalid: message => { if (cb.checked && !firstProblem) firstProblem = message; }
+                });
+                const save = document.getElementById(`parsed-card-${idx}`)?.querySelector('.card-save-btn');
+                if (save) save.disabled = !valid || Boolean(parsedBatchSaveInFlight) || parsedQuestionSaveInFlight.has(q);
                 if (q && !q.saved) {
                     unsavedCount++;
                     if (cb.checked) {
                         checkedCount++;
+                        if (!valid) incompleteCount++;
                     }
                 }
             });
@@ -7916,7 +7945,7 @@
 
             const saveAllBtn = document.getElementById('saveAllParsedBtn');
             if (saveAllBtn) {
-                if (checkedCount === 0 || parsedBatchSaveInFlight) {
+                if (checkedCount === 0 || incompleteCount > 0 || parsedBatchSaveInFlight) {
                     saveAllBtn.disabled = true;
                     saveAllBtn.className = "flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs border border-slate-200 shadow-sm cursor-not-allowed transition-all";
                 } else {
@@ -7924,6 +7953,10 @@
                     saveAllBtn.className = "flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-brand-600/80 hover:bg-brand-600 text-white font-bold text-xs backdrop-blur-sm border border-brand-500/20 shadow-sm transition-all active:scale-95 cursor-pointer";
                 }
             }
+            const hint = document.getElementById('parsedSelectionHint');
+            if (hint) hint.textContent = incompleteCount
+                ? `已选题中有 ${incompleteCount} 题未完成：${firstProblem} 请补全后导入，或取消勾选该题。`
+                : checkedCount ? '已选题的必填项已完成，可导入。' : '请勾选已完成校对的题目。';
             renderParsedImportOutcomes();
         }
 
@@ -8032,15 +8065,15 @@
                 delete parsedQuestionsData[index].import_outcome;
                 let reason = '';
                 const valid = validateParsedQuestionBeforeImport(index, {
-                    notify: false, focus: false, onInvalid: message => { reason = message; }
+                    checkOnly: true, onInvalid: message => { reason = message; }
                 });
                 if (!valid) setOutcome(index, 'skipped', reason || '题干、题型或分类待确认，未发起入库。');
                 return valid;
             });
             updateSelectedCount();
             window.StarHopeDocumentImportSession?.saveSoon();
-            if (!eligibleIndices.length) {
-                showToast(`本次跳过 ${selectedIndices.length} 道待确认题；题卡与修改已保留，请查看入库处理记录。`, 'warning');
+            if (eligibleIndices.length !== selectedIndices.length) {
+                showToast(`已选题中仍有 ${selectedIndices.length - eligibleIndices.length} 题未完成必填项，请补全或取消勾选后再导入。本次尚未提交。`, 'warning');
                 return Promise.resolve(false);
             }
 

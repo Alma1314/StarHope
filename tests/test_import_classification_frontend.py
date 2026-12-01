@@ -47,7 +47,10 @@ function review(required=true,overrides={}) {
 }
 function cards(questions) {
  show(questions);
- questions.forEach((q,i)=>document.getElementById(`parsed-card-${i}`).querySelector('.card-qtype').value='single_choice');
+ questions.forEach((q,i)=>{const card=document.getElementById(`parsed-card-${i}`);
+  card.querySelector('.card-qtype').value='single_choice';
+  card.querySelector('.card-difficulty').value=q.difficulty===null?'':(q.difficulty||'normal');
+ });
  return questions.map((q,i)=>document.getElementById(`parsed-card-${i}`));
 }
 function change(card,selector,value) {
@@ -67,14 +70,19 @@ const classificationScenarios={
   pendingCard.querySelector('.card-select-checkbox').checked=true;
   const checked=[];precheck=async options=>{checked.push(options.indices);return {ok:false};};
   const work=saveAllParsedQuestions();await new Promise(setImmediate);
-  assert.deepEqual(checked,[[0,1]],'only qualified cards are duplicate checked');
-  assert.equal(requests.length,2,'a pending card does not stop qualified cards');
+  assert.equal(await work,false,'incomplete selected cards stop the entire batch');
+  assert.equal(requests.length,0);assert.deepEqual(checked,[]);
+  assert.equal(pendingCard.querySelector('.card-select-checkbox').checked,true,'readiness must preserve selections');
+  pendingCard.querySelector('.card-select-checkbox').checked=false;
+  const retry=saveAllParsedQuestions();await new Promise(setImmediate);
+  assert.deepEqual(checked,[[0,1]],'unselected incomplete cards do not block a ready batch');
+  assert.equal(requests.length,2);
   assert.ok(requests.every(request=>request.url==='/api/questions'));
   requests.forEach(request=>request.resolve(success()));
-  assert.equal(await work,true);
+  assert.equal(await retry,true);
   assert.deepEqual(parsedQuestionsData.map(q=>!!q.saved),[true,true,false]);
   assert.equal(pending.import_outcome.status,'skipped');
-  assert.ok(pending.import_outcome.reason.includes('当前教材中的学段'));
+  assert.ok(pending.import_outcome.reason.includes('教材册次'));
   assert.ok(document.getElementById('parsedBatchImportReport').children[0].textContent.includes('成功 2，失败 0，跳过 1'));
   assert.equal(parsedQuestionsData.length,3,'all cards remain in the session');
   assert.equal(normalized.classification_review.required,false);
@@ -196,6 +204,8 @@ def test_batch_partial_failure_keeps_all_cards_and_plain_text_reasons(classifica
  const valid=classified(),failed=classified(),pending=classified({category_compulsory:'',category_chapter:'',classification_review:review()});
  const list=cards([valid,failed,pending]);list[2].querySelector('.card-select-checkbox').checked=true;
  precheck=async options=>{assert.deepEqual(options.indices,[0,1]);return {ok:false};};
+ assert.equal(await saveAllParsedQuestions(),false);assert.equal(requests.length,0);
+ list[2].querySelector('.card-select-checkbox').checked=false;
  const work=saveAllParsedQuestions();await new Promise(setImmediate);
  assert.equal(requests.length,2);
  requests[0].resolve(success());
@@ -208,7 +218,7 @@ def test_batch_partial_failure_keeps_all_cards_and_plain_text_reasons(classifica
  assert.ok(report.children[2].textContent.includes('<img src=x onerror=bad()>'));
  assert.equal(report.querySelector('img'),null,'error messages must stay plain text');
  assert.equal(parsedQuestionsData.length,3);assert.equal(parsedQuestionSaveInFlight.size,0);
- assert.ok(toasts.at(-1).includes('成功 1，失败 1，跳过 1'));
+ assert.ok(toasts.at(-1).includes('成功 1，失败 1，跳过 0'),'the incomplete card was explicitly excluded from this retry');
  console.log('completed');
 })().catch(error=>{console.error(error);process.exitCode=1});
 """)

@@ -26,6 +26,7 @@ def markdown_import_script():
     shipped = "\n".join([
         FRONTEND_TIMEOUTS,
         section("window.currentImportSourceFormat = 'tex'", "function openImportModal()"),
+        section("function selectedPdfStrategy()", "function originalPdfPageNumber("),
         section("function setupImportFileHandlers()", "function demoteCurrentImportLog"),
         section("function runAIPaperParse()", "let documentImportTaskGeneration = 0"),
         section("function clearAllImportInputs()", "function resetImportState("),
@@ -44,11 +45,11 @@ class Element extends EventTarget {
   querySelector() { return null; }
   focus() {}
 }
-const document={getElementById:id=>elements.get(id)||null};
+const document={getElementById:id=>elements.get(id)||null,querySelector:()=>null};
 for (const id of ['texDropzone','texFileInput','texFileName','texFileIcon','importLatexContent',
   'importPaperTitle','importSourceFormat','importSourceLabel','importImagesLabel','importImagesHint',
   'importMarkdownNote','importSourceDetails','importFileSummary','texImagesSection','runParseBtn',
-  'pdfPageRangeContainer','pdfPageRange','docxVerificationContainer','importPlaceholder',
+  'pdfPageRangeContainer','pdfPageRange','importVerificationOption','importPlaceholder',
   'parsedQuestionsWrapper','importLoadingState','importLogsConsole','importGenerateAnswers',
   'importLoadingText','importProgressBarContainer']) elements.set(id,new Element());
 const el=id=>document.getElementById(id);
@@ -280,7 +281,7 @@ def test_markdown_upload_and_pasted_format_in_browser(browser, tmp_path):
         }
         return window.__markdownOriginalFetch(url,options);
       };
-      document.getElementById('importGenerateAnswers').checked=false;
+      document.getElementById('importGenerateAnswers').value='preserve';
       runAIPaperParse();return true;
     })()""")
     try:

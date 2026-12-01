@@ -101,8 +101,7 @@ def test_pdf_strategy_markup_defaults_to_layout_aware():
             super().__init__()
             self.radios = []
             self.verification = None
-            self.docx_verification = None
-            self.docx_container = None
+            self.verification_container = None
             self.answer_generation = None
 
         def handle_starttag(self, tag, attrs):
@@ -111,21 +110,18 @@ def test_pdf_strategy_markup_defaults_to_layout_aware():
                 self.radios.append(attrs)
             if tag == "input" and attrs.get("id") == "pdfVerifySuspicions":
                 self.verification = attrs
-            if tag == "input" and attrs.get("id") == "docxVerifySuspicions":
-                self.docx_verification = attrs
-            if tag == "input" and attrs.get("id") == "importGenerateAnswers":
+            if tag == "select" and attrs.get("id") == "importGenerateAnswers":
                 self.answer_generation = attrs
-            if attrs.get("id") == "docxVerificationContainer":
-                self.docx_container = attrs
+            if attrs.get("id") == "importVerificationOption":
+                self.verification_container = attrs
 
     parser = Inputs()
     parser.feed((ROOT / "static/index.html").read_text(encoding="utf-8"))
     assert [r["value"] for r in parser.radios] == ["layout_aware", "native_preferred", "force_ocr"]
     assert [r["value"] for r in parser.radios if "checked" in r] == ["layout_aware"]
     assert parser.verification is not None and "checked" in parser.verification
-    assert parser.docx_verification is not None and "checked" in parser.docx_verification
-    assert parser.answer_generation is not None and "checked" not in parser.answer_generation
-    assert parser.docx_container is not None and "hidden" in parser.docx_container
+    assert parser.answer_generation is not None and "required" in parser.answer_generation
+    assert parser.verification_container is not None and "hidden" in parser.verification_container
     assert all(r.get("onchange") == "updatePdfVerificationOption()" for r in parser.radios)
 
 
@@ -173,7 +169,7 @@ for (const id of ['importPaperTitle', 'importLatexContent', 'importPlaceholder',
   'importLogsConsole', 'runParseBtn', 'importLoadingText', 'importSubLoadingText', 'importProgressBarContainer',
   'importProgressBar', 'importGenerateAnswers', 'pdfPageRange', 'pdfCropActiveImage', 'pdfCropImageContainer',
   'pdfCropConfirmBtn', 'pdfCropPageIndicator', 'pdfPagesThumbnailsContainer', 'pdfVerifySuspicions', 'pdfVerifySuspicionsNote',
-  'docxVerifySuspicions', 'docxVerificationContainer', 'importSourceDetails', 'importFileSummary', 'texImagesSection']) {
+  'importVerificationOption', 'importSourceDetails', 'importFileSummary', 'texImagesSection']) {
   const el = create(id); el.style = {};
 }
 document.getElementById('importPaperTitle').value = '测试卷';
@@ -216,14 +212,9 @@ const pdfScenarios = {
     }
   },
   async docx_verification_controls_and_request() {
-    const option=document.getElementById('docxVerificationContainer');
-    for (const kind of ['empty','pdf','tex','docx']) {
-      updateImportSourceView(kind);
-      assert.equal(option.hidden,kind!=='docx','Word verification is shown only for Word');
-    }
     window.currentDocxFile=new Blob(['docx']);
     for (const enabled of [true,false]) {
-      document.getElementById('docxVerifySuspicions').checked=enabled;
+      document.getElementById('pdfVerifySuspicions').checked=enabled;
       runAIPaperParse();
       const request=requests.at(-1);
       assert.equal(request.url,'/api/upload/docx-task');
@@ -231,7 +222,7 @@ const pdfScenarios = {
       assert.equal(request.options.body.get('pdf_verify_suspicions'),null);
       assert.equal(request.options.body.get('generate_answers'),'false');
     }
-    document.getElementById('docxVerifySuspicions').remove();
+    document.getElementById('pdfVerifySuspicions').remove();
     runAIPaperParse();
     assert.equal(requests.at(-1).options.body.get('docx_verify_suspicions'),'true','missing markup keeps automatic verification enabled');
     window.currentDocxFile=null;
@@ -1007,6 +998,9 @@ def _prepare_browser_pdf_review(browser):
         document.getElementById('importPlaceholder').classList.add('hidden');
         document.getElementById('parsedQuestionsWrapper').classList.remove('hidden');
         document.getElementById('pdfPageRangeContainer').classList.remove('hidden');
+        window.currentPdfFile=new File(['synthetic'], 'review.pdf');
+        document.getElementById('importAdvancedOptions').open=true;
+        syncBookImportOptions();
         return data.file_path;
     })()
     """)
@@ -1444,6 +1438,7 @@ def test_pdf_review_report_locates_questions_and_unassigned_page(browser, tmp_pa
 
 @pytest.mark.skipif(os.environ.get("STARHOPE_TEST_BROWSER") != "1", reason="opt-in actual browser regression")
 def test_pdf_source_verification_control_and_revocable_result(browser, tmp_path):
+    browser.command('set', 'viewport', '1600', '1100')
     _prepare_browser_pdf_review(browser)
     browser.evaluate(r"""
     (() => {
@@ -1464,6 +1459,8 @@ def test_pdf_source_verification_control_and_revocable_result(browser, tmp_path)
     browser.command('check', 'input[name="pdfStrategy"][value="layout_aware"]')
     assert browser.evaluate("document.getElementById('pdfVerifySuspicions').checked && selectedPdfSourceVerification()")
     for strategy in ('native_preferred', 'force_ocr'):
+        browser.evaluate("document.querySelector('input[name=\"pdfStrategy\"][value=\"" + strategy + "\"]').scrollIntoView({block:'center'});true")
+        browser.settle()
         browser.command('check', f'input[name="pdfStrategy"][value="{strategy}"]')
         assert browser.evaluate("document.getElementById('pdfVerifySuspicions').disabled")
         assert browser.evaluate('!selectedPdfSourceVerification()')
@@ -1532,6 +1529,7 @@ def test_docx_source_verification_upload_poll_and_revocable_result(browser, tmp_
         updateImportSourceView('empty');
         window.currentDocxFile=null;
         window.currentPdfFile=null;
+        syncBookImportOptions();
         window.__docxUiNetwork={uploads:[],polls:0,blocked:[]};
         window.__docxUiOriginalFetch=window.fetch;
         const confirmed={content:'计算 $1+1$。',answer_markdown:'2',question_type:'detailed_answer',
@@ -1574,22 +1572,23 @@ def test_docx_source_verification_upload_poll_and_revocable_result(browser, tmp_
     })()
     """)
     try:
-        assert not browser.evaluate("document.getElementById('docxVerificationContainer').checkVisibility()")
+        assert not browser.evaluate("document.getElementById('importVerificationOption').checkVisibility()")
         browser.command('upload', '#texFileInput', str(pdf_file))
-        assert not browser.evaluate("document.getElementById('docxVerificationContainer').checkVisibility()")
+        assert browser.evaluate("document.getElementById('importVerificationOption').checkVisibility()"), 'PDF and Word now share this option'
         browser.command('upload', '#texFileInput', str(word_file))
-        browser.command('wait', '--fn', "document.getElementById('docxVerificationContainer').checkVisibility()")
+        browser.command('wait', '--fn', "document.getElementById('importVerificationOption').checkVisibility()")
         browser.command('fill', '#importPaperTitle', 'Word 原文核验示例')
-        assert browser.evaluate("document.getElementById('docxVerifySuspicions').checked && selectedDocxSourceVerification()")
+        assert browser.evaluate("document.getElementById('pdfVerifySuspicions').checked && selectedDocxSourceVerification()")
         assert browser.evaluate('window.__docxUiNetwork.uploads') == [], 'selecting a file starts no task'
         for width, height in [(1600, 1100), (375, 812)]:
             browser.command('set', 'viewport', str(width), str(height))
-            browser.command('scrollintoview', '#docxVerifySuspicions')
+            browser.command('scrollintoview', '#pdfVerifySuspicions')
             browser.settle()
-            assert browser.evaluate("document.getElementById('docxVerifySuspicions').checkVisibility()")
+            assert browser.evaluate("document.getElementById('pdfVerifySuspicions').checkVisibility()")
             browser.command('screenshot', str(tmp_path / f'docx-verification-option-{width}.png'))
         browser.command('set', 'viewport', '1600', '1100')
-        browser.command('uncheck', '#importGenerateAnswers')
+        browser.command('select', '#importEducationStage', '高中')
+        browser.command('select', '#importGenerateAnswers', 'preserve')
         browser.command('scrollintoview', '#runParseBtn')
         browser.command('click', '#runParseBtn')
         browser.command('wait', '--fn', "document.getElementById('importSubLoadingText').textContent.includes('核验 Word 原文')")

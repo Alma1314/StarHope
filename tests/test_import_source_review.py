@@ -81,6 +81,14 @@ class Element extends EventTarget {
       el.checked = /\bchecked\b/.test(attrs); el.disabled = /\bdisabled\b/.test(attrs);
       this.appendChild(el);
     }
+    // Native selects use the selected option, otherwise their first option.
+    for (const match of value.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/gi)) {
+      const cls=(match[1].match(/class="([^"]*)"/)||[,''])[1].split(/\s+/)[0];
+      const control=this.querySelector('.'+cls);
+      const options=[...match[2].matchAll(/<option\b([^>]*)>/gi)];
+      const option=options.find(item=>/\bselected\b/.test(item[1]))||options[0];
+      if(control&&option)control.value=(option[1].match(/value="([^"]*)"/)||[,''])[1];
+    }
   }
   get innerHTML() { return this._html; }
   matches(selector) {

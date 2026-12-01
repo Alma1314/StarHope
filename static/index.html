@@ -2375,9 +2375,9 @@
                 </div>
             </div>
 
-            <ol class="import-workspace-steps" aria-label="试卷导入流程">
-                <li class="is-current"><span>1</span><div><strong>选择试卷</strong><small>上传或粘贴原始内容</small></div></li>
-                <li><span>2</span><div><strong>解析配置</strong><small>范围、策略与配图</small></div></li>
+            <ol class="import-workspace-steps" aria-label="题目导入流程">
+                <li class="is-current"><span>1</span><div><strong>选择内容</strong><small>上传或粘贴原始内容</small></div></li>
+                <li><span>2</span><div><strong>解析配置</strong><small>完成必选项，按需调整高级设置</small></div></li>
                 <li><span>3</span><div><strong>AI 拆解</strong><small>切分题目并匹配属性</small></div></li>
                 <li><span>4</span><div><strong>审查入库</strong><small>校对后批量保存</small></div></li>
             </ol>
@@ -2392,6 +2392,8 @@
                         <button id="documentProjectsRefresh" type="button" class="glass-btn rounded-lg px-3 py-2 my-2 text-xs font-semibold">刷新工程列表</button>
                         <div id="documentProjectsList" class="space-y-2"></div>
                     </details>
+                    <form id="importConfigurationForm" class="import-configuration-form" onsubmit="event.preventDefault()">
+                    <fieldset id="importConfiguration" class="import-configuration">
                     <!-- Step 1: Title -->
                     <div class="import-config-card space-y-1.5 shrink-0">
                         <label for="importPaperTitle" class="block text-xs font-bold text-slate-500">书名或试卷标题（可选，用作题目来源）</label>
@@ -2401,11 +2403,11 @@
 
                     <!-- Step 2: Paper file drag & drop / text source area -->
                     <div class="import-config-card space-y-1.5 flex-1 flex flex-col min-h-[220px]">
-                        <label class="block text-xs font-bold text-slate-500 shrink-0">上传试卷文件</label>
-                        <div id="texDropzone" class="border-2 border-dashed border-slate-200 hover:border-brand-500/80 rounded-xl p-3.5 text-center cursor-pointer transition-all duration-200 bg-white hover:bg-brand-50/20 flex flex-col justify-center items-center shrink-0 mb-2">
+                        <label class="block text-xs font-bold text-slate-500 shrink-0">题目文件或文本</label>
+                        <button type="button" id="texDropzone" class="border-2 border-dashed border-slate-200 hover:border-brand-500/80 rounded-xl p-3.5 text-center cursor-pointer transition-all duration-200 bg-white hover:bg-brand-50/20 flex flex-col justify-center items-center shrink-0 mb-2">
                             <i class="fa-solid fa-file-lines text-slate-400 text-xl mb-1.5" id="texFileIcon"></i>
                             <span class="text-xs text-slate-600 font-medium" id="texFileName">点击或拖放 .tex / .md / .pdf / .docx / .pptx 试卷文件</span>
-                        </div>
+                        </button>
                         <input id="texFileInput" type="file" accept=".tex,.md,.MD,.pdf,.docx,.pptx,text/markdown,application/x-tex,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden">
                         <details id="importSourceDetails" class="import-source-details"><summary id="importSourceLabel">粘贴或编辑 LaTeX 源码</summary>
                         <div class="flex items-center gap-2 my-2">
@@ -2433,40 +2435,34 @@
                         <div id="importImagesList" class="hidden flex flex-wrap gap-1.5"></div>
                     </div>
 
-                    <div class="import-config-card import-ai-option flex items-start space-x-3 p-3 bg-slate-50/80 border border-slate-200/60 rounded-xl shrink-0">
-                        <input type="checkbox" id="importGenerateAnswers" class="w-4 h-4 text-brand-600 border-slate-300 rounded focus:ring-brand-500 cursor-pointer mt-0.5">
-                        <div class="flex-1">
-                            <label for="importGenerateAnswers" class="block text-xs font-bold text-slate-700 cursor-pointer">自动生成 AI 解答与详细解析</label>
-                            <span class="text-[10px] text-slate-400 block leading-normal mt-0.5">若开启，当试卷源码只有题干没有参考答案时，AI 会在后台自动解答并推理；若关闭，则答案内容保持留空。</span>
-                        </div>
-                    </div>
-
-                    <div id="importEducationStageOption" class="import-config-card flex items-center justify-between gap-3 p-3 bg-slate-50/80 border border-slate-200/60 rounded-xl shrink-0">
-                        <label for="importEducationStage" class="text-xs font-bold text-slate-700">教育学段
-                            <span class="block mt-0.5 text-[10px] font-normal text-slate-400 leading-normal">导入题卡的默认学段，可在题卡内逐题修改；书籍请在 PDF 选项中选择。</span>
+                    <div class="import-config-card space-y-3 shrink-0">
+                        <h4 class="import-config-heading">导入设置 <span>标有 * 的选项必须完成</span></h4>
+                        <label id="importEducationStageOption" class="import-config-field" for="importEducationStage">教育学段 *
+                            <select id="importEducationStage" required class="glass-select w-full rounded-lg px-2 py-2 text-xs"><option value="">请选择教育学段</option></select>
+                            <small>统一带入所有题卡，校对时可逐题修改。</small>
                         </label>
-                        <select id="importEducationStage" class="glass-select rounded-lg px-2 py-2 text-xs shrink-0"></select>
-                    </div>
-
-                    <div id="docxVerificationContainer" hidden class="import-config-card hidden p-3 bg-slate-50/80 border border-slate-200/60 rounded-xl shrink-0">
-                        <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
-                            <input type="checkbox" id="docxVerifySuspicions" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
-                            <span><span class="font-semibold">自动核对疑点</span><span class="block mt-1 text-[10px] text-slate-500 leading-normal">对照 Word 原页核对疑点；明确差异自动修正并复核，最多 3 轮，通过后不再提示。</span></span>
+                        <label id="importAnswerOption" class="import-config-field" for="importGenerateAnswers">缺失答案处理 *
+                            <select id="importGenerateAnswers" required class="glass-select w-full rounded-lg px-2 py-2 text-xs">
+                                <option value="">请选择处理方式</option>
+                                <option value="preserve">仅保留原答案，缺失留空</option>
+                                <option value="generate">缺失时由 AI 生成解答与解析</option>
+                            </select>
+                            <small>已有原答案始终保留；生成解答会调用已配置的 AI。</small>
                         </label>
                     </div>
 
                     <!-- PDF Advanced Parsing Options (Visible only when PDF selected) -->
                     <div id="pdfPageRangeContainer" class="import-config-card hidden space-y-2.5 p-3 bg-indigo-50/40 border border-indigo-100 rounded-xl shrink-0">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <label class="text-xs font-semibold text-slate-700">PDF 内容类型
-                                <select id="pdfDocumentKind" onchange="syncBookImportOptions()" class="glass-select w-full rounded-lg px-2 py-2 text-xs">
-                                    <option value="paper">试卷</option><option value="book">书籍（例题、习题及原答案）</option>
+                            <label class="text-xs font-semibold text-slate-700">PDF 内容类型 *
+                                <select required id="pdfDocumentKind" onchange="syncBookImportOptions()" class="glass-select w-full rounded-lg px-2 py-2 text-xs">
+                                    <option value="">请选择 PDF 内容类型</option><option value="paper">试卷</option><option value="book">书籍（例题、习题及原答案）</option>
                                 </select>
                             </label>
-                            <label id="bookEducationStageOption" hidden class="text-xs font-semibold text-slate-700">书籍学段（可在题卡逐题修正）<select id="bookEducationStage" class="glass-select w-full rounded-lg px-2 py-2 text-xs"></select></label>
-                            <label id="bookSubjectOption" hidden class="text-xs font-semibold text-slate-700">书籍学科
-                                <select id="bookSubject" class="glass-select w-full rounded-lg px-2 py-2 text-xs">
-                                    <option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option><option>历史</option><option>地理</option><option>政治</option><option>信息技术</option><option>其他</option>
+
+                            <label id="bookSubjectOption" hidden class="text-xs font-semibold text-slate-700">书籍学科 *
+                                <select required id="bookSubject" class="glass-select w-full rounded-lg px-2 py-2 text-xs">
+                                    <option value="">请选择书籍学科</option><option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option><option>历史</option><option>地理</option><option>政治</option><option>信息技术</option><option>其他</option>
                                 </select>
                             </label>
                         </div>
@@ -2474,16 +2470,19 @@
                         <div class="flex flex-wrap gap-2 items-center justify-between">
                             <label class="block text-xs font-bold text-indigo-950 flex items-center space-x-1.5">
                                 <i class="fa-solid fa-microchip text-brand-600"></i>
-                                <span>PDF 解析策略与范围</span>
+                                <span>PDF 处理范围</span>
                             </label>
                             <div class="flex items-center space-x-1.5">
-                                <label for="pdfPageRange" class="text-[10px] font-bold text-slate-500">页码范围:</label>
+                                <label for="pdfPageRange" class="text-[10px] font-bold text-slate-500">页码范围（可选）:</label>
                                 <input type="text" id="pdfPageRange" placeholder="如: 1-6" class="w-20 px-2 py-1 border border-slate-200 focus:border-brand-500 outline-none rounded-lg text-xs font-mono text-center bg-white shadow-sm transition-all shrink-0" title="例如: 1-6, 8, 10-12 (留空则默认解析全部页面)">
                             </div>
                         </div>
 
                         <p class="text-[10px] text-slate-500 leading-normal">范围请包含题目与答案页；封面、细目表等可按需排除。留空处理全部页面，不会自动删除最后一页。</p>
 
+                        <details id="importAdvancedOptions" class="import-advanced-options">
+                            <summary>高级设置 · 解析策略、配图与模型</summary>
+                            <p class="text-xs text-slate-500 my-2">已选用推荐设置，可直接解析。仅在需要时调整。</p>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <label class="relative flex flex-col p-2 bg-white border border-slate-200 rounded-xl cursor-pointer shadow-sm hover:border-brand-500 transition-all group">
                                 <div class="flex items-center space-x-1.5">
@@ -2552,15 +2551,21 @@
                                        class="glass-input w-full rounded-lg px-2 py-1.5 text-xs font-mono">
                             </label>
                         </div>
+                        </details>
+                    </div>
+                    <div id="importVerificationOption" hidden class="import-config-card shrink-0">
                         <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
                             <input type="checkbox" id="pdfVerifySuspicions" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
-                            <span><span class="font-semibold">自动核对疑点</span><span id="pdfVerifySuspicionsNote" class="block mt-1 text-[10px] text-slate-500 leading-normal">对照原页核对疑点，保留待核对说明；题文可在本地校对后入库。</span></span>
+                            <span><span class="font-semibold">自动核对疑点</span><span id="pdfVerifySuspicionsNote" class="block mt-1 text-[10px] text-slate-500 leading-normal">对照原页核对疑点，保留待核对说明。</span></span>
                         </label>
                     </div>
+                    </fieldset>
+                    </form>
+                    <p id="importReadinessHint" class="import-readiness-hint" role="status" aria-live="polite">请上传文件或粘贴内容，并完成必选项。</p>
 
                     <!-- Step 4: Run AI Parse & Reset buttons -->
                     <div class="import-primary-actions flex items-center space-x-2.5 shrink-0 pt-1">
-                        <button onclick="runAIPaperParse()" id="runParseBtn" class="flex-1 glass-btn-primary flex items-center justify-center space-x-2 py-3 rounded-xl font-bold text-sm">
+                        <button onclick="runAIPaperParse()" id="runParseBtn" disabled aria-describedby="importReadinessHint" class="flex-1 glass-btn-primary flex items-center justify-center space-x-2 py-3 rounded-xl font-bold text-sm">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                             <span>开始解析</span>
                         </button>
@@ -2581,7 +2586,7 @@
                         <div>
                             <h4 class="ui-state-title font-bold text-slate-700 text-sm">等待拆解</h4>
                             <p class="ui-state-description text-xs text-slate-500 max-w-sm mt-1.5 leading-relaxed">
-                                上传 PDF、Word、PowerPoint、TeX 或 MD 文件，或展开文本输入区选择格式并粘贴内容，再点击“开始解析”。
+                                上传 PDF、Word、PowerPoint、TeX 或 MD 文件，或展开文本输入区选择格式并粘贴内容，完成必选项后点击“开始解析”。
                             </p>
                         </div>
                     </div>
@@ -2651,6 +2656,7 @@
                             </div>
                         </div>
 
+                        <p id="parsedSelectionHint" class="import-readiness-hint" role="status" aria-live="polite"></p>
                         <div id="parsedDuplicateSummary" role="status" aria-live="polite" aria-atomic="true" class="hidden shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-[10px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200">
                             <i id="parsedDuplicateSummaryIcon" class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                             <span id="parsedDuplicateSummaryText">正在检查题目是否已收录…</span>

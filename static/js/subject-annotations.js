@@ -5,9 +5,10 @@ function educationStageOptions(current = '未标注', all = false) {
         `<option value="${value}" ${value === current ? 'selected' : ''}>${value}</option>`).join('');
 }
 document.addEventListener('DOMContentLoaded', () => {
-    ['editEducationStage', 'filterEducationStage', 'learningEducationStage', 'bookEducationStage', 'importEducationStage'].forEach(id => {
+    ['editEducationStage', 'filterEducationStage', 'learningEducationStage', 'importEducationStage'].forEach(id => {
         const select = document.getElementById(id);
-        if (select) select.innerHTML = educationStageOptions(id.startsWith('edit') || id.startsWith('book') || id === 'importEducationStage' ? '未标注' : '', id.startsWith('filter') || id.startsWith('learning'));
+        if (select) select.innerHTML = (id === 'importEducationStage' ? '<option value="">请选择教育学段</option>' : '')
+            + educationStageOptions(id.startsWith('edit') ? '未标注' : '', id.startsWith('filter') || id.startsWith('learning'));
     });
 });
 function readSubjectEditor() {
