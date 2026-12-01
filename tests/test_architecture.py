@@ -248,16 +248,39 @@ def test_lifespan_owns_post_startup_maintenance(monkeypatch):
         def shutdown(self, *, wait):
             calls.append(("task_shutdown", wait))
 
-    class FakeThread:
-        def __init__(self, *, target, name, daemon):
-            calls.append(("thread_created", target.__name__, name, daemon))
+    real_thread = main.threading.Thread
 
+    class FakeThread:
         def start(self):
             calls.append(("thread_started",))
 
+    def fake_thread(*args, **kwargs):
+        # Only the post-startup maintenance worker is faked; asyncio and other
+        # threads must keep using the real implementation.
+        if kwargs.get("name") != "starhope-post-startup-maintenance":
+            return real_thread(*args, **kwargs)
+        target = kwargs.get("target")
+        calls.append(("thread_created", target.__name__, kwargs.get("name"), kwargs.get("daemon")))
+        return FakeThread()
+
+    class FakeLearningScans:
+        tasks = FakeTasks()
+
+        def close(self):
+            calls.append(("learning_shutdown",))
+
+    class FakeClosable:
+        def close(self):
+            calls.append(("closed",))
+
     monkeypatch.setattr(main, "IS_TESTING", False)
     monkeypatch.setattr(main, "DOCUMENT_TASKS", FakeTasks())
-    monkeypatch.setattr(main.threading, "Thread", FakeThread)
+    monkeypatch.setattr(main, "LEARNING_SCANS", FakeLearningScans())
+    monkeypatch.setattr(main, "LEARNING_UPDATER", FakeClosable())
+    monkeypatch.setattr(main, "MOBILE_LINK", FakeClosable())
+    monkeypatch.setattr(main, "SUBJECT_TASKS", FakeTasks())
+    monkeypatch.setattr(main, "PROFILE_TASKS", FakeTasks())
+    monkeypatch.setattr(main.threading, "Thread", fake_thread)
 
     async def exercise_lifespan():
         async with main.app_lifespan(main.app):
@@ -265,7 +288,8 @@ def test_lifespan_owns_post_startup_maintenance(monkeypatch):
 
     asyncio.run(exercise_lifespan())
 
-    assert calls == [
+    assert calls[:5] == [
+        ("task_maintenance", 60.0),
         ("task_maintenance", 60.0),
         (
             "thread_created",
@@ -275,8 +299,9 @@ def test_lifespan_owns_post_startup_maintenance(monkeypatch):
         ),
         ("thread_started",),
         ("app_ready",),
-        ("task_shutdown", False),
     ]
+    assert ("learning_shutdown",) in calls
+    assert ("task_shutdown", False) in calls
 
 
 def test_post_startup_maintenance_backs_up_before_mutating(monkeypatch):

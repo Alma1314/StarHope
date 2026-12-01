@@ -28,6 +28,10 @@ def knowledge_session(tmp_path):
 
     Base.metadata.create_all(engine)
     with engine.begin() as connection:
+        # The ORM always creates the newest fingerprint layout; strip the v22
+        # additions so the fixture really is a schema-v12 database.
+        connection.exec_driver_sql("DROP INDEX IF EXISTS idx_question_fingerprints_silent")
+        connection.exec_driver_sql("ALTER TABLE question_fingerprints DROP COLUMN silent_hash")
         connection.exec_driver_sql("PRAGMA user_version=12")
     with Session(engine) as session:
         yield session, path

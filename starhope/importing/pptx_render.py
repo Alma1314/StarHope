@@ -106,7 +106,7 @@ class PptxFigureRenderer:
             pdf = _native_pdf(renderer, original, work, lambda: None,
                 pdf_filter='impress_pdf_Export:{"ExportHiddenSlides":{"type":"boolean","value":"true"}}',
                 document_label="PowerPoint")
-            import fitz
+            import pymupdf as fitz
             self.document = fitz.open(pdf)
             if self.document.needs_pass or len(self.document) != self.slide_count:
                 raise ValueError("原生渲染页数与幻灯片顺序不一致，不能安全关联题图")
@@ -120,7 +120,7 @@ class PptxFigureRenderer:
         if self.count >= MAX_FIGURES:
             raise ValueError("原生绘图回退超过40幅上限，请分段导入")
         self._open()
-        import fitz
+        import pymupdf as fitz
         page = self.document[index]
         clip = page.rect
         if bounds is not None and self.slide_size:

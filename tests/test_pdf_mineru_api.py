@@ -131,7 +131,7 @@ def test_upload_seals_per_file_mineru_and_split_options(monkeypatch):
                                })
         assert response.status_code == 200, response.text
     [(raw, filename, kind, req, options, func, args)] = calls
-    chosen = {key: options[key] for key in main.PDF_OPTIONAL_SETTINGS}
+    chosen = {key: options[key] for key in main.PDF_OPTIONAL_SETTINGS if key in options}
     assert raw == original and kind == "pdf"
     assert chosen == {
         "pdf_mineru_figures": "mineru", "pdf_ocr_engine": "mineru", "whole_page_ocr_dpi": 300,

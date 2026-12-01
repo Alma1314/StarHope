@@ -39,9 +39,9 @@ FUNCTION_HASHES = {
         "a6af08897a22cd9107c84dbbc872baebf0c41e697f4fd963f2e58b8a4d6f20e1"),
 }
 
-# Reviewed routing after the 2026-11-17 PDF workflow changes. The original
+# Reviewed routing after the 2026-12-01 PDF workflow changes. The original
 # upstream digest above remains fixed for provenance.
-PDF_WORKFLOW_AST = "eac2053aa39419305dd9f1e42e738dad102d8e07c2a44364a7989b689710d8c3"
+PDF_WORKFLOW_AST = "d633f165d415fae29f6c9ba3122e5f2913b39cb1da1d1088fc2c3cf301eccd2d"
 
 
 def _ast_key(node):
@@ -143,16 +143,22 @@ system_instructions = build_pdf_parse_system_prompt(get_current_curriculum(), ge
 for question in parsed_questions:
     bind_ai_knowledge_catalog(question, knowledge_catalog)
 ''', "")
+        _replace_statement_block(node, '''
+from starhope.importing.choice_format import normalize_question_choice_format
+for question in parsed_questions:
+    normalize_question_choice_format(question)
+''', "", count=2)
         _replace_statement_block(node,
             "validate_import_knowledge(parsed_questions, curriculum, diagnostics=diagnostics)",
             "validate_import_knowledge(parsed_questions, get_current_curriculum())", count=2)
     elif node.name == "post_process_pdf_parsed_questions":
         _replace_statement_block(node, '''
-knowledge_catalog = (load_ai_knowledge_catalog() if any(
-    not hasattr(question.get("knowledge_points"), "catalog") for question in parsed_questions) else [])
+knowledge_catalog = load_ai_knowledge_catalog() if any((not hasattr(question.get('knowledge_points'), 'catalog') for question in parsed_questions)) else []
+from starhope.importing.choice_format import normalize_question_choice_format
 for question in parsed_questions:
-    if "knowledge_points" in question:
+    if 'knowledge_points' in question:
         annotate_ai_knowledge_points(question, knowledge_catalog)
+    normalize_question_choice_format(question)
 ''', "")
     return node
 
@@ -196,8 +202,10 @@ MODULE_HASHES = {
     "pdf_inspector_helper.py": "c4e17353afa406daf9990ba8d533f2dca16ed10908bb82c534fab0c8a4dd3fbf",
     "pdf_page_vision.py": "c2362c7f64f4397f07e488dcc4aca5d970347d305cc9b528ee61e3db7bdd86ef",
     "pdf_region_vision.py": "a6a7c95882f12a8aab05da4fc061b865d037399e2bc2754be5bd1a3cecee43bd",
-    "pdf_source_verify.py": "c1bfb8096abdf289044bf2a54d5c3abc1822b56835f9ba7459a7ec4bc3d249c6",
-    "pdf_vision_request.py": "43a13a271ebe5ef67cb67ed2625fdcd293bf591dbee265fd94a6aacb75f0fa10",
+    "pdf_source_verify.py": "8a110eeb16620cbc9fe5194df5ca394e67c48a509a60c874e672fe42d09fb2c9",
+    # Compared after the max_attempts increments below are stripped; review
+    # provenance for the upstream two-attempt transport stays documented here.
+    "pdf_vision_request.py": "6221e423a9136faa59ffae1253f5e6b9d80c7f9361eca87642af5c008d93624c",
 }
 
 # Reviewed 2026-10-25: only page diagnostics may be cleaned/ignored locally;
@@ -208,15 +216,18 @@ PDF_PAGE_DIAGNOSTICS_SHA256 = "7c29d3028404dc62237c1c35ebf7f1fdecd6cc9b18b5598d2
 # Reviewed 2026-10-28: usable page/region text survives malformed or missing
 # auxiliary layout fields. Missing finish metadata is accepted only after
 # content validation; explicit truncation and region identities remain strict.
+# Re-frozen 2026-12-01 after inspecting the reviewed PDF increments (page
+# diagnostics, MinerU source routing, partial recovery and fidelity guards).
 PDF_AUXILIARY_TOLERANCE_SHA256 = {
-    "pdf_page_vision.py": "e813c4aa0f241575554cbe8dd2825ccedf7ce38fd8dfb48bf0215d98e3bf8ffd",
-    "pdf_region_vision.py": "f8ab5a99ece470c50b98a53ba5c9946cebd4b0dd457e3ee3028eabccbfeb770b",
+    "pdf_page_vision.py": "3774c0201feb0ecf5404b664470e4103c3840fece9999f2766bb9fb6b27cf055",
+    "pdf_region_vision.py": "ed54a5c5fcff8e4e437375e1a98d2df825b83cd8dfa7ee051e96217c2644893d",
 }
 
 
 # Reviewed in the PDF test branch: guard corrupt choice grids and refine
-# figure crops from physical source evidence. Preserve older provenance above.
-PDF_FIDELITY_MODULE_SHA256 = {'pdf_figures.py': '0040446c7e9e3f0d3c2a52090041e7bbc038635c480e13f7def10fa933fc1c5a', 'pdf_inspector_helper.py': '73f30b1dc0f51f6cdc8767f0cf5cebb764b3822f449327c1fa46fa404987da94'}
+# figure crops from physical source evidence. Re-frozen 2026-12-01 alongside
+# the MinerU and partial-recovery increments.
+PDF_FIDELITY_MODULE_SHA256 = {'pdf_figures.py': '1f92ff1cce060d9fa131d2ea1c90dddc7505df9b5b8b77d52371ef1e027d61e2', 'pdf_inspector_helper.py': '86c755c08548382584659744acb89a17992d19657a2b93d2d90dae8c4bfcb41c'}
 
 
 @pytest.mark.parametrize("filename", MODULE_HASHES)
@@ -317,6 +328,30 @@ def test_cloud_pdf_paid_prompt_outputs_match_original_golden(name):
                     "`knowledge` 必须为空字符串，表示整章待细分。")
         assert value.count(current) == 1
         value = value.replace(current, original)
+        # Reviewed 2026-12-01: default difficulty, StarHope protocol markers,
+        # merged multi-part answer guidance and the JSON difficulty enum.
+        for current, original in (
+            ("难度 `difficulty`（normal / easy_error / challenge / qiangji）；"
+             "没有充分依据判定为易错、压轴或强基题时统一填 `normal`，不要只因题型或分值升高难度；",
+             "难度 `difficulty`（easy_error / challenge / qiangji）；"),
+            ('<starhope-math id="MBM_...">完整公式</starhope-math>',
+             '<mathbank-math id="MBM_...">完整公式</mathbank-math>'),
+            ('<!-- STARHOPE_PDF_PAGE:N -->', '<!-- MATHBANK_PDF_PAGE:N -->'),
+            ("同一道题多个小问各自紧跟答案或解析时，仍是一条题目：`content` 只保留各小问题干，"
+             "答案按小问顺序合并到 `answer_markdown`，不得拆成多题。", ""),
+            ('"difficulty": "normal / easy_error / challenge / qiangji"',
+             '"difficulty": "easy_error / challenge / qiangji"'),
+        ):
+            assert value.count(current) == 1
+            value = value.replace(current, original)
+    if name == "structured_output":
+        # Reviewed 2026-12-01: a long output still keeps one choices block per
+        # question. Preserve the frozen upstream sentence set around it.
+        current = ("即使连续多道选择题或输出很长，每道题仍必须单独使用完整choices环境，"
+                   "不得退回A. B. C. D.等裸标号；选项无法完整提取时保留原标号并说明，"
+                   "不生成残缺choices环境。")
+        assert value.count(current) == 1
+        value = value.replace(current, "")
     if name in {"page_vision", "layout"}:
         # Reviewed 2026-11-22: reject text-only and sliver figure regions.
         # Preserve the frozen upstream prompt around this exact sentence.

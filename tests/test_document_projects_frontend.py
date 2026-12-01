@@ -38,6 +38,7 @@ function next(path,data,status=200){
 }
 function question(content='工程原题'){
  return {project_card_id:'card-a',content,answer_markdown:'原版答案',question_type:'single_choice',
+   difficulty:'normal',
    category_compulsory:'高中',category_chapter:'函数',category_knowledge:'',source_review:{required:true,blocking:false},
    classification_review:{required:false,original:{category_chapter:'函 数'}}};
 }

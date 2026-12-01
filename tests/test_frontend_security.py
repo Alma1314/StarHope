@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from frontend_timeout_helpers import FRONTEND_TIMEOUTS
+from frontend_subject_script import SUBJECT_EDITOR
 import shutil
 import subprocess
 
@@ -371,7 +372,7 @@ def test_delayed_tikz_auto_compile_rejects_old_editor_session_in_real_js():
 
     import_source = _read(STATIC_JS_DIR / "import.js")
     helper_start = import_source.index("window.extractTikzCodeFromTextarea = function(")
-    helper_end = import_source.index("\n        });\n\n        // 单题一键补全", helper_start)
+    helper_end = import_source.index("\n        });\n\n        function parsedSolveImagePaths", helper_start)
     helper_source = import_source[helper_start:helper_end]
 
     script = f"""
@@ -509,7 +510,7 @@ def test_import_answer_generation_rejects_replaced_question_set_in_real_js():
     helpers_start = import_source.index("const parsedSourceVisionVerifications = new WeakMap()")
     helpers_end = import_source.index("function blockImportResetWhileSaving()", helpers_start)
     helpers_source = import_source[helpers_start:helpers_end]
-    answer_start = import_source.index("async function generateSingleAnswer(index)")
+    answer_start = import_source.index("function parsedSolveImagePaths(content)")
     answer_end = import_source.index("window.generateSingleAnswer = generateSingleAnswer", answer_start)
     answer_source = import_source[answer_start:answer_end]
 
@@ -770,7 +771,7 @@ def test_request_snapshot_keeps_post_submit_edits_dirty_in_real_js():
     editor_source = _read(STATIC_JS_DIR / "editor.js")
     helper_start = editor_source.index("function backupEditorState")
     helper_end = editor_source.index("// Custom Premium Confirmation Modal", helper_start)
-    helper_source = editor_source[helper_start:helper_end]
+    helper_source = SUBJECT_EDITOR + editor_source[helper_start:helper_end]
     api_source = _read(STATIC_JS_DIR / 'api.js')
     point_start = api_source.index('const KnowledgePointState = (() =>')
     point_marker = 'window.KnowledgePointState = KnowledgePointState;'
@@ -1169,7 +1170,9 @@ def test_parsed_save_generation_prevents_index_reuse_and_stale_callback_in_real_
     import_source = _read(STATIC_JS_DIR / "import.js")
     helpers_start = import_source.index("const parsedSourceVisionVerifications = new WeakMap()")
     helpers_end = import_source.index("function openImportModal()", helpers_start)
-    helpers_source = import_source[helpers_start:helpers_end]
+    curriculum_start = import_source.index("function parsedUsesMathCurriculum(question)")
+    curriculum_end = import_source.index("function saveParsedQuestion(index)", curriculum_start)
+    helpers_source = import_source[helpers_start:helpers_end] + "\n" + import_source[curriculum_start:curriculum_end]
     save_start = import_source.index("function captureParsedQuestionSaveSnapshot(index, q, card)")
     save_end = import_source.index("function confirmClearAllParsed()", save_start)
     save_source = import_source[save_start:save_end]

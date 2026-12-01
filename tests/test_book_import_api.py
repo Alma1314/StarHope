@@ -37,6 +37,13 @@ def test_real_pdf_worker_uses_book_extractor_and_preserves_answers(client, monke
     import main
     provider = resolve_text_provider("SILICONFLOW/test", {"SILICONFLOW_API_KEY": "fake-no-network"})
     monkeypatch.setattr(main, "resolve_text_provider", lambda _: provider)
+    # The book validator reads METADATA_CACHE, which normally comes from a
+    # machine-local metadata file. Pin the allowed values for this fixture.
+    monkeypatch.setattr(main, "METADATA_CACHE", {
+        **(main.METADATA_CACHE or {}),
+        "question_types": [{"value": "detailed_answer", "label": "解答题"}],
+        "difficulties": [{"value": "normal", "label": "常规题"}],
+    })
     text = "第一章 运动\n练习1.1\n1. 速度是多少？\n【答案】每秒2米。"
     monkeypatch.setattr(main, "inspect_and_extract_pdf", lambda *a, **k: {
         "pdf_type": "native", "pages": [{"page_index": i, "markdown": text, "needs_ocr": False} for i in range(2)]})

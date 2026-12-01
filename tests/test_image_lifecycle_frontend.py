@@ -7,6 +7,8 @@ import subprocess
 
 import pytest
 
+from frontend_subject_script import SUBJECT_EDITOR
+
 
 ROOT = Path(__file__).resolve().parents[1]
 API = (ROOT / 'static/js/api.js').read_text(encoding="utf-8")
@@ -43,11 +45,14 @@ function appendSafeImageBadge() {}
 const elements = {};
 function element(value='') { return { value, innerHTML:'', dataset:{},
   selectionStart:0, selectionEnd:0, scrollTop:17, scrollLeft:3,
+  parentElement:{style:{}, parentElement:{style:{}}},
   setSelectionRange(a,b) { this.selectionStart=a;this.selectionEnd=b; },
   classList:{contains:()=>false,add(){},remove(){}},
+  setAttribute(){},
   dispatchEvent(){}, focus(){}, querySelector(){return null;} }; }
 for (const id of ['editContent','editAnswerMarkdown','editReview','editQType','editDifficulty',
   'editSource','editCompulsory','editChapter','editKnowledge','editRelatedQuestion','editTags',
+  'editEducationStage','editSubject','editSubjectTopics',
   'editorSection','editorTitle','contentPreview','paperContent','draftCount']) elements[id]=element();
 elements.editQType.value='single_choice'; elements.editDifficulty.value='medium';
 elements.editCompulsory.value='高中';elements.editChapter.value='函数';
@@ -68,6 +73,8 @@ SOURCES = (
     + section(API, 'let uploadedImages =', 'let contentOcrAbortController')
     + section(EDITOR, 'let subKnowledgeCatalog =', '// Formatting operates')
     + section(IMPORT, '// ocr.js is loaded', 'function findContentTikzImagePath')
+    + SUBJECT_EDITOR
+    + section(IMPORT, 'function parsedUsesMathCurriculum', 'function applyParsedAssetPathMap')
     + section(EDITOR, 'function backupEditorState', '// Custom Premium Confirmation Modal')
     + section(EDITOR, 'function getLocalStorageDrafts', 'function selectDraft')
     + 'const editContent=elements.editContent;\n'

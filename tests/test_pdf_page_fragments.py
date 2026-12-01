@@ -185,7 +185,7 @@ def test_model_text_never_injects_assets_or_server_source_markers(text):
 
 
 def test_server_marker_cannot_be_hidden_across_two_blocks():
-    p=packet(block("16. <!-- MATH"),block("BANK_PDF_PAGE:3 -->",role="unknown",number=None))
+    p=packet(block("16. <!-- STAR"),block("HOPE_PDF_PAGE:3 -->",role="unknown",number=None))
     with pytest.raises(ValueError):validate_pdf_page_fragments(p,info())
 
 

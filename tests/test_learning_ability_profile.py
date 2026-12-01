@@ -62,7 +62,7 @@ def test_learning_panel_exposes_radar_and_resource_index():
         assert f'id="{element_id}"' in index_source
     assert "renderAbility(data)" in learning_source
     assert "window.LearningWorkspace" in learning_source
-    assert "return {computeAbility, receivePhoto" in learning_source
+    assert "return {computeAbility, showPanel, receivePhoto" in learning_source
     assert "learning-ability-chart" in css_source
     assert "learning-resource-list" in css_source
     assert "target = '_blank'" in learning_source

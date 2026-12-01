@@ -7,6 +7,8 @@ import subprocess
 
 import pytest
 
+from frontend_subject_script import SUBJECT_EDITOR
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,6 +20,7 @@ def fraction_editor_script():
     action_end = "window.normalizeEditorFractions = normalizeEditorFractions;"
     sources = [
         api[api.index("const EditorState ="):api.index("// Global variables")],
+        SUBJECT_EDITOR,
         editor[
             editor.index("async function normalizeEditorFractions("):
             editor.index(action_end) + len(action_end)

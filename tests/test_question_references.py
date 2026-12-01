@@ -271,6 +271,10 @@ def test_v13_full_backup_preserves_reference_tables_and_old_counts_remain_compat
     try:
         database.Base.metadata.create_all(engine)
         with engine.begin() as connection:
+            # The ORM always creates the newest fingerprint layout; strip the
+            # v22 additions so the fixture really is a schema-v13 database.
+            connection.exec_driver_sql("DROP INDEX IF EXISTS idx_question_fingerprints_silent")
+            connection.exec_driver_sql("ALTER TABLE question_fingerprints DROP COLUMN silent_hash")
             connection.exec_driver_sql("PRAGMA user_version=13")
         with sessionmaker(bind=engine)() as session:
             _question(session, "某书 | 例2.6")

@@ -484,7 +484,7 @@ def resolve_text_provider(
 
     api_base = spec.default_api_base
     if spec.api_base_env:
-        api_base = environment.get(spec.api_base_env, spec.default_api_base)
+        api_base = environment.get(spec.api_base_env) or spec.default_api_base
 
     return TextProviderConfig(
         provider_code=spec.code,
@@ -557,9 +557,8 @@ def resolve_ocr_provider(
             provider_label="中转站 B",
             api_key_env="ZHONGZHAN_CLAUDE_API_KEY",
             api_key=environment.get("ZHONGZHAN_CLAUDE_API_KEY"),
-            api_base=environment.get(
-                "ZHONGZHAN_CLAUDE_BASE_URL", "https://api.openai.com/v1"
-            ),
+            api_base=environment.get("ZHONGZHAN_CLAUDE_BASE_URL")
+            or "https://api.openai.com/v1",
             model_name=model_name,
             reasoning_effort=reasoning_effort,
             supports_image_input=True,
@@ -673,7 +672,7 @@ def resolve_draw_provider(
     key_env = spec.api_key_env
     api_key = environment.get(key_env)
     api_base = (
-        environment.get(spec.api_base_env, spec.default_api_base)
+        environment.get(spec.api_base_env) or spec.default_api_base
         if spec.api_base_env
         else spec.default_api_base
     )

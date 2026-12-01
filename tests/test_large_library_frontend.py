@@ -5,6 +5,7 @@ import shutil
 import subprocess
 
 from frontend_timeout_helpers import FRONTEND_TIMEOUTS
+from frontend_subject_script import SUBJECT_EDITOR
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -151,6 +152,7 @@ def _picker_source():
     imports = (ROOT / "static/js/import.js").read_text()
     return "\n".join([
         api[api.index("const EditorState ="):api.index("// Global variables")],
+        SUBJECT_EDITOR,
         editor[editor.index("function backupEditorState"):editor.index("// Custom Premium Confirmation Modal")],
         imports[imports.index("let relatedListLoadSequence"):imports.index("// Jump to select another question by ID")],
     ])
