@@ -4,8 +4,8 @@ import threading
 
 import pytest
 
-from starhope.document_project_service import DocumentProjectService
-from starhope.document_projects import DocumentProjectStore
+from starhope.document.document_project_service import DocumentProjectService
+from starhope.document.document_projects import DocumentProjectStore
 
 
 class Tasks:

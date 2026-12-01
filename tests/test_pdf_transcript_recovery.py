@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-from starhope.document_projects import DocumentProjectStore
-from starhope.pdf_task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
-from starhope.pdf_transcript_recovery import recover_pdf_transcript_pages, STAGE
+from starhope.document.document_projects import DocumentProjectStore
+from starhope.pdf.task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
+from starhope.pdf.transcript_recovery import recover_pdf_transcript_pages, STAGE
 from starhope.task_manager import TaskCancelled
 
 

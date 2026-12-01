@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from starhope.ai_knowledge_points import (
+from starhope.ai.ai_knowledge_points import (
     annotate_ai_knowledge_points, build_ai_knowledge_prompt, load_ai_knowledge_catalog,
 )
 from starhope.database import KnowledgePoint
@@ -15,6 +15,13 @@ from starhope.database import KnowledgePoint
 CATALOG = [{"code": "local:teacher-function", "name": "函数概念", "original_name": "函数的概念",
             "aliases": ["函数定义"]},
            {"code": "1001", "name": "导数", "original_name": "导数", "aliases": []}]
+
+
+@pytest.fixture
+def headers():
+    from main import LOCAL_TOKEN
+
+    return {"X-Local-Token": LOCAL_TOKEN}
 
 
 def point(**overrides):
@@ -105,7 +112,7 @@ def test_same_single_question_post_returns_points_and_coarse_form(monkeypatch, d
 
 
 def test_word_metadata_keeps_source_and_bad_points_without_full_source_fallback(monkeypatch):
-    from starhope.docx_helper import _new_diagnostics
+    from starhope.word.docx_helper import _new_diagnostics
     from starhope.source_metadata import prepare_word_source_metadata, apply_source_metadata_response, build_source_metadata_messages
     plan = prepare_word_source_metadata("1. 研究函数$f(x)$的概念。", _new_diagnostics())
     assert plan["eligible"]
@@ -155,14 +162,15 @@ def test_single_request_normalizes_unique_placement_and_keeps_usable_points(monk
 
 
 @pytest.mark.parametrize("source_format", ["tex", "markdown"])
-def test_source_import_returns_valid_points_from_its_existing_single_post(monkeypatch, source_format):
+def test_source_import_returns_valid_points_from_its_existing_single_post(monkeypatch, source_format, client, headers):
     import main
+    import starhope.api.import_sources as import_api
     provider = SimpleNamespace(api_key="isolated", api_base="https://example.invalid/v1", model_name="isolated",
                                credential_label="isolated", provider_label="isolated",
                                reasoning_effort=None, provider_code="test")
-    monkeypatch.setattr(main, "resolve_text_provider", lambda *_: provider)
+    monkeypatch.setattr(import_api, "resolve_text_provider", lambda *_: provider)
     monkeypatch.setattr(main, "get_current_curriculum", lambda: {"必修一": {"函数": []}})
-    monkeypatch.setattr(main, "load_ai_knowledge_catalog", lambda *_: deepcopy(CATALOG))
+    monkeypatch.setattr(import_api, "load_ai_knowledge_catalog", lambda *_: deepcopy(CATALOG))
     calls = []
     def post(_provider, payload, **_kwargs):
         calls.append(payload)
@@ -172,8 +180,13 @@ def test_source_import_returns_valid_points_from_its_existing_single_post(monkey
                 "difficulty": "challenge", "referenced_images": [],
                 "knowledge_points": [point(evidence="函数"), point(code="invented", evidence="函数")]}]
         }, ensure_ascii=False)}}]})
-    monkeypatch.setattr(main, "post_chat_completion", post)
-    result = main.ai_parse_paper("1. 研究函数的定义。", "孤立试卷", "{}", "false", source_format)
+    monkeypatch.setattr(import_api, "post_chat_completion", post)
+    response = client.post("/api/ai/parse-paper", data={
+        "latex_content": "1. 研究函数的定义。", "paper_title": "孤立试卷",
+        "image_mapping_json": "{}", "generate_answers": "false", "source_format": source_format,
+    }, headers=headers)
+    assert response.status_code == 200, response.text
+    result = response.json()
     assert isinstance(result, dict) and result["status"] == "success"
     assert len(calls) == 1 and "local:teacher-function" in calls[0]["messages"][0]["content"]
     question = result["questions"][0]
@@ -184,14 +197,15 @@ def test_source_import_returns_valid_points_from_its_existing_single_post(monkey
 
 @pytest.mark.parametrize("source_format", ["tex", "markdown"])
 @pytest.mark.parametrize("evidence_kind", ["token", "tag"])
-def test_source_import_restores_formula_lock_evidence_before_point_validation(monkeypatch, source_format, evidence_kind):
+def test_source_import_restores_formula_lock_evidence_before_point_validation(monkeypatch, source_format, evidence_kind, client, headers):
     import main
+    import starhope.api.import_sources as import_api
     provider = SimpleNamespace(api_key="isolated", api_base="https://example.invalid/v1", model_name="isolated",
                                credential_label="isolated", provider_label="isolated",
                                reasoning_effort=None, provider_code="test")
-    monkeypatch.setattr(main, "resolve_text_provider", lambda *_: provider)
+    monkeypatch.setattr(import_api, "resolve_text_provider", lambda *_: provider)
     monkeypatch.setattr(main, "get_current_curriculum", lambda: {"必修一": {"函数": []}})
-    monkeypatch.setattr(main, "load_ai_knowledge_catalog", lambda *_: deepcopy(CATALOG))
+    monkeypatch.setattr(import_api, "load_ai_knowledge_catalog", lambda *_: deepcopy(CATALOG))
     calls = []
     def post(_provider, payload, **_kwargs):
         calls.append(payload)
@@ -205,8 +219,13 @@ def test_source_import_restores_formula_lock_evidence_before_point_validation(mo
                 "category_compulsory": "必修一", "category_chapter": "函数", "category_knowledge": "",
                 "difficulty": "challenge", "referenced_images": [], "knowledge_points": [point(evidence=evidence)]}]
         }, ensure_ascii=False)}}]})
-    monkeypatch.setattr(main, "post_chat_completion", post)
-    result = main.ai_parse_paper("1. 已知$f(x)=x^2$，研究其定义。", "孤立试卷", "{}", "false", source_format)
+    monkeypatch.setattr(import_api, "post_chat_completion", post)
+    response = client.post("/api/ai/parse-paper", data={
+        "latex_content": "1. 已知$f(x)=x^2$，研究其定义。", "paper_title": "孤立试卷",
+        "image_mapping_json": "{}", "generate_answers": "false", "source_format": source_format,
+    }, headers=headers)
+    assert response.status_code == 200, response.text
+    result = response.json()
     assert isinstance(result, dict) and result["status"] == "success"
     assert len(calls) == 1
     question = result["questions"][0]

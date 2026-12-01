@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pymupdf as fitz
 import pytest
 
-from starhope import pdf_inspector_helper as helper
+from starhope.pdf import inspector_helper as helper
 
 
 def prose(number):

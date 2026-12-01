@@ -20,10 +20,10 @@ def _fixture():
 
 
 SCENARIO = r'''
-from starhope.document_project_parse import run_project_legacy_parse
-from starhope.pdf_legacy_parse import completion_request_binding
-from starhope.ai_providers import apply_model_thinking_policy
-from starhope.document_project_service import project_question_ids
+from starhope.document.document_project_parse import run_project_legacy_parse
+from starhope.pdf.legacy_parse import completion_request_binding
+from starhope.ai.ai_providers import apply_model_thinking_policy
+from starhope.document.document_project_service import project_question_ids
 
 bodies={n:f"第{n}道完整原题$x_{{{n}}}={n}$，请计算。" for n in range(1,20)}
 answers={n:f"原卷第{n}题解答$x_{{{n}}}+1={n+1}$。" for n in range(1,20)}

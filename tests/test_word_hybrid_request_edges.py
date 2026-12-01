@@ -3,8 +3,8 @@
 import pytest
 
 from starhope.source_metadata import SourceMetadataContractError
-from starhope.word_hybrid_plan import WordHybridPlanError
-from starhope.word_hybrid_request import request_word_hybrid
+from starhope.word.word_hybrid_plan import WordHybridPlanError
+from starhope.word.word_hybrid_request import request_word_hybrid
 from starhope.task_manager import TaskCancelled
 from test_word_hybrid_safety import native_plan, reply_for, Response, CURRICULUM, PROVIDER, FIELDS
 

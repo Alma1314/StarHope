@@ -9,8 +9,8 @@ import pytest
 import requests
 
 from starhope.content_locks import lock_visible_math
-from starhope.document_projects import ProjectConflict
-from starhope.pdf_full_context_split import full_context_pdf_split_eligibility, request_full_context_pdf_split
+from starhope.document.document_projects import ProjectConflict
+from starhope.pdf.full_context_split import full_context_pdf_split_eligibility, request_full_context_pdf_split
 from starhope.task_manager import TaskCancelled
 
 PROVIDER = SimpleNamespace(provider_code="offline", model_name="same-original-model", reasoning_effort="low",

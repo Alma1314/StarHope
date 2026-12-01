@@ -10,7 +10,7 @@ from PIL import Image
 
 from main import LOCAL_TOKEN
 from starhope.content_locks import lock_visible_math, restore_visible_math
-from starhope.tex_helper import (
+from starhope.importing.tex_helper import (
     decode_tex_bytes,
     prepare_tex_source,
     tex_asset_basename,
@@ -209,7 +209,7 @@ def test_tex_parse_route_preprocesses_and_restores_original_formulas(client):
         "ALI_BAILIAN_API_BASE": "https://bailian.example/v1/",
     }
     with patch.dict(os.environ, provider_env):
-        with patch("starhope.ai_http.robust_request_post", side_effect=fake_post):
+        with patch("starhope.ai.ai_http.robust_request_post", side_effect=fake_post):
             response = client.post(
                 "/api/ai/parse-paper",
                 data={
@@ -263,7 +263,7 @@ def test_tex_parse_route_maps_includegraphics_by_stable_basename(client):
         "ALI_BAILIAN_API_BASE": "https://bailian.example/v1/",
     }
     with patch.dict(os.environ, provider_env):
-        with patch("starhope.ai_http.robust_request_post", return_value=mock_response):
+        with patch("starhope.ai.ai_http.robust_request_post", return_value=mock_response):
             response = client.post(
                 "/api/ai/parse-paper",
                 data={

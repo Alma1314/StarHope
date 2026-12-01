@@ -36,7 +36,7 @@ def _question(response):
 ])
 def test_book_escaped_blanks_are_stored_consistently_on_create_and_update(client, db_session, raw, expected):
     from starhope.database import Question, QuestionFingerprint
-    from starhope.question_duplicates import build_question_fingerprint
+    from starhope.question.question_duplicates import build_question_fingerprint
 
     checked = client.post("/api/questions/check-duplicates", headers=_headers(), json={"items": [{
         "client_key": "real-book-blank", "content": raw, "question_type": "fill_in_blank",

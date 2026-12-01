@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .math_markdown import normalize_question_math_markdown
+from .importing.math_markdown import normalize_question_math_markdown
 
 
 @dataclass(frozen=True)

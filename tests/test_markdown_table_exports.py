@@ -8,8 +8,8 @@ from PIL import Image
 from starhope.markdown_tables import (
     find_markdown_tables, normalize_table_cell_math, split_markdown_row,
 )
-from starhope.paper_helper import clean_content_for_latex, _normalize_display_array_tags
-from starhope import word_export_helper as word
+from starhope.exporting.paper_helper import clean_content_for_latex, _normalize_display_array_tags
+from starhope.word import word_export_helper as word
 
 
 DISTRIBUTION = (

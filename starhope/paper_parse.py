@@ -3,11 +3,11 @@
 from copy import deepcopy
 from typing import Any, Callable
 
-from starhope.ai_json import parse_ai_json
-from starhope.ai_stream import reserve_stream_attempts, receive_completion
-from starhope.ai_providers import supports_pdf_split_stream
-from starhope.document_requests import DOCUMENT_AI_TIMEOUT_SECONDS
-from starhope.pdf_vision_request import PDFVisionResponseError, collected_usage, request_pdf_vision
+from starhope.ai.ai_json import parse_ai_json
+from starhope.ai.ai_stream import reserve_stream_attempts, receive_completion
+from starhope.ai.ai_providers import supports_pdf_split_stream
+from starhope.document.document_requests import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.pdf.vision_request import PDFVisionResponseError, collected_usage, request_pdf_vision
 
 
 PAPER_SPLIT_TIMEOUT_SECONDS = DOCUMENT_AI_TIMEOUT_SECONDS

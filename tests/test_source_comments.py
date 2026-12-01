@@ -9,14 +9,14 @@ from lxml import etree
 from PIL import Image
 import pytest
 
-from starhope.paper_helper import clean_content_for_latex
-from starhope.question_duplicates import QuestionDuplicateInput, build_question_fingerprint
+from starhope.exporting.paper_helper import clean_content_for_latex
+from starhope.question.question_duplicates import QuestionDuplicateInput, build_question_fingerprint
 from starhope.source_comments import (
     SOURCE_ATTRIBUTION_PREFIX,
     SOURCE_ATTRIBUTION_SUFFIX,
     strip_source_attribution_comment,
 )
-from starhope import word_export_helper as word
+from starhope.word import word_export_helper as word
 from test_math_preview_regressions import run_preview_script
 
 

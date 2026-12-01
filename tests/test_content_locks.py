@@ -335,7 +335,7 @@ def test_reconcile_unsegmented_source_is_conservative_if_multiple_questions_cann
 
 @pytest.mark.skipif(not os.getenv('STARHOPE_LOCK_REAL_DOCX'), reason='optional local user-provided Word fixture')
 def test_reconcile_real_docx_without_ids_with_model_choices_and_no_question_numbers(tmp_path):
-    from starhope.docx_helper import extract_docx_markdown
+    from starhope.word.docx_helper import extract_docx_markdown
     from starhope.content_locks import _source_parts
 
     extracted = extract_docx_markdown(Path(os.environ['STARHOPE_LOCK_REAL_DOCX']), output_dir=tmp_path)

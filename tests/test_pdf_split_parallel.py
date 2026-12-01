@@ -10,12 +10,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from starhope.pdf_split_parallel import (
+from starhope.pdf.split_parallel import (
     PdfParallelPersistenceError, pdf_split_request_slot, request_pdf_parallel_split,
 )
-from starhope.pdf_hybrid_plan import PdfHybridPlanError
-from starhope.pdf_hybrid_plan import build_pdf_snapshot_hybrid_plan
-from starhope.ai_providers import resolve_text_provider
+from starhope.pdf.hybrid_plan import PdfHybridPlanError
+from starhope.pdf.hybrid_plan import build_pdf_snapshot_hybrid_plan
+from starhope.ai.ai_providers import resolve_text_provider
 from starhope.source_hybrid_request import build_source_hybrid_messages, _adopt_parts
 from starhope.task_manager import TaskCancelled
 

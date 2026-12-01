@@ -2,7 +2,7 @@
 from io import BytesIO
 from zipfile import ZipFile
 
-from starhope.docx_helper import extract_docx_markdown
+from starhope.word.docx_helper import extract_docx_markdown
 from starhope.content_locks import lock_visible_math, _source_parts
 
 

@@ -9,10 +9,10 @@ import uuid
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy import text
 
-from .ai_classification import parse_classification_response
-from .ai_http import post_chat_completion
-from .ai_providers import apply_model_thinking_policy, resolve_text_provider
-from .ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS
+from .ai.ai_classification import parse_classification_response
+from .ai.ai_http import post_chat_completion
+from .ai.ai_providers import apply_model_thinking_policy, resolve_text_provider
+from .ai.ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS
 from .database import Question
 from .task_manager import TaskManager, TaskQueueFull
 

@@ -21,9 +21,9 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from starhope.paths import DATABASE_FILE, sqlite_url
-from starhope.question_types import normalize_section_order
-from starhope.question_assets import without_review_only_assets
-from starhope.question_search import register_search_functions
+from starhope.question.question_types import normalize_section_order
+from starhope.question.question_assets import without_review_only_assets
+from starhope.question.question_search import register_search_functions
 from starhope.sub_knowledge import normalize_sub_knowledge, resolve_active_version
 
 
@@ -345,7 +345,7 @@ class Question(Base):
 
 @event.listens_for(Question, "before_insert")
 def _append_question_to_display_order(_mapper, connection, question):
-    from starhope.question_ordering import assign_append_order
+    from starhope.question.question_ordering import assign_append_order
     assign_append_order(connection, question)
 
 
@@ -1104,7 +1104,7 @@ def init_db():
         engine,
         pre_migration_backup=(pre_migration_backup or migration_result.get("backup")),
     ))
-    from starhope.knowledge_points import seed_catalog
+    from starhope.knowledge.knowledge_points import seed_catalog
     with sessionmaker(bind=engine)() as catalog_session:
         seed_catalog(catalog_session)
         catalog_session.commit()

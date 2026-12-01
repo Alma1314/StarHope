@@ -9,8 +9,8 @@ from PIL import Image
 
 
 from starhope import markitdown_helper as local
-from starhope import pdf_inspector_helper as inspector
-from starhope.pdf_source_scopes import _NativePdfEvidence, _open
+from starhope.pdf import inspector_helper as inspector
+from starhope.pdf.source_scopes import _NativePdfEvidence, _open
 from starhope.task_manager import TaskCancelled
 
 

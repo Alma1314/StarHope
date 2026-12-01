@@ -1,7 +1,7 @@
 import ast
 import asyncio
 
-from starhope.curriculums import CURRICULUM_NAMES, get_curriculum_preset, load_curriculum
+from starhope.knowledge.curriculums import CURRICULUM_NAMES, get_curriculum_preset, load_curriculum
 from starhope.paths import (
     CURRICULUMS_DIR,
     DATABASE_FILE,
@@ -9,7 +9,7 @@ from starhope.paths import (
     STATIC_DIR,
     TEMPLATES_DIR,
 )
-from starhope.prompts import build_ai_solve_prompts
+from starhope.ai.prompts import build_ai_solve_prompts
 
 
 STATIC_JS_DIR = PROJECT_ROOT / "static" / "js"
@@ -167,44 +167,51 @@ def test_blocking_upload_and_ai_handlers_run_in_fastapi_worker_threads():
 
     for handler_name in (
         "upload_image",
-        "upload_tex_source",
-        "upload_batch_images",
         "upload_pdf_task",
         "upload_docx_task",
         "ai_solve",
         "ai_classify",
-        "ai_parse_paper",
     ):
         assert not inspect.iscoroutinefunction(getattr(main, handler_name))
+
+    # Extracted handlers are nested in the router factory; none may be async.
+    source = (PROJECT_ROOT / "starhope" / "api" / "import_sources.py").read_text(encoding="utf-8")
+    for handler_name in ("upload_tex_source", "upload_batch_images", "ai_parse_paper"):
+        assert f"\n    def {handler_name}(" in source
+        assert f"async def {handler_name}(" not in source
 
 
 def test_paper_parsers_use_defensive_ai_json_parser():
     def called_functions(path, name):
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name)
-        return {node.func.id for node in ast.walk(function)
+        functions = [node for node in ast.walk(tree)
+                     if isinstance(node, ast.FunctionDef) and node.name == name]
+        assert functions, f"{name} not found in {path}"
+        return {node.func.id for function in functions for node in ast.walk(function)
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
 
-    for handler in ("parse_paper_text_internal", "ai_parse_paper"):
-        assert "parse_paper_completion" in called_functions(PROJECT_ROOT / "main.py", handler)
+    assert "parse_paper_completion" in called_functions(
+        PROJECT_ROOT / "main.py", "parse_paper_text_internal")
+    assert "parse_paper_completion" in called_functions(
+        PROJECT_ROOT / "starhope" / "api" / "import_sources.py", "ai_parse_paper")
     assert "parse_ai_json" in called_functions(
         PROJECT_ROOT / "starhope" / "paper_parse.py", "parse_paper_completion"
     )
 
 
 def test_backend_modules_and_cli_tools_live_in_packages():
-    for module_name in (
-        "asset_security.py",
-        "backup.py",
-        "database.py",
-        "db_migrations.py",
-        "health.py",
-        "paper_helper.py",
-        "sync_helper.py",
-        "task_manager.py",
+    for relative in (
+        "starhope/asset_security.py",
+        "starhope/backup.py",
+        "starhope/database.py",
+        "starhope/db_migrations.py",
+        "starhope/health.py",
+        "starhope/exporting/paper_helper.py",
+        "starhope/exporting/sync_helper.py",
+        "starhope/task_manager.py",
     ):
-        assert not (PROJECT_ROOT / module_name).exists()
-        assert (PROJECT_ROOT / "starhope" / module_name).is_file()
+        assert (PROJECT_ROOT / relative).is_file()
+        assert not (PROJECT_ROOT / relative.rsplit("/", 1)[-1]).exists()
 
     for script_name in (
         "search_questions.py",

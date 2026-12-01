@@ -19,11 +19,11 @@ def _fixture():
 
 
 SCENARIO=r'''
-from starhope import pdf_page_vision, pdf_figures, pdf_source_verify
-from starhope.pdf_page_fragments import SCHEMA as FRAGMENTS_SCHEMA
-from starhope.pdf_fragment_draft import RULES_VERSION as FRAGMENT_RULES_VERSION
-from starhope.ai_providers import resolve_ocr_provider
-from starhope.pdf_figure_review import CHECKS
+from starhope.pdf import page_vision as pdf_page_vision, figures as pdf_figures, source_verify as pdf_source_verify
+from starhope.pdf.page_fragments import SCHEMA as FRAGMENTS_SCHEMA
+from starhope.pdf.fragment_draft import RULES_VERSION as FRAGMENT_RULES_VERSION
+from starhope.ai.ai_providers import resolve_ocr_provider
+from starhope.pdf.figure_review import CHECKS
 
 # Use the normal asset namespace inside this disposable source-only root. The
 # canonical PNG verifier intentionally validates starhope.paths.UPLOADS_DIR;
@@ -120,7 +120,7 @@ main.ocr_pdf_page_image=forbidden_rewrite
 pdf_figures.post_chat_completion=forbidden_rewrite
 regional_planner_calls=[]
 if CASE=="fresh_regional_candidate":
-    from starhope import pdf_native_regions, pdf_region_vision
+    from starhope.pdf import native_regions as pdf_native_regions, region_vision as pdf_region_vision
     def regional_candidate(page,page_info):
         regional_planner_calls.append(page_info["page_index"])
         return {"kind":"mixed","pieces":[{"text":"可靠原生片段"},{"region_id":"r1"}],
@@ -129,7 +129,7 @@ if CASE=="fresh_regional_candidate":
             "native_characters":6,"area_ratio":0.64}
     pdf_native_regions.plan_pdf_regions=regional_candidate
     pdf_region_vision.request_pdf_regions=forbidden_rewrite
-from starhope import pdf_local_draft
+from starhope.pdf import local_draft as pdf_local_draft
 pdf_local_draft.prepare_pdf_local_draft=forbidden_rewrite
 # Optional textual suspicion checking is outside this structural entry test;
 # this read-only stub certifies nothing and never changes source or cards.
@@ -433,7 +433,7 @@ with TestClient(main.app)as api_client:
         # Keep all immutable first-pass packets and the actual teacher draft.
         # Only make the synthetic accepted machine result represent an old
         # assembler version; re-analysis must rebuild from local blocks.
-        from starhope.document_project_parse import _decode,_encode
+        from starhope.document.document_project_parse import _decode,_encode
         old_rules="pdf-fragment-draft.rules.v0"
         manifest=json.loads((main.DOCUMENT_PROJECTS.root/pid/"manifest.json").read_text())
         changed=0

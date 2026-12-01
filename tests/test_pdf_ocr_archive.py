@@ -10,9 +10,9 @@ import pytest
 from pdf_feature_contract import experimental_pdf_only
 import requests
 
-from starhope.document_projects import DocumentProjectStore
-from starhope.pdf_ocr_archive import retain_pdf_ocr_response
-from starhope import pdf_vision_request as vision
+from starhope.document.document_projects import DocumentProjectStore
+from starhope.pdf.ocr_archive import retain_pdf_ocr_response
+from starhope.pdf import vision_request as vision
 from starhope.task_manager import TaskCancelled
 
 

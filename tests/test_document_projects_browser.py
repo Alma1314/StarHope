@@ -194,8 +194,8 @@ def test_real_isolated_project_http_save_and_question_receipt(browser):
 import json,sys
 import fitz
 from starhope.paths import DOCUMENT_PROJECTS_DIR
-from starhope.document_projects import DocumentProjectStore
-from starhope.document_project_service import project_question_ids
+from starhope.document.document_projects import DocumentProjectStore
+from starhope.document.document_project_service import project_question_ids
 store=DocumentProjectStore(DOCUMENT_PROJECTS_DIR)
 doc=fitz.open();page=doc.new_page();page.insert_text((72,72),'Local-only project browser fixture')
 source=doc.tobytes();doc.close()

@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from starhope.pdf_partial import complete_boundary_drafts, merge_partial_drafts, merge_recovered_questions
+from starhope.pdf.partial import complete_boundary_drafts, merge_partial_drafts, merge_recovered_questions
 
 
 PAGE = "1. 第一题的内容，计算$1+1$。\n2. 已知函数$f(x)=x^2$，求$f(2)$。\n3. 第三题起点，计算$3+3$。"
@@ -99,7 +99,7 @@ import pymupdf as fitz
 from fastapi.testclient import TestClient
 import main
 from starhope.database import SessionLocal, Question, engine
-from starhope.document_task_store import DocumentTaskStore, DurableDocumentTasks
+from starhope.document.document_task_store import DocumentTaskStore, DurableDocumentTasks
 
 assert not Path('.env').exists()
 assert Path(engine.url.database).resolve().parent == Path.cwd()

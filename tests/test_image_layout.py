@@ -13,8 +13,8 @@ from docx import Document
 from sqlalchemy import create_engine
 
 from starhope.image_layout import split_image_anchors, normalize_image_layouts
-from starhope.paper_helper import build_latex_document, compile_tex_to_pdf
-from starhope.word_export_helper import build_word_document
+from starhope.exporting.paper_helper import build_latex_document, compile_tex_to_pdf
+from starhope.word.word_export_helper import build_word_document
 from starhope.database import Base, Question
 from starhope import db_migrations
 
@@ -102,7 +102,7 @@ def test_latex_four_image_options_are_compact_and_ordered(paper_type):
     _four_image_options().replace(r'\item ![](/static/uploads/option_D.png)', r'\item $1$'),
 ])
 def test_compact_image_options_do_not_override_mixed_or_authored_layouts(content):
-    from starhope.paper_helper import clean_content_for_latex
+    from starhope.exporting.paper_helper import clean_content_for_latex
     tex = clean_content_for_latex(content, q_type='single_choice', preserve_image_positions=True)
     assert 'max width=3.0cm,max height=3.0cm' not in tex
 

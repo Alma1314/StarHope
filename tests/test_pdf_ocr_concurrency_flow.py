@@ -45,11 +45,11 @@ def _base():
 
 
 SCENARIO = r'''
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 import base64
-from starhope import pdf_page_vision, pdf_native_regions
-from starhope.ai_providers import resolve_ocr_provider
-from starhope.pdf_inspector_helper import merge_pdf_page_texts
+from starhope.pdf import page_vision as pdf_page_vision, native_regions as pdf_native_regions
+from starhope.ai.ai_providers import resolve_ocr_provider
+from starhope.pdf.inspector_helper import merge_pdf_page_texts
 
 assert main.PDF_OCR_CAPACITY.total==LIMIT
 assert main.PDF_OCR_SEMAPHORE is main.PDF_OCR_CAPACITY.auxiliary

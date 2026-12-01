@@ -5,7 +5,7 @@ import hashlib
 import pytest
 import requests
 
-from starhope.pdf_local_draft import RULES_VERSION, prepare_pdf_local_draft
+from starhope.pdf.local_draft import RULES_VERSION, prepare_pdf_local_draft
 
 
 @pytest.fixture(autouse=True)

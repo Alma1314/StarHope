@@ -7,10 +7,10 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from starhope.database import Base, Question, QuestionReference, QuestionSourceLabel
-from starhope.question_references import (
+from starhope.question.question_references import (
     reference_payloads, serialize_question_reference_data, text_sha256,
 )
-from starhope.sync_helper import serialize_exchange_questions
+from starhope.exporting.sync_helper import serialize_exchange_questions
 
 
 @pytest.fixture

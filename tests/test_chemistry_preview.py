@@ -1,6 +1,6 @@
 """Offline chemical formulas and editable structure asset export copies."""
 from starhope.chemistry import chemical_latex_packages, wrap_chemical_drawing
-from starhope.paper_helper import build_latex_document
+from starhope.exporting.paper_helper import build_latex_document
 from test_math_preview_regressions import run_preview_script
 
 
@@ -58,7 +58,7 @@ def test_chemical_structures_use_existing_editable_tikz_assets_and_pdf_preamble(
 
 
 def test_pdf_compilation_reports_missing_bundled_template_without_running_tex(tmp_path, monkeypatch):
-    from starhope import paper_helper
+    from starhope.exporting import paper_helper
     monkeypatch.setattr(paper_helper, 'TEMPLATES_DIR', tmp_path / 'missing-templates')
     pdf, message = paper_helper.compile_tex_to_pdf(r"\documentclass{article}\begin{document}missing template check\end{document}")
     assert pdf is None and '模板读取失败' in message

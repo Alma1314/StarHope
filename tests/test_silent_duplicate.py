@@ -3,7 +3,7 @@
 from dataclasses import replace
 import pytest
 
-from starhope.question_duplicates import (
+from starhope.question.question_duplicates import (
     compare_questions,
     punctuation_insensitive_text,
 )
@@ -96,8 +96,8 @@ def test_image_dollar_signs_do_not_mask_adjacent_math():
 def test_library_silent_recall_does_not_depend_on_approximate_bands(db_session, tmp_path):
     from sqlalchemy import event
     from starhope.database import Question
-    from starhope.question_duplicate_service import find_indexed_candidates, exact_duplicate_ids, upsert_question_fingerprint
-    from starhope.question_duplicates import build_question_fingerprint
+    from starhope.question.question_duplicate_service import find_indexed_candidates, exact_duplicate_ids, upsert_question_fingerprint
+    from starhope.question.question_duplicates import build_question_fingerprint
 
     stored = Question(content="设$x=1$，求值。")
     db_session.add(stored)
@@ -128,8 +128,8 @@ def test_library_silent_recall_does_not_depend_on_approximate_bands(db_session, 
 def test_api_reports_silent_exact_for_library_match(client, db_session):
     from main import LOCAL_TOKEN
     from starhope.database import Question
-    from starhope.question_duplicate_service import upsert_question_fingerprint
-    from starhope.question_duplicates import build_question_fingerprint
+    from starhope.question.question_duplicate_service import upsert_question_fingerprint
+    from starhope.question.question_duplicates import build_question_fingerprint
 
     content = "设 $x=2$，求 $x+1$ 的值。"
     stored = Question(content=content, question_type="detailed_answer")

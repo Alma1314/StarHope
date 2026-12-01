@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
-from starhope import sync_helper
+from starhope.exporting import sync_helper
 from starhope.backup import create_full_backup, restore_full_backup, verify_full_backup
 from starhope.database import (
     Base, KnowledgePoint, KnowledgePointCurriculum, Question,

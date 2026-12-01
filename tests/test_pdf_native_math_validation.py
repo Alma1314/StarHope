@@ -114,7 +114,7 @@ def test_independent_oracle_key_keeps_math_critical_differences(original, change
 
 
 def _repair(page):
-    from starhope.pdf_native_math import repair_native_page
+    from starhope.pdf.native_math import repair_native_page
     result = repair_native_page(page)
     assert result['status'] in {'repaired', 'unsupported'}
     assert isinstance(result['markdown'], str)

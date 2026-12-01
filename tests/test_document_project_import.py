@@ -15,10 +15,10 @@ from sqlalchemy.orm import sessionmaker
 from starhope.backup import create_full_backup, verify_full_backup
 from starhope.database import Base, DocumentImportReceipt, Question
 from starhope import db_migrations
-from starhope.document_project_import import (
+from starhope.document.document_project_import import (
     import_payload_hash, prepare_project_import, record_project_import, project_import_guard,
 )
-from starhope.document_projects import DocumentProjectStore
+from starhope.document.document_projects import DocumentProjectStore
 
 
 def _card(**changes):

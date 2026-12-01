@@ -11,9 +11,9 @@ import zipfile
 from docx import Document
 import pytest
 
-from starhope.paper_helper import build_latex_document, compile_tex_to_pdf
-from starhope.question_types import normalize_section_order, paper_type_order
-from starhope.word_export_helper import build_word_document
+from starhope.exporting.paper_helper import build_latex_document, compile_tex_to_pdf
+from starhope.question.question_types import normalize_section_order, paper_type_order
+from starhope.word.word_export_helper import build_word_document
 
 
 TYPES = [

@@ -10,11 +10,11 @@ import pytest
 from pdf_feature_contract import experimental_pdf_only
 import requests
 
-from starhope.document_projects import DocumentProjectStore
-from starhope.pdf_navigation_cache import bind_pdf_navigation
-from starhope.pdf_ocr_archive import retain_pdf_ocr_response
-from starhope.pdf_ocr_protocol_recovery import restore_pdf_protocol_pages
-from starhope.pdf_task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
+from starhope.document.document_projects import DocumentProjectStore
+from starhope.pdf.navigation_cache import bind_pdf_navigation
+from starhope.pdf.ocr_archive import retain_pdf_ocr_response
+from starhope.pdf.ocr_protocol_recovery import restore_pdf_protocol_pages
+from starhope.pdf.task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
 from starhope.task_manager import TaskCancelled
 
 

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from starhope import document_projects as projects
+from starhope.document import document_projects as projects
 from starhope import windows_file_lock as locks
 
 

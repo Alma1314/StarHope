@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from starhope.question_stem import strip_leading_question_number
+from starhope.question.question_stem import strip_leading_question_number
 
 ROOT = Path(__file__).resolve().parents[1]
 

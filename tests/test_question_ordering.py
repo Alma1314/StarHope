@@ -6,9 +6,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from starhope.database import Base, Question
-from starhope.question_ordering import sequence_order, sequence_mapping, library_list_order
-from starhope.question_reads import find_association_candidates
-from starhope.question_references import sync_question_source_labels, sync_question_references, reference_payloads
+from starhope.question.question_ordering import sequence_order, sequence_mapping, library_list_order
+from starhope.question.question_reads import find_association_candidates
+from starhope.question.question_references import sync_question_source_labels, sync_question_references, reference_payloads
 
 
 @pytest.fixture
@@ -88,7 +88,7 @@ def test_api_lists_detail_and_sequence_lookup_use_same_custom_order(client, db_s
 
 def test_sync_export_keeps_display_order_within_batches(ordered_db, tmp_path, monkeypatch):
     import json
-    from starhope import sync_helper
+    from starhope.exporting import sync_helper
     db=ordered_db;reorder(db)
     monkeypatch.setattr(sync_helper,'BACKUP_DIR',str(tmp_path))
     monkeypatch.setattr(sync_helper,'JSON_BACKUP_PATH',str(tmp_path/'questions.json'))

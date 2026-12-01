@@ -39,7 +39,7 @@ def _forbid_paid_embeddings(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _isolated_question_graph(monkeypatch, tmp_path):
-    from starhope import question_graph
+    from starhope.question import question_graph
 
     graph = question_graph.QuestionGraph(tmp_path / "question_graph.db")
     monkeypatch.setattr(question_graph, "_GRAPH", graph)
@@ -48,7 +48,7 @@ def _isolated_question_graph(monkeypatch, tmp_path):
 
 
 # Patch sync_helper output paths globally during testing to avoid overwriting or clearing real data_backup files
-from starhope import sync_helper
+from starhope.exporting import sync_helper
 import tempfile
 import os
 test_backup_dir = tempfile.mkdtemp()

@@ -8,7 +8,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from starhope import content_sources as sources
+from starhope.exporting import content_sources as sources
 from starhope import paths
 
 
@@ -181,7 +181,7 @@ def test_merged_export_snapshot_preserves_private_credits_and_input_files(catalo
 
 
 def test_local_credits_reach_docx_metadata_without_entering_question_body(catalog_files):
-    from starhope.word_export_helper import build_word_document
+    from starhope.word.word_export_helper import build_word_document
 
     public_path, local_path = catalog_files
     _write_catalog(public_path, _example_catalog("public-example"))

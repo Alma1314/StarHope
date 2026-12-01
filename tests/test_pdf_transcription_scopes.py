@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib
 import pytest
 from PIL import Image
-from starhope.pdf_transcription_scopes import (
+from starhope.pdf.transcription_scopes import (
     begin_pdf_transcription_witness, finish_pdf_transcription_witness,
     finalize_pdf_transcription_snapshot, verify_pdf_transcription_snapshot,
 )

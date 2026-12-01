@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from starhope.paper_helper import build_latex_document, compile_tex_to_pdf
+from starhope.exporting.paper_helper import build_latex_document, compile_tex_to_pdf
 
 
 TRIANGLE = r"""\begin{tikzpicture}

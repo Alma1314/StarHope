@@ -12,8 +12,8 @@ from starhope.database import (
     QuestionFingerprint,
     QuestionKnowledgePoint,
 )
-from starhope.question_duplicate_service import backfill_missing_fingerprints
-from starhope.question_duplicates import QuestionDuplicateInput, build_question_fingerprint
+from starhope.question.question_duplicate_service import backfill_missing_fingerprints
+from starhope.question.question_duplicates import QuestionDuplicateInput, build_question_fingerprint
 
 
 def test_fingerprint_backfill_skips_annotation_evidence_and_preserves_hashes(tmp_path):

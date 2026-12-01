@@ -113,7 +113,7 @@ def test_native_pdf_import_visually_checks_only_real_formula_spelling_difference
 
     import pymupdf as fitz
     import main
-    from starhope import pdf_inspector_helper, pdf_page_vision, pdf_region_vision, pdf_source_verify
+    from starhope.pdf import inspector_helper as pdf_inspector_helper, page_vision as pdf_page_vision, region_vision as pdf_region_vision, source_verify as pdf_source_verify
 
     def forbidden(*args, **kwargs):
         pytest.fail('Literal formula spelling must not trigger a visual request')

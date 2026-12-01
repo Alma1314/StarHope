@@ -2,7 +2,7 @@
 
 import pytest
 
-from starhope.question_search import (
+from starhope.question.question_search import (
     apply_question_search,
     searchable_question_text,
     SQLITE_SEARCH_FUNCTION,

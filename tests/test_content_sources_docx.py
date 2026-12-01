@@ -7,8 +7,8 @@ from docx import Document
 from lxml import etree
 from PIL import Image
 
-from starhope import word_export_helper as word
-from starhope.content_sources import content_sources_notice
+from starhope.word import word_export_helper as word
+from starhope.exporting.content_sources import content_sources_notice
 
 
 CUSTOM = "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties"

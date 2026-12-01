@@ -79,7 +79,7 @@ assert.equal(normalizePreviewDollarSigns(protectedText), protectedText);
 
 
 def test_dynamic_markdown_storage_fences_keep_examples_inert_in_preview():
-    from starhope.markdown_helper import prepare_markdown_question_for_storage
+    from starhope.importing.markdown_helper import prepare_markdown_question_for_storage
 
     literal_path = "/static/uploads/tmp/literal-fence.png"
     visible_path = "/static/uploads/tmp/visible-fence.png"

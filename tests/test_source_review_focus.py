@@ -4,7 +4,7 @@ import json
 import pytest
 
 from starhope import source_review_focus as focus
-from starhope import prompts
+from starhope.ai import prompts
 
 
 def content(source, output):

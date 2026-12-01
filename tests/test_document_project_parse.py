@@ -7,8 +7,8 @@ import json
 import pytest
 import requests
 
-from starhope.document_projects import DocumentProjectStore, ProjectConflict, ProjectCorrupt
-from starhope.document_project_parse import run_project_legacy_parse
+from starhope.document.document_projects import DocumentProjectStore, ProjectConflict, ProjectCorrupt
+from starhope.document.document_project_parse import run_project_legacy_parse
 from starhope.task_manager import TaskCancelled
 
 

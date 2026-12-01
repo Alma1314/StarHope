@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from starhope.pdf_ocr_capacity import (
+from starhope.pdf.ocr_capacity import (
     DEFAULT_PDF_OCR_CONCURRENCY,
     MAX_PDF_OCR_CONCURRENCY,
     PDF_OCR_PAGE_INPUT_BUDGET,

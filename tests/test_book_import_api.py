@@ -6,7 +6,7 @@ import uuid
 
 import pymupdf as fitz
 
-from starhope.ai_providers import resolve_text_provider
+from starhope.ai.ai_providers import resolve_text_provider
 
 
 def test_upload_routes_book_options_without_automatic_solution_generation(client, monkeypatch):

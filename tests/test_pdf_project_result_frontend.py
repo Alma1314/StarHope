@@ -6,7 +6,7 @@ import pytest
 from test_document_projects_frontend import project_script, run_node  # noqa: F401
 from test_import_source_review import review_script  # noqa: F401
 from test_pdf_layout_frontend import pdf_script  # noqa: F401
-from starhope.document_project_service import project_question_ids
+from starhope.document.document_project_service import project_question_ids
 
 
 @pytest.mark.parametrize('scenario', ['nineteen_results_keep_teacher_edit', 'out_of_order_progress_cannot_reorder_cards', 'restoring_full_draft_never_reanalyzes','new_path_ignores_stale_block_manual_and_cache_history','partial_groups_keep_numbered_pending_scopes',

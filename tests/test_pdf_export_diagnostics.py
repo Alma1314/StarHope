@@ -5,7 +5,7 @@ from starhope.latex_diagnostics import (
     extract_missing_glyphs,
     merge_ai_latex_diagnostic,
 )
-from starhope.prompts import build_latex_error_explanation_prompts
+from starhope.ai.prompts import build_latex_error_explanation_prompts
 
 
 SOURCE = "\n".join([

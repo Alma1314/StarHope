@@ -14,7 +14,8 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from starhope import content_sources, paper_helper as paper, sync_helper as sync, word_export_helper as word
+from starhope.exporting import content_sources, paper_helper as paper, sync_helper as sync
+from starhope.word import word_export_helper as word
 from starhope.database import Base, Question
 from starhope.paths import PROJECT_ROOT
 
@@ -181,7 +182,7 @@ def test_compiler_adds_metadata_and_cache_tracks_the_notice(monkeypatch):
 
 
 def test_existing_bundle_api_uses_catalog_aware_packager_without_duplicate_files(tmp_path, monkeypatch):
-    from starhope import export_preflight
+    from starhope.exporting import export_preflight
     monkeypatch.setattr(export_preflight, "EXPORT_PREFLIGHTS_DIR", tmp_path / "reports")
     module = ast.parse((PROJECT_ROOT / "main.py").read_text())
     node = next(n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "export_paper_bundle")

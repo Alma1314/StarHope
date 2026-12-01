@@ -9,8 +9,8 @@ import subprocess
 
 import pytest
 
-from starhope.fillin import normalize_fillin_math_wrappers
-from starhope.paper_helper import build_latex_document, clean_content_for_latex
+from starhope.importing.fillin import normalize_fillin_math_wrappers
+from starhope.exporting.paper_helper import build_latex_document, clean_content_for_latex
 from starhope.paths import PROJECT_ROOT, TEMPLATES_DIR
 
 

@@ -1,6 +1,6 @@
 """PDF text splitting retries have a separate budget from page recognition."""
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 
 from copy import deepcopy
 import json
@@ -16,7 +16,7 @@ from starhope.task_manager import TaskCancelled
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
-    monkeypatch.setattr("starhope.pdf_vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
+    monkeypatch.setattr("starhope.pdf.vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
     monkeypatch.setattr(requests.sessions.Session, "request", lambda *_a, **_kw: pytest.fail("No live model calls"))
 
 
@@ -252,7 +252,7 @@ def test_pdf_stream_valid_transport_but_invalid_json_retries_without_accepting(m
 
 
 def test_stream_resource_wait_precedes_http_attempt_accounting(monkeypatch):
-    from starhope import ai_stream
+    from starhope.ai import ai_stream
     semaphore = threading.BoundedSemaphore(4)
     monkeypatch.setattr(ai_stream, "_SLOTS", semaphore)
     for _ in range(4): assert semaphore.acquire()

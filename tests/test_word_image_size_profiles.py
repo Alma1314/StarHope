@@ -9,7 +9,7 @@ import pytest
 from starhope.image_layout import (
     BODY_IMAGE_SIZE_CM, COMPACT_CHOICE_IMAGE_SIZE_CM, TABLE_IMAGE_MAX_HEIGHT_CM,
 )
-from starhope.word_export_helper import WordExamBuilder, WordExportDiagnostics
+from starhope.word.word_export_helper import WordExamBuilder, WordExportDiagnostics
 
 
 def _builder():

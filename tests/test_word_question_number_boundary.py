@@ -1,7 +1,7 @@
 """Keep a Word outer question number when separating its first subquestion."""
 import pytest
 
-from starhope.ai_json import normalize_subquestions_double_newlines
+from starhope.ai.ai_json import normalize_subquestions_double_newlines
 from starhope.content_locks import _source_parts, lock_visible_math
 
 

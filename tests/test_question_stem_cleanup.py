@@ -2,8 +2,8 @@
 
 import pytest
 
-from starhope.question_stem import clean_question_fields, strip_leading_question_number
-from starhope.question_duplicates import compare_questions
+from starhope.question.question_stem import clean_question_fields, strip_leading_question_number
+from starhope.question.question_duplicates import compare_questions
 
 
 @pytest.mark.parametrize("raw, expected", [

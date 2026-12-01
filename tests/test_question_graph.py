@@ -3,7 +3,7 @@ import pytest
 
 pytest.importorskip("pycozo")
 
-from starhope.question_graph import QuestionGraph
+from starhope.question.question_graph import QuestionGraph
 
 
 def test_graph_upsert_traverse_and_remove(tmp_path):

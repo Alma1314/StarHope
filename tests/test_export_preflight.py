@@ -14,7 +14,7 @@ import pytest
 from starlette.responses import JSONResponse, Response
 from PIL import Image
 
-from starhope import export_preflight as preflight, paper_helper as paper
+from starhope.exporting import export_preflight as preflight, paper_helper as paper
 
 
 @pytest.fixture

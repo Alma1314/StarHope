@@ -1,6 +1,6 @@
 """Isolated source-backed repair rounds; no model, network or user document."""
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 
 from copy import deepcopy
 import json
@@ -9,8 +9,9 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-from starhope import pdf_source_verify, source_review_repair as repair
-from starhope.ai_providers import resolve_ocr_provider
+from starhope import source_review_repair as repair
+from starhope.pdf import source_verify as pdf_source_verify
+from starhope.ai.ai_providers import resolve_ocr_provider
 from starhope.source_review_results import parse_review_response
 from starhope.task_manager import TaskCancelled
 

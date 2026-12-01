@@ -28,10 +28,10 @@ import requests
 requests.sessions.Session.request = lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("No live HTTP/model calls allowed"))
 import pymupdf as fitz
 from fastapi.testclient import TestClient
-from starhope.document_projects import DocumentProjectStore
+from starhope.document.document_projects import DocumentProjectStore
 from starhope.asset_lifecycle import quarantine_asset
-from starhope.pdf_task_resume import seal_pdf_checkpoint
-from starhope.ai_providers import resolve_text_provider
+from starhope.pdf.task_resume import seal_pdf_checkpoint
+from starhope.ai.ai_providers import resolve_text_provider
 import main
 from starhope.database import SessionLocal, Question, DocumentImportReceipt, engine
 
@@ -336,9 +336,9 @@ def test_slow_progress_callback_cannot_overwrite_completed_project_snapshot(tmp_
     from concurrent.futures import ThreadPoolExecutor
     import threading
     import uuid
-    from starhope.document_project_service import DocumentProjectService
-    from starhope.document_projects import DocumentProjectStore
-    from starhope.document_task_store import DurableDocumentTasks
+    from starhope.document.document_project_service import DocumentProjectService
+    from starhope.document.document_projects import DocumentProjectStore
+    from starhope.document.document_task_store import DurableDocumentTasks
 
     store = DocumentProjectStore(tmp_path / "projects")
     project_id = store.create(b"%PDF-local-only", "fixture.pdf", {}, {})["project_id"]

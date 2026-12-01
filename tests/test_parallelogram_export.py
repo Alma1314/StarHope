@@ -9,9 +9,9 @@ import zipfile
 import pytest
 from lxml import etree
 
-from starhope.geometry_symbols import normalize_parallelogram_symbols
-from starhope.paper_helper import build_latex_document, clean_content_for_latex, compile_tex_to_pdf
-from starhope.word_export_helper import MathToken, build_word_document, tokenize_mixed_content
+from starhope.exporting.geometry_symbols import normalize_parallelogram_symbols
+from starhope.exporting.paper_helper import build_latex_document, clean_content_for_latex, compile_tex_to_pdf
+from starhope.word.word_export_helper import MathToken, build_word_document, tokenize_mixed_content
 
 
 SAMPLES = [

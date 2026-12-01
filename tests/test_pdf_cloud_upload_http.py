@@ -9,7 +9,7 @@ import pytest
 
 
 SCENARIO = r'''
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 from copy import deepcopy
 import hashlib
 import json
@@ -23,9 +23,9 @@ import requests
 requests.sessions.Session.request = lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("No live network"))
 import pymupdf as fitz
 from fastapi.testclient import TestClient
-from starhope.document_projects import DocumentProjectStore
-from starhope.document_task_store import DocumentTaskStore, DurableDocumentTasks
-from starhope.ai_providers import resolve_text_provider
+from starhope.document.document_projects import DocumentProjectStore
+from starhope.document.document_task_store import DocumentTaskStore, DurableDocumentTasks
+from starhope.ai.ai_providers import resolve_text_provider
 import main
 from starhope.database import SessionLocal, Question, engine
 
@@ -53,13 +53,13 @@ main.DOCUMENT_PROJECTS = projects
 def forbidden(*_a, **_k):
     raise AssertionError("Original cloud upload entered new local assembly/cache/persistence")
 
-import starhope.document_project_draft as local_draft
-import starhope.pdf_fragment_draft as fragments
-import starhope.pdf_local_draft as local_rules
-import starhope.pdf_hybrid_request as hybrid
-import starhope.pdf_legacy_parse as legacy
-import starhope.pdf_split_parallel as hybrid_parallel
-import starhope.document_project_parse as parse_cache
+import starhope.document.document_project_draft as local_draft
+import starhope.pdf.fragment_draft as fragments
+import starhope.pdf.local_draft as local_rules
+import starhope.pdf.hybrid_request as hybrid
+import starhope.pdf.legacy_parse as legacy
+import starhope.pdf.split_parallel as hybrid_parallel
+import starhope.document.document_project_parse as parse_cache
 local_draft.execute_pdf_local_draft = forbidden
 fragments.prepare_pdf_fragment_draft = forbidden
 local_rules.prepare_pdf_local_draft = forbidden
@@ -81,7 +81,7 @@ def ocr(path, **kwargs):
     ocr_calls.append({"strategy": "force_ocr", "path": str(path)})
     return source
 main.ocr_pdf_page_image = ocr
-import starhope.pdf_page_vision as page_vision
+import starhope.pdf.page_vision as page_vision
 def joint_ocr(path, info, **kwargs):
     assert kwargs.get("structured_fragments", False) is False
     assert "on_response" not in kwargs, "No persistent OCR archive without a project"
@@ -90,7 +90,7 @@ def joint_ocr(path, info, **kwargs):
         "page_complete": True, "warnings": []}, info)
 page_vision.request_pdf_page = joint_ocr
 # The fixture has no regional candidate; force the full-page v1 protocol.
-import starhope.pdf_native_regions as regional
+import starhope.pdf.native_regions as regional
 regional.plan_pdf_regions = lambda *_a, **_k: None
 
 cloud_questions = [

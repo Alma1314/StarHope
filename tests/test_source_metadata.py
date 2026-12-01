@@ -7,7 +7,7 @@ import re
 import pytest
 
 from starhope.content_locks import _formulas, lock_visible_math, reconcile_visible_math
-from starhope.docx_helper import _new_diagnostics
+from starhope.word.docx_helper import _new_diagnostics
 from starhope.source_metadata import (
     SourceMetadataContractError, apply_source_metadata_response,
     build_source_metadata_messages, prepare_word_source_metadata,
@@ -347,7 +347,7 @@ def test_original_source_marker_literals_are_never_deleted_by_protocol_prefix_cl
 def test_textbox_paragraphs_concatenated_by_native_extractor_cannot_become_one_certified_question(tmp_path):
     from io import BytesIO
     from zipfile import ZipFile
-    from starhope.docx_helper import extract_docx_markdown
+    from starhope.word.docx_helper import extract_docx_markdown
     xml = '''<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:v="urn:schemas-microsoft-com:vml"><w:body>
     <w:p><w:r><w:t>1. 正常第一题。</w:t></w:r></w:p>
     <w:p><w:r><w:pict><v:shape><v:textbox><w:txbxContent>

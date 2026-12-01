@@ -13,7 +13,7 @@ import re
 import unicodedata
 from typing import Any
 
-from starhope.question_assets import _mask_literals, markdown_literal_ranges
+from starhope.question.question_assets import _mask_literals, markdown_literal_ranges
 
 
 _LOCK_TAG = "starhope-math"
@@ -400,7 +400,7 @@ def _knowledge_evidence_references(value: str, *, tex_comments=True):
 
 def _restore_knowledge_point_evidence(questions, locks, owners, *, tex_comments=True):
     """Restore point quotes from trusted locks owned by this question/field."""
-    from .ai_knowledge_points import restore_ai_knowledge_evidence
+    from .ai.ai_knowledge_points import restore_ai_knowledge_evidence
     by_id = {lock.lock_id: lock for lock in locks}
     for q_index, question in enumerate(questions):
         def restore_text(value, source_field):
@@ -905,7 +905,7 @@ def _plain_key(value: str) -> str:
     """Discard layout while retaining words, numbers, and option positions."""
     # Compare canonical answer-slot decoration in this copy only. Source
     # evidence and genuine geometric triangle markers remain unchanged.
-    from starhope.fillin_placeholders import normalize_fillin_placeholder_clusters
+    from starhope.importing.fillin_placeholders import normalize_fillin_placeholder_clusters
     value = normalize_fillin_placeholder_clusters(value)
     # Older valid JSON responses sometimes encoded the layout macro \fillin
     # with a single backslash, decoding \f into U+000C. Compare that exact

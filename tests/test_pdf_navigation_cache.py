@@ -4,8 +4,8 @@ import hashlib
 
 import pytest
 
-from starhope.pdf_navigation_cache import bind_pdf_navigation, cached_pdf_navigation
-from starhope.pdf_task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
+from starhope.pdf.navigation_cache import bind_pdf_navigation, cached_pdf_navigation
+from starhope.pdf.task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
 
 
 @pytest.fixture

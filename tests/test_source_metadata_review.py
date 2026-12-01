@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from starhope.docx_helper import _new_diagnostics
-from starhope.import_classification import normalize_import_classifications
+from starhope.word.docx_helper import _new_diagnostics
+from starhope.importing.import_classification import normalize_import_classifications
 from starhope.source_metadata import (
     SourceMetadataIdentityError, SourceMetadataNoFallbackError,
     apply_source_metadata_response, prepare_word_source_metadata,

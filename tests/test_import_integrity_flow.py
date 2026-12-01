@@ -1,6 +1,6 @@
 """Word/TeX import boundaries with fake model responses and the isolated test DB."""
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 
 import json
 import uuid
@@ -60,6 +60,10 @@ def import_flow(client, monkeypatch):
             })
 
         monkeypatch.setattr(main, "post_chat_completion", fake_completion)
+        # The extracted import router resolves its own provider/HTTP names.
+        import starhope.api.import_sources as import_sources_api
+        monkeypatch.setattr(import_sources_api, "post_chat_completion", fake_completion)
+        monkeypatch.setattr(import_sources_api, "resolve_text_provider", lambda _model: provider)
         if channel == "word":
             monkeypatch.setattr(main, "extract_docx_markdown", lambda *_args, **_kwargs: {
                 "success": True,

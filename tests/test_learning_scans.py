@@ -13,12 +13,12 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from starhope import learning_scans as scans
+from starhope.learning import learning_scans as scans
 from starhope.database import Base, Learner, LearningAttempt, Question
 from starhope.db_migrations import LATEST_SCHEMA_VERSION
-from starhope.learning import create_learning_router, profile_basis
-from starhope.pdf_ocr_capacity import PdfOcrCapacity
-from starhope.question_duplicate_service import fingerprint_for_question, upsert_question_fingerprint
+from starhope.learning.learning import create_learning_router, profile_basis
+from starhope.pdf.ocr_capacity import PdfOcrCapacity
+from starhope.question.question_duplicate_service import fingerprint_for_question, upsert_question_fingerprint
 
 
 def photo():
@@ -267,7 +267,7 @@ def test_unknown_commit_preserves_images_and_replays_without_duplicate(env, monk
 
 def test_full_backup_includes_scan_evidence_question_export_does_not(env):
     from starhope.backup import create_full_backup, verify_full_backup
-    from starhope.sync_helper import serialize_exchange_questions
+    from starhope.exporting.sync_helper import serialize_exchange_questions
     identifier, _ = submit(env); apply(env, identifier)
     archive = create_full_backup(database_path=env.root / 'learning.db', uploads_dir=env.service.uploads,
         metadata_path=env.root / 'custom_metadata.json', output_dir=env.root / 'backups', retention=None)

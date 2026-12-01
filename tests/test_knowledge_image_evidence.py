@@ -6,10 +6,10 @@ import json
 from PIL import Image
 import pytest
 
-from starhope import ai_classification as classification
-from starhope.ai_providers import resolve_text_provider
-from starhope.ai_knowledge_points import annotate_ai_knowledge_points
-from starhope.knowledge_image_evidence import IMAGE_REASON_NOTICE
+from starhope.ai import ai_classification as classification
+from starhope.ai.ai_providers import resolve_text_provider
+from starhope.ai.ai_knowledge_points import annotate_ai_knowledge_points
+from starhope.knowledge.knowledge_image_evidence import IMAGE_REASON_NOTICE
 
 
 CATALOG = [{"code": "local:method", "name": "实际方法"}]
@@ -183,7 +183,7 @@ def test_image_metadata_survives_normal_save_and_sharing_roundtrip(image_request
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
     from starhope.database import Base, KnowledgePoint, Question
-    from starhope.knowledge_points import normalize_question_points, replace_question_points
+    from starhope.knowledge.knowledge_points import normalize_question_points, replace_question_points
     from starhope.library_transfer import export_library_zip, import_library_zip, inspect_library_zip
 
     q = adopt(image_request)

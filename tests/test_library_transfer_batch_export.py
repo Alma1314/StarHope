@@ -14,8 +14,8 @@ from starhope.database import (
     Base, KnowledgePoint, KnowledgePointCurriculum, Question, QuestionCurriculum,
     QuestionKnowledgePoint,
 )
-from starhope.question_references import sync_question_references, sync_question_source_labels
-from starhope.sync_helper import serialize_exchange_questions
+from starhope.question.question_references import sync_question_references, sync_question_source_labels
+from starhope.exporting.sync_helper import serialize_exchange_questions
 
 
 @pytest.fixture
@@ -149,7 +149,7 @@ def test_source_filtered_export_freezes_ascending_ids_before_streaming(export_li
 
 
 def test_import_remaps_both_directions_of_cross_batch_references(export_library, tmp_path):
-    from starhope.question_references import reference_payloads
+    from starhope.question.question_references import reference_payloads
 
     engine, _, uploads = export_library
     output = tmp_path / "cross-batch.zip"

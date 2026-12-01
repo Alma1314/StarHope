@@ -13,9 +13,9 @@ import hashlib
 import json
 import re
 
-from starhope import prompts
-from starhope.ai_providers import apply_model_thinking_policy
-from starhope.document_requests import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai import prompts
+from starhope.ai.ai_providers import apply_model_thinking_policy
+from starhope.document.document_requests import DOCUMENT_AI_TIMEOUT_SECONDS
 from starhope.source_review_images import _references
 from starhope.source_review_results import parse_review_response
 from starhope.task_manager import TaskCancelled

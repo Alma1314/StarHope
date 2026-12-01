@@ -16,7 +16,7 @@ import requests
 from starhope.task_manager import TaskCancelled
 
 
-from starhope import pdf_vision_details as details
+from starhope.pdf import vision_details as details
 
 
 @pytest.fixture(autouse=True)

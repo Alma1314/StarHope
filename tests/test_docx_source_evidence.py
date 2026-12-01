@@ -9,7 +9,7 @@ import zipfile
 import pymupdf as fitz
 import pytest
 
-from starhope import docx_source_evidence as evidence
+from starhope.word import docx_source_evidence as evidence
 from starhope.task_manager import TaskCancelled
 
 

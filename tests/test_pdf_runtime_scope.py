@@ -7,7 +7,7 @@ import shutil
 import pytest
 
 from starhope.latex_diagnostics import build_local_latex_diagnostic
-from starhope.paper_helper import build_latex_document, compile_tex_to_pdf
+from starhope.exporting.paper_helper import build_latex_document, compile_tex_to_pdf
 
 
 def _source(*, answer=False, long=False):

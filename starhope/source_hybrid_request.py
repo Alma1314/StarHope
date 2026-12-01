@@ -6,16 +6,16 @@ from dataclasses import dataclass
 import hashlib
 import json
 
-from starhope.ai_providers import apply_model_thinking_policy
-from starhope.ai_knowledge_points import (
+from starhope.ai.ai_providers import apply_model_thinking_policy
+from starhope.ai.ai_knowledge_points import (
     annotate_ai_knowledge_points, build_ai_knowledge_prompt, load_ai_knowledge_catalog,
 )
 from starhope.content_locks import lock_visible_math, reconcile_visible_math
 from starhope.paper_parse import PAPER_SPLIT_TIMEOUT_SECONDS, parse_paper_completion
-from starhope.import_classification import normalize_import_classifications
-from starhope.pdf_vision_request import completion_content, PDFVisionResponseError
-from starhope.prompts import build_pdf_parse_system_prompt
-from starhope.question_assets import embedded_question_assets
+from starhope.importing.import_classification import normalize_import_classifications
+from starhope.pdf.vision_request import completion_content, PDFVisionResponseError
+from starhope.ai.prompts import build_pdf_parse_system_prompt
+from starhope.question.question_assets import embedded_question_assets
 from starhope.source_metadata import (
     MAX_METADATA_MESSAGE_CHARACTERS, SourceMetadataContractError, SourceMetadataMessageBudgetError,
     SourceMetadataIdentityError,
@@ -24,7 +24,7 @@ from starhope.source_metadata import (
 )
 from starhope.source_review_results import parse_review_response
 from starhope.task_manager import TaskCancelled
-from starhope.document_requests import is_retryable_document_http_status
+from starhope.document.document_requests import is_retryable_document_http_status
 
 
 @dataclass

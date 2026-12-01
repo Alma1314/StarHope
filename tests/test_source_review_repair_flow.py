@@ -1,6 +1,6 @@
 """Exercise the actual Word/PDF adapters, with no network or database writes."""
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 from copy import deepcopy
 import json
 from types import SimpleNamespace
@@ -9,7 +9,8 @@ import pytest
 
 from test_docx_source_verify import state as word_state
 from test_pdf_source_verify import setup as pdf_state
-from starhope import docx_source_verify as word, pdf_source_verify as pdf
+from starhope.word import docx_source_verify as word
+from starhope.pdf import source_verify as pdf
 from starhope.task_manager import TaskCancelled
 
 

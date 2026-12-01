@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from starhope.import_review import (
+from starhope.importing.import_review import (
     make_source_review_advisory, prepare_word_extraction_reviews, finalize_word_extraction_reviews,
     WORD_FORMULA_EXTRACTION_REASON,
 )

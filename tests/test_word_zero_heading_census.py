@@ -1,7 +1,7 @@
 """Bare sentence-ending zero is distinct from merged question headings."""
 import pytest
 
-from starhope.docx_helper import _new_diagnostics
+from starhope.word.docx_helper import _new_diagnostics
 from starhope.source_metadata import prepare_word_source_metadata, _visible_heading_census
 
 

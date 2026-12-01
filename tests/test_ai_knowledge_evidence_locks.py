@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import pytest
 
-from starhope.ai_knowledge_points import annotate_ai_knowledge_points
+from starhope.ai.ai_knowledge_points import annotate_ai_knowledge_points
 from starhope.content_locks import (
     ContentLockIntegrityError, lock_visible_math, reconcile_visible_math, restore_visible_math,
 )

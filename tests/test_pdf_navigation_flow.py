@@ -25,11 +25,11 @@ def _base():
 
 
 SCENARIO = r'''
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
-from starhope import pdf_page_vision, pdf_vision_details, pdf_native_regions
-from starhope.ai_providers import resolve_ocr_provider
-from starhope.pdf_navigation_cache import bind_pdf_navigation
-from starhope.pdf_task_resume import prepare_pdf_checkpoint
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.pdf import page_vision as pdf_page_vision, vision_details as pdf_vision_details, native_regions as pdf_native_regions
+from starhope.ai.ai_providers import resolve_ocr_provider
+from starhope.pdf.navigation_cache import bind_pdf_navigation
+from starhope.pdf.task_resume import prepare_pdf_checkpoint
 
 OPTIONS={"generate_answers":False,"page_range":None,"pdf_strategy":"layout_aware",
          "pdf_verify_suspicions":False,"paper_title":"navigation identity fixture"}

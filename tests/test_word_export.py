@@ -8,8 +8,8 @@ from lxml import etree
 from PIL import Image
 
 from main import LOCAL_TOKEN
-from starhope import word_export_helper
-from starhope.word_export_helper import MathBoundaryIssue, MathToken, build_word_document, tokenize_mixed_content
+from starhope.word import word_export_helper
+from starhope.word.word_export_helper import MathBoundaryIssue, MathToken, build_word_document, tokenize_mixed_content
 
 
 def _document_xml(docx_bytes: bytes) -> bytes:
@@ -408,8 +408,8 @@ def test_word_export_uses_native_omml_when_pandoc_is_available():
 
 @pytest.mark.skipif(shutil.which("pandoc") is None, reason="Pandoc is not installed")
 def test_word_export_roundtrips_the_imported_mathtype_interval():
-    from starhope.docx_helper import extract_docx_markdown
-    from starhope.mtef_helper import decode_mtef_formula
+    from starhope.word.docx_helper import extract_docx_markdown
+    from starhope.word.mtef_helper import decode_mtef_formula
 
     payload = bytes.fromhex((Path(__file__).parent / "fixtures/mtef/tabbed_interval.hex").read_text())
     formula = decode_mtef_formula(payload).latex

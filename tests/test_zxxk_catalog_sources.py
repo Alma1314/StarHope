@@ -7,8 +7,9 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from starhope import database, knowledge_points
-from starhope.curriculums import load_curriculum
+from starhope import database
+from starhope.knowledge import knowledge_points
+from starhope.knowledge.curriculums import load_curriculum
 from starhope.database import KnowledgePoint
 
 

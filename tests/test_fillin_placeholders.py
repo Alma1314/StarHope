@@ -2,7 +2,7 @@
 
 import pytest
 
-from starhope.fillin_placeholders import (
+from starhope.importing.fillin_placeholders import (
     fillin_placeholder_edits, normalize_fillin_placeholder_clusters,
 )
 

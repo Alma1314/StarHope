@@ -10,9 +10,10 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
-from starhope import database, db_migrations, knowledge_points
+from starhope import database, db_migrations
+from starhope.knowledge import knowledge_points
 from starhope.database import KnowledgePoint, KnowledgePointCurriculum, Question, QuestionCurriculum, QuestionKnowledgePoint
-from starhope.knowledge_points import (
+from starhope.knowledge.knowledge_points import (
     CATALOG_FILE, apply_knowledge_point_filters, create_local_point, list_catalog,
     normalize_question_points, replace_question_points, seed_catalog,
 )

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from starhope import paper_helper as paper
+from starhope.exporting import paper_helper as paper
 from starhope.latex_diagnostics import build_local_latex_diagnostic
 
 

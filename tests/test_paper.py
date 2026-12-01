@@ -197,7 +197,7 @@ def test_ai_paper_selection_uses_shared_provider_and_clean_effort(
     }
 
     with patch.dict(os.environ, provider_env, clear=False), patch(
-        "starhope.ai_http.robust_request_post", return_value=response
+        "starhope.ai.ai_http.robust_request_post", return_value=response
     ) as mock_post:
         result = client.post(
             "/api/paper/ai-select",
@@ -253,7 +253,7 @@ def test_invalid_paper_items_are_rejected_without_partial_rows(
 def test_exam_19_and_answer_sheet_generation(client, db_session):
     headers = {"X-Local-Token": LOCAL_TOKEN}
     
-    from starhope.paper_helper import build_answer_sheet_latex
+    from starhope.exporting.paper_helper import build_answer_sheet_latex
     
     questions_data = [
         {
@@ -310,7 +310,7 @@ def test_exam_19_and_answer_sheet_generation(client, db_session):
     assert sheet_pdf_res.headers.get("content-type") == "application/pdf"
 
 def test_solution_space_latex_generation():
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
     questions_data_65 = [{
         "question": {
             "id": 99,
@@ -356,7 +356,7 @@ def test_solution_space_latex_generation():
 
 
 def test_latex_export_renders_every_editable_content_tikz_asset_once():
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     first_code = r"\begin{tikzpicture}\draw (0,0)--(1,0);\end{tikzpicture}"
     second_code = r"\begin{tikzpicture}\draw (0,0) circle (1);\end{tikzpicture}"
@@ -401,7 +401,7 @@ def test_latex_export_renders_every_editable_content_tikz_asset_once():
 
 
 def test_latex_export_preserves_complex_inline_and_tabular_image_positions():
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     content = (
         "【课本回顾】如图 1，在三角形中研究中线。\n\n"
@@ -447,7 +447,7 @@ def test_latex_export_preserves_complex_inline_and_tabular_image_positions():
 
 
 def test_latex_export_keeps_single_trailing_figure_alignment_layout():
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     questions = [{
         "question": {
@@ -471,7 +471,7 @@ def test_latex_export_keeps_single_trailing_figure_alignment_layout():
 
 
 def test_quiz_legacy_right_default_respects_persisted_custom_alignment():
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     base_question = {
         "id": 104,
@@ -524,7 +524,7 @@ def test_latex_export_maps_explicit_figure_size_by_alignment(
     expected_width,
     expected_height,
 ):
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     questions = [{
         "question": {
@@ -563,7 +563,7 @@ def test_latex_export_maps_explicit_tikz_size_and_caps_right_layout(
     expected_width,
     expected_height,
 ):
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     tikz_code = r"\begin{tikzpicture}\draw (0,0)--(8,0);\end{tikzpicture}"
     questions = [{
@@ -601,7 +601,7 @@ def test_large_lower_figure_is_contained_in_a_safe_solution_space_box(
     figure_align,
     environment,
 ):
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     questions = [{
         "question": {
@@ -632,7 +632,7 @@ def test_multiple_large_lower_figures_remain_page_breakable(
     figure_align,
     environment,
 ):
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     images = "\n\n".join(
         f"![图{index}](/static/uploads/large-{index}.png)"
@@ -660,7 +660,7 @@ def test_multiple_large_lower_figures_remain_page_breakable(
 
 
 def test_latex_export_bounds_full_width_multicolumn_and_keeps_multirow():
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     long_title = "综合探究表格总标题需要在页面正文宽度内自动换行显示"
     content = (
@@ -694,7 +694,7 @@ def test_latex_export_bounds_full_width_multicolumn_and_keeps_multirow():
     ["tabular", "tabular*", "tabularx", "longtable", "tblr", "longtblr", "talltblr"],
 )
 def test_latex_table_environments_keep_images_in_lr_safe_cells(environment):
-    from starhope.paper_helper import clean_content_for_latex
+    from starhope.exporting.paper_helper import clean_content_for_latex
 
     source = (
         rf"\begin{{{environment}}}{{cc}}"
@@ -716,7 +716,7 @@ def test_latex_table_environments_keep_images_in_lr_safe_cells(environment):
 
 
 def test_right_figure_choice_stem_has_no_extra_first_line_indent():
-    from starhope.paper_helper import build_latex_document
+    from starhope.exporting.paper_helper import build_latex_document
 
     questions = [{
         "question": {

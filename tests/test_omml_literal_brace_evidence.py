@@ -6,8 +6,8 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from starhope.docx_helper import extract_docx_markdown
-from starhope.omml_helper import omml_element_to_latex
+from starhope.word.docx_helper import extract_docx_markdown
+from starhope.word.omml_helper import omml_element_to_latex
 from starhope.source_metadata import prepare_word_source_metadata
 
 

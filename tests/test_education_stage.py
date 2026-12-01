@@ -94,7 +94,7 @@ def test_v19_migration_snapshots_and_marks_legacy_unknown(tmp_path, monkeypatch)
 
 
 def test_profile_topic_evidence_is_separated_by_stage(db_session):
-    from starhope.learning import question_snapshot
+    from starhope.learning.learning import question_snapshot
     a = Question(content='同名知识点', subject='数学', subject_topics='函数', education_stage='初中')
     b = Question(content='同名知识点', subject='数学', subject_topics='函数', education_stage='本科')
     db_session.add_all([a, b]); db_session.commit()

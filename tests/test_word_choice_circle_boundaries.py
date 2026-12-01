@@ -4,11 +4,11 @@ import zipfile
 
 import pytest
 
-from starhope.ai_json import (
+from starhope.ai.ai_json import (
     _complete_choice_circle_ranges, _subquestion_literal_ranges,
     normalize_subquestions_double_newlines,
 )
-from starhope.docx_helper import extract_docx_markdown
+from starhope.word.docx_helper import extract_docx_markdown
 from starhope.source_metadata import _canonical_body
 
 

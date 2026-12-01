@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import pytest
 import requests
 
-from starhope import pdf_raster_guard as guard
+from starhope.pdf import raster_guard as guard
 
 GOOD = [680, 785, 945, 950]
 BAD = [785, 680, 950, 945]

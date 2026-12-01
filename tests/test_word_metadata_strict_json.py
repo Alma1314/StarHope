@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from starhope.docx_helper import _new_diagnostics
+from starhope.word.docx_helper import _new_diagnostics
 from starhope.source_metadata import prepare_word_source_metadata
 from starhope.source_metadata_request import request_word_source_metadata, SourceMetadataPermanentHTTPError
 from starhope.source_metadata import SourceMetadataContractError, SourceMetadataNoFallbackError

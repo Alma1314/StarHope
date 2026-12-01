@@ -26,11 +26,11 @@ from starhope.asset_security import (
     SAFE_IMAGE_EXTENSIONS, fsync_writable_file, harden_private_path, replace_file_atomic,
 )
 from starhope.storage_access import check_directory_access
-from starhope.content_sources import (
+from starhope.exporting.content_sources import (
     CONTENT_SOURCES_JSON_NAME, CONTENT_SOURCES_NOTICE_NAME, CONTENT_SOURCES_PATH,
     content_source_export_files, validate_content_sources,
 )
-from starhope.question_assets import embedded_question_assets, structured_question_assets
+from starhope.question.question_assets import embedded_question_assets, structured_question_assets
 from starhope.paths import (
     DATA_BACKUP_DIR,
     DATABASE_FILE,
@@ -373,7 +373,7 @@ def _database_upload_references(
                 f"SELECT content, reference_answer, {assessment_column} FROM learning_attempts"):
             for reference in embedded_question_assets(content, answer):
                 references.add(_upload_archive_name(reference, url_prefix=url_prefix))
-            from starhope.learning import assessment_images
+            from starhope.learning.learning import assessment_images
             for reference in assessment_images(assessment):
                 references.add(_upload_archive_name(reference, url_prefix=url_prefix))
     return references

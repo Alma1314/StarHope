@@ -20,9 +20,9 @@ def _fixture():
 
 
 SCENARIO = r'''
-from starhope.pdf_navigation_cache import bind_pdf_navigation
-from starhope.pdf_ocr_archive import retain_pdf_ocr_response
-from starhope import pdf_ocr_protocol_recovery, pdf_page_vision, pdf_region_vision
+from starhope.pdf.navigation_cache import bind_pdf_navigation
+from starhope.pdf.ocr_archive import retain_pdf_ocr_response
+from starhope.pdf import ocr_protocol_recovery as pdf_ocr_protocol_recovery, page_vision as pdf_page_vision, region_vision as pdf_region_vision
 
 # A real, tiny two-page PDF and server-rendered navigation PNGs; no personal
 # exam, credentials, production assets or database are copied into this test.

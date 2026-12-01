@@ -2,7 +2,7 @@
 
 import pytest
 
-from starhope.math_markdown import normalize_table_math_wrappers
+from starhope.importing.math_markdown import normalize_table_math_wrappers
 from starhope.content_locks import lock_visible_math, restore_visible_math
 
 

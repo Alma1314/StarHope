@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from starhope.curriculums import normalize_version_code
+from starhope.knowledge.curriculums import normalize_version_code
 
 
 MAX_SUB_KNOWLEDGE_ITEMS = 64

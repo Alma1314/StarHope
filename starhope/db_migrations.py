@@ -754,7 +754,7 @@ def _validate_question_reference_schema(connection) -> None:
 
     from sqlalchemy import UniqueConstraint
     from starhope.database import QuestionReference, QuestionSourceLabel
-    from starhope.question_references import normalize_book_key, normalize_label_key
+    from starhope.question.question_references import normalize_book_key, normalize_label_key
     for model in (QuestionSourceLabel, QuestionReference):
         table = model.__tablename__
         columns = model.__table__.columns

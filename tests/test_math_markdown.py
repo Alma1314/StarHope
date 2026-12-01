@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from starhope.math_markdown import normalize_question_math_markdown
+from starhope.importing.math_markdown import normalize_question_math_markdown
 
 
 def test_wraps_vector_equations_without_guessing_vector_typography():
@@ -141,7 +141,7 @@ def test_escaped_dollars_do_not_change_the_neighboring_math_boundaries():
     reason="Set STARHOPE_TEST_MATH_NATIVE=1 with XeLaTeX installed",
 )
 def test_normalized_standalone_environments_compile_after_export_cleanup(tmp_path):
-    from starhope.paper_helper import clean_content_for_latex
+    from starhope.exporting.paper_helper import clean_content_for_latex
 
     sources = [
         r"\begin{equation}x=1\end{equation}",

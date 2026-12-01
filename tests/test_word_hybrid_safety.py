@@ -10,14 +10,14 @@ from PIL import Image
 
 import pytest
 
-from starhope.ai_providers import resolve_text_provider
+from starhope.ai.ai_providers import resolve_text_provider
 from starhope.content_locks import _formulas
-from starhope.docx_helper import extract_docx_markdown
+from starhope.word.docx_helper import extract_docx_markdown
 from starhope.source_metadata import SourceMetadataContractError
-from starhope.question_assets import embedded_question_assets
+from starhope.question.question_assets import embedded_question_assets
 from starhope.task_manager import TaskCancelled
-from starhope.word_hybrid_plan import WordHybridPlanError, build_word_hybrid_plan
-from starhope.word_hybrid_request import request_word_hybrid
+from starhope.word.word_hybrid_plan import WordHybridPlanError, build_word_hybrid_plan
+from starhope.word.word_hybrid_request import request_word_hybrid
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 M = "http://schemas.openxmlformats.org/officeDocument/2006/math"

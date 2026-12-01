@@ -7,10 +7,10 @@ import pytest
 import requests
 
 from pdf_feature_contract import experimental_pdf_only
-from starhope.pdf_page_fragments import (
+from starhope.pdf.page_fragments import (
     MAX_BLOCKS, SCHEMA, number_prefix, validate_pdf_page_fragments,
 )
-from starhope.prompts import (
+from starhope.ai.prompts import (
     COMMON_OCR_PROMPT, PDF_ORIGINAL_COMMON_OCR_PROMPT,
     build_pdf_page_fragments_prompt, build_pdf_page_vision_prompt,
     build_pdf_region_vision_prompt,
@@ -115,7 +115,7 @@ def test_answer_key_full_table_and_unknown_roles_remain_available_without_guessi
     ("13. 原题\\begin{choices}\\item 1\\item\\item 3\\item 4\\end{choices}\n", "fragment_choices_review"),
 ])
 def test_broken_formula_or_choices_is_an_advisory_on_one_block_without_page_retry(bad, code, monkeypatch):
-    import starhope.pdf_page_vision as v1
+    import starhope.pdf.page_vision as v1
     original = v1._validated_page
     def metadata_only(value, page_info):
         assert value["markdown"] == "page diagnostics", "Never put source through v1 whole-page retry gate"

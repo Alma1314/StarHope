@@ -8,8 +8,8 @@ plan so the caller can keep the original whole-paper parser and request budget.
 
 from __future__ import annotations
 
-from starhope.import_classification import normalize_import_classifications
-from starhope.ai_knowledge_points import (
+from starhope.importing.import_classification import normalize_import_classifications
+from starhope.ai.ai_knowledge_points import (
     annotate_ai_knowledge_points, build_ai_knowledge_prompt, load_ai_knowledge_catalog,
 )
 
@@ -28,12 +28,12 @@ from starhope.content_locks import (
     lock_visible_math, reconcile_visible_math, strip_source_answer_label, _source_style_group_end,
     _is_choice_answer_blank, _next_math_span, _literal_math_scan_source,
 )
-from starhope.curriculums import DEFAULT_DIFFICULTIES, DEFAULT_QUESTION_TYPES
-from starhope.math_markdown import normalize_question_math_markdown
-from starhope.paper_helper import clean_choice_stem_parentheses
-from starhope.prompts import CLASSIFICATION_PRIORITY_RULE, build_curriculum_text
-from starhope.question_assets import embedded_question_assets, markdown_literal_ranges, _mask_literals
-from starhope.question_duplicates import (
+from starhope.knowledge.curriculums import DEFAULT_DIFFICULTIES, DEFAULT_QUESTION_TYPES
+from starhope.importing.math_markdown import normalize_question_math_markdown
+from starhope.exporting.paper_helper import clean_choice_stem_parentheses
+from starhope.ai.prompts import CLASSIFICATION_PRIORITY_RULE, build_curriculum_text
+from starhope.question.question_assets import embedded_question_assets, markdown_literal_ranges, _mask_literals
+from starhope.question.question_duplicates import (
     _CHOICES_BEGIN_RE, _ENV_TOKEN_RE, _find_choices_end, _split_choice_items,
 )
 
@@ -622,7 +622,7 @@ def normalize_source_fillin(value: str, normalizer: Callable[[str], str] | None)
     # A complete line / triangle / line cluster is a proven answer-slot
     # decoration. Apply only that bounded repair after native markup has been
     # restored; all other nonempty underlines and source math stay protected.
-    from starhope.fillin_placeholders import normalize_fillin_placeholder_clusters
+    from starhope.importing.fillin_placeholders import normalize_fillin_placeholder_clusters
     return normalize_fillin_placeholder_clusters(result)
 
 
@@ -724,7 +724,7 @@ def _inspect_source_structure(source: str, reasons: list[str], *,
             "original_correct_marker": bool(marker_answer), "raw_content": part.text,
             "raw_answer": answer_part.text if answer_part else ""})
     if plan["questions"]:
-        from .word_source_dependencies import analyze_word_source_dependencies
+        from .word.word_source_dependencies import analyze_word_source_dependencies
         dependency = analyze_word_source_dependencies(source, plan["questions"])
         plan["source_dependencies"] = dependency
         if dependency.get("status") != "complete" or dependency.get("has_unresolved"):
@@ -773,7 +773,7 @@ def inspect_source_structure(source: str, *, inspect_ineligible: bool = True) ->
 def prepare_word_source_metadata(source: str, extraction_diagnostics: Mapping[str, Any], *,
                                  asset_evidence=None, inspect_ineligible: bool = False) -> dict:
     """Certify native Word only after diagnostics and complete source roles pass."""
-    from .docx_source_assets import verified_empty_asset_urls
+    from .word.docx_source_assets import verified_empty_asset_urls
     source = source if isinstance(source, str) else ""
     reasons = _word_diagnostic_reasons(extraction_diagnostics)
     empty_assets = verified_empty_asset_urls(source, asset_evidence,
@@ -799,7 +799,7 @@ def prepare_word_source_group(original_source: str, original_diagnostics: Mappin
     after every native event, asset and source boundary has been verified.
     """
     from dataclasses import replace
-    from .docx_source_scopes import verify_source_review_evidence
+    from .word.docx_source_scopes import verify_source_review_evidence
     verified = verify_source_review_evidence(original_source, original_diagnostics, source_review_evidence)
     if verified.get("status") != "ready":
         raise SourceMetadataContractError("原生提取疑点未完整定位，不能认证局部原文。")
@@ -881,7 +881,7 @@ def prepare_word_source_group(original_source: str, original_diagnostics: Mappin
     scoped["warnings"], scoped["unsupported_omml_tags"] = [], []
     projected_assets = None
     if asset_evidence is not None:
-        from .docx_source_assets import verified_empty_asset_urls, _WordAssetEvidence
+        from .word.docx_source_assets import verified_empty_asset_urls, _WordAssetEvidence
         proved_empty = verified_empty_asset_urls(original_source, asset_evidence,
             original_diagnostics.get("asset_paths", []))
         if type(asset_evidence) is _WordAssetEvidence and proved_empty:
@@ -927,12 +927,12 @@ def require_word_source_group_certificate(plan: dict, *, task_id: str, generatio
 
 def _require_certificate(plan: dict) -> None:
     if "_pdf_source_certificate" in plan:
-        from .pdf_source_metadata import require_pdf_metadata_certificate
+        from .pdf.source_metadata import require_pdf_metadata_certificate
         require_pdf_metadata_certificate(plan)
         return
     certificate = plan.get("_word_source_certificate")
     if type(certificate) is _WordSourceGroupCertificate:
-        from .docx_source_scopes import verify_source_review_evidence
+        from .word.docx_source_scopes import verify_source_review_evidence
         original = plan.get("_original_source", "")
         verified = verify_source_review_evidence(original, plan.get("_original_diagnostics", {}),
             plan.get("_source_review_evidence"))
@@ -952,7 +952,7 @@ def _require_certificate(plan: dict) -> None:
                 plan.get("document_metadata", []), ensure_ascii=False, sort_keys=True))):
         raise SourceMetadataIdentityError("缺少完整可靠的 Word 来源记录，未采用或重写来源。")
     if certificate.empty_asset_urls:
-        from .docx_source_assets import verified_empty_asset_urls
+        from .word.docx_source_assets import verified_empty_asset_urls
         if verified_empty_asset_urls(plan["source"], plan.get("_asset_evidence"),
                                      plan.get("_asset_paths", ())) != certificate.empty_asset_urls:
             raise SourceMetadataIdentityError("原Word占位图证据已改变，须重新核对原文。")
@@ -961,7 +961,7 @@ def _require_certificate(plan: dict) -> None:
 def build_source_metadata_messages(plan: dict, curriculum: dict, knowledge_catalog=None) -> list[dict]:
     _require_certificate(plan)
     knowledge_catalog = load_ai_knowledge_catalog() if knowledge_catalog is None else knowledge_catalog
-    from .word_classification_scope import build_word_classification_scope, classification_scope_instruction
+    from .word.word_classification_scope import build_word_classification_scope, classification_scope_instruction
     scope = build_word_classification_scope(plan, curriculum)
     instructions = (
         "你是数学试题的教材分类专家。先分析每题解法中实际使用的知识点，再标注元数据，不能仅按关键词归类。"
@@ -1050,7 +1050,7 @@ def _metadata_review(row, curriculum, issues, original, *, required):
     """Extend an application-owned classification review, never model prose."""
     if not issues:
         return
-    from .import_classification import _LocalReview, _catalogue
+    from .importing.import_classification import _LocalReview, _catalogue
     previous = row.get("classification_review")
     review = deepcopy(previous) if isinstance(previous, _LocalReview) else _LocalReview(
         required=False, reason_codes=[], message="", original={}, original_missing_fields=[],
@@ -1075,7 +1075,7 @@ def apply_source_metadata_response(parsed: dict, plan: dict, curriculum: dict, *
             or set(parsed) - {"items"} - _HARMLESS_METADATA_FIELDS):
         raise SourceMetadataIdentityError("元数据结果不是完整的 items 对象，未采用或猜配来源。")
     known = {q["id"]: q for q in plan["questions"]}
-    from .word_classification_scope import build_word_classification_scope, word_category_allowed
+    from .word.word_classification_scope import build_word_classification_scope, word_category_allowed
     scope = build_word_classification_scope(plan, curriculum)
     types = {row["value"] for row in DEFAULT_QUESTION_TYPES}
     difficulties = {row["value"] for row in DEFAULT_DIFFICULTIES}

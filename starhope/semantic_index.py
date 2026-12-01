@@ -29,7 +29,7 @@ import requests
 from fastapi import APIRouter, Depends, Form, HTTPException, Query
 from sqlalchemy import or_
 
-from .ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS
+from .ai.ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS
 from .database import Question
 from .paths import SEMANTIC_INDEX_FILE
 
@@ -523,7 +523,7 @@ def _result_rows(db, scored):
     if not scored:
         return []
     ids = [question_id for question_id, _score in scored]
-    from .question_ordering import sequence_mapping
+    from .question.question_ordering import sequence_mapping
 
     seq_nums = sequence_mapping(db, ids)
     rows = db.query(

@@ -2,7 +2,7 @@
 import json
 import pytest
 
-from starhope.docx_helper import _new_diagnostics
+from starhope.word.docx_helper import _new_diagnostics
 from starhope.source_metadata import prepare_word_source_metadata, build_source_metadata_messages, normalize_source_fillin
 
 

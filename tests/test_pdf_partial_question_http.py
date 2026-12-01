@@ -20,7 +20,7 @@ import requests
 requests.sessions.Session.request = lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("No live network"))
 import pymupdf as fitz
 from fastapi.testclient import TestClient
-from starhope.ai_providers import resolve_text_provider
+from starhope.ai.ai_providers import resolve_text_provider
 from starhope.database import SessionLocal, Question, engine
 import main
 
@@ -42,8 +42,8 @@ def ocr(*_a, **_k):
     ocr_calls.append(1)
     return source
 main.ocr_pdf_page_image = ocr
-import starhope.pdf_page_vision as page_vision
-import starhope.pdf_native_regions as regional
+import starhope.pdf.page_vision as page_vision
+import starhope.pdf.native_regions as regional
 regional.plan_pdf_regions = lambda *_a, **_k: None
 def joint_ocr(path, info, **kwargs):
     ocr_calls.append(1)

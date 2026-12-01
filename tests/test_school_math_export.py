@@ -12,9 +12,9 @@ import zipfile
 import pytest
 from lxml import etree
 
-from starhope.geometry_symbols import normalize_school_math_symbols
-from starhope.paper_helper import build_latex_document, clean_content_for_latex
-from starhope.word_export_helper import build_word_document
+from starhope.exporting.geometry_symbols import normalize_school_math_symbols
+from starhope.exporting.paper_helper import build_latex_document, clean_content_for_latex
+from starhope.word.word_export_helper import build_word_document
 
 
 AUDIT = json.loads((Path(__file__).parent / "fixtures" / "school_math_symbols.json").read_text(encoding="utf-8"))

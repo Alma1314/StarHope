@@ -1,5 +1,5 @@
 """Bare imported option labels are wrapped only when the whole group is proven."""
-from starhope.choice_format import normalize_question_choice_format, wrap_bare_choices
+from starhope.importing.choice_format import normalize_question_choice_format, wrap_bare_choices
 
 
 def test_line_start_bare_options_become_choices_environment():
@@ -63,9 +63,9 @@ def test_only_choice_question_types_are_normalized_in_place():
 
 def test_prompts_keep_requiring_choices_environment():
     from pathlib import Path
-    from starhope.book_import import build_book_prompt
+    from starhope.importing.book_import import build_book_prompt
 
     prompt = build_book_prompt("数学", {"question_types": [], "difficulties": []})
     assert "完整choices环境" in prompt and "裸标号" in prompt
-    paper = Path("starhope/prompts.py").read_text(encoding="utf-8")
+    paper = Path("starhope/ai/prompts.py").read_text(encoding="utf-8")
     assert "连续多道选择题" in paper and "残缺choices环境" in paper

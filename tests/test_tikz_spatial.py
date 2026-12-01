@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from starhope.prompts import build_tikz_draw_prompt
+from starhope.ai.prompts import build_tikz_draw_prompt
 from starhope.tikz_geometry import TikzGeometryError, render_geometry_reply
 from starhope.tikz_spatial import FrontFace, _stroke_intervals
 

@@ -194,7 +194,7 @@ def _rewrite_backup_sources(path, *, remove=(), replacements=None, manifest_upda
 
 
 def test_backup_has_one_verified_source_snapshot_and_restore_preserves_old_bytes(tmp_path, monkeypatch):
-    from starhope.content_sources import content_source_export_files, load_content_sources
+    from starhope.exporting.content_sources import content_source_export_files, load_content_sources
     catalog = load_content_sources()
     catalog["title"] += "（历史快照）"
     historical = content_source_export_files(catalog)
@@ -353,7 +353,7 @@ def test_old_backup_native_reference_scope_remains_backward_compatible(tmp_path,
 
 @pytest.mark.parametrize("version", ("N", "X"))
 def test_full_backup_restores_new_curriculum_identity_and_old_mirrors(tmp_path, version):
-    from starhope.curriculums import build_default_metadata
+    from starhope.knowledge.curriculums import build_default_metadata
     from starhope.sub_knowledge import resolve_active_version
 
     database = tmp_path / "starhope.db"

@@ -9,10 +9,10 @@ from PIL import Image
 import pytest
 import requests
 
-from starhope.document_projects import DocumentProjectStore
-from starhope.pdf_task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
-from starhope.pdf_transcription_checkpoint import restore_project_pdf_transcription_witnesses
-from starhope.pdf_transcription_scopes import finalize_pdf_transcription_snapshot, verify_pdf_transcription_snapshot
+from starhope.document.document_projects import DocumentProjectStore
+from starhope.pdf.task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
+from starhope.pdf.transcription_checkpoint import restore_project_pdf_transcription_witnesses
+from starhope.pdf.transcription_scopes import finalize_pdf_transcription_snapshot, verify_pdf_transcription_snapshot
 from starhope.task_manager import TaskCancelled
 
 

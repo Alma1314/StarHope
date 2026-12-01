@@ -6,8 +6,8 @@ import zipfile
 from PIL import Image, PngImagePlugin
 import pytest
 
-from starhope.docx_helper import extract_docx_markdown
-from starhope.docx_source_assets import (
+from starhope.word.docx_helper import extract_docx_markdown
+from starhope.word.docx_source_assets import (
     _uniform_empty_png, _declared_image_description, verified_empty_asset_urls,
 )
 

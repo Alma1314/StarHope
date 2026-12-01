@@ -5,8 +5,8 @@ import threading
 
 import pytest
 
-from starhope.pdf_request_pipeline import iter_pdf_page_requests
-from starhope.pdf_ocr_capacity import DEFAULT_PDF_OCR_CONCURRENCY
+from starhope.pdf.request_pipeline import iter_pdf_page_requests
+from starhope.pdf.ocr_capacity import DEFAULT_PDF_OCR_CONCURRENCY
 from starhope.task_manager import TaskCancelled
 
 

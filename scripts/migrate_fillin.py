@@ -12,7 +12,7 @@ import sys
 
 from starhope.database import SessionLocal, Question, QuestionFingerprint
 from main import normalize_fillin_macro
-from starhope.sync_helper import export_database_to_files
+from starhope.exporting.sync_helper import export_database_to_files
 
 def migrate_database_fillin():
     print("=" * 65)

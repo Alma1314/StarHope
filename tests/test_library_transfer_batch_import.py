@@ -8,9 +8,9 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from starhope import library_transfer as transfer
-from starhope import question_duplicate_service as fingerprints
+from starhope.question import question_duplicate_service as fingerprints
 from starhope.database import Base, KnowledgePoint, Question, QuestionFingerprint, QuestionKnowledgePoint
-from starhope.knowledge_points import METADATA_FIELDS
+from starhope.knowledge.knowledge_points import METADATA_FIELDS
 
 
 def test_streamed_question_json_matches_v1_bytes_and_exact_size_cap(tmp_path, monkeypatch):

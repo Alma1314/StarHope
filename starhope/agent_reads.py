@@ -14,12 +14,12 @@ import mimetypes
 from pathlib import Path
 import sqlite3
 
-from starhope.curriculums import (
+from starhope.knowledge.curriculums import (
     CURRICULUM_NAMES, DEFAULT_DIFFICULTIES, DEFAULT_QUESTION_TYPES,
     normalize_version_code,
 )
 from starhope.paths import DATABASE_FILE, DATA_BACKUP_DIR, PROJECT_ROOT, UPLOADS_DIR
-from starhope.question_assets import embedded_question_assets
+from starhope.question.question_assets import embedded_question_assets
 from starhope.source_comments import strip_source_attribution_comment
 from starhope.sub_knowledge import detect_curriculum_version
 

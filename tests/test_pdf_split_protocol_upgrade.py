@@ -5,7 +5,7 @@ import hashlib
 import pytest
 
 from starhope.content_locks import lock_visible_math
-from starhope.pdf_task_resume import is_legacy_pdf_split_input, is_compatible_pdf_split_input
+from starhope.pdf.task_resume import is_legacy_pdf_split_input, is_compatible_pdf_split_input
 
 
 def legacy(source="1. 求 $x+1$。", namespace="savedsource123456"):

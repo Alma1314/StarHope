@@ -1,6 +1,6 @@
 """Metadata-only fake transport must never replace a saved local PDF body."""
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import hashlib
@@ -11,9 +11,9 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-from starhope.ai_providers import resolve_text_provider
-from starhope.pdf_draft_metadata import PdfDraftMetadataCache, build_pdf_draft_metadata_messages, request_pdf_local_draft_metadata
-from starhope.document_projects import DocumentProjectStore
+from starhope.ai.ai_providers import resolve_text_provider
+from starhope.pdf.draft_metadata import PdfDraftMetadataCache, build_pdf_draft_metadata_messages, request_pdf_local_draft_metadata
+from starhope.document.document_projects import DocumentProjectStore
 from starhope.task_manager import TaskCancelled
 
 
@@ -25,7 +25,7 @@ STREAM = resolve_text_provider("SILICONFLOW/Qwen/Qwen3.8-27B", {"SILICONFLOW_API
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
     monkeypatch.setattr(requests.sessions.Session, "request", lambda *_a, **_kw: pytest.fail("No live model request"))
-    monkeypatch.setattr("starhope.pdf_vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
+    monkeypatch.setattr("starhope.pdf.vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
 
 
 def plan(count=2):
@@ -260,7 +260,7 @@ def test_classification_input_cache_ignores_answer_and_review_only_changes(chang
 
 
 def seed_legacy_card_cache(cache, draft):
-    from starhope.pdf_draft_metadata import _legacy_card_binding, _profile, SCHEMA
+    from starhope.pdf.draft_metadata import _legacy_card_binding, _profile, SCHEMA
     payload = {"messages": build_pdf_draft_metadata_messages(draft, TREE, compact=True)}
     rows = {row["id"]: row for row in response_rows(payload)["items"]}
     for item in draft["items"]:
@@ -618,7 +618,7 @@ def test_real_project_raw_response_history_retains_each_complete_packet_and_exac
 
 
 def compact_response_rows(payload, *, path=2):
-    from starhope.curriculums import DEFAULT_DIFFICULTIES, DEFAULT_QUESTION_TYPES
+    from starhope.knowledge.curriculums import DEFAULT_DIFFICULTIES, DEFAULT_QUESTION_TYPES
     type_code = sorted(row["value"] for row in DEFAULT_QUESTION_TYPES).index("detailed_answer")
     difficulty_code = sorted(row["value"] for row in DEFAULT_DIFFICULTIES).index("normal")
     items = json.loads(payload["messages"][1]["content"])["items"]

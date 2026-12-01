@@ -10,10 +10,10 @@ import pymupdf as fitz
 from PIL import Image
 import pytest
 
-from starhope.ai_providers import resolve_ocr_provider
-from starhope import pdf_figure_pipeline as pipeline
-from starhope.pdf_figure_review import CHECKS, FRAME, review_pdf_figures as actual_engine
-from starhope.pdf_figures import describe_figure_slots
+from starhope.ai.ai_providers import resolve_ocr_provider
+from starhope.pdf import figure_pipeline as pipeline
+from starhope.pdf.figure_review import CHECKS, FRAME, review_pdf_figures as actual_engine
+from starhope.pdf.figures import describe_figure_slots
 from starhope.task_manager import TaskCancelled
 
 

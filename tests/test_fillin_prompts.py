@@ -2,7 +2,7 @@
 
 import pytest
 
-from starhope.prompts import (
+from starhope.ai.prompts import (
     COMMON_OCR_PROMPT,
     FILLIN_STYLE_RULE,
     build_ai_solve_prompts,

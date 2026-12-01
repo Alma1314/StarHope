@@ -3,7 +3,7 @@
 import pytest
 
 from starhope.content_locks import _comparable_answer, lock_visible_math, reconcile_visible_math
-from starhope.docx_helper import _new_diagnostics
+from starhope.word.docx_helper import _new_diagnostics
 from starhope.source_metadata import prepare_word_source_metadata
 
 

@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from starhope.document_task_store import DurableDocumentTasks
+from starhope.document.document_task_store import DurableDocumentTasks
 from starhope.task_manager import TaskCancelled, TaskManager, iter_completed_futures
 
 

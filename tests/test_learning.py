@@ -13,7 +13,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from starhope.database import Base, Learner, LearningAttempt, LearningReview, Question
-from starhope import learning
+from starhope.learning import learning
 
 
 @pytest.fixture

@@ -49,10 +49,10 @@ from starhope.paths import ENV_FILE
 
 # Freeze shared request policies only after the saved local environment is read.
 load_dotenv(ENV_FILE)
-from starhope.ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS
 from starhope.processing_timeouts import TIKZ_COMPILE_TIMEOUT_SECONDS
 from starhope.processing_limits import LIMITS, public_processing_limits
-from starhope.classification_policy import resolve_classification_policy, public_classification_policy
+from starhope.ai.classification_policy import resolve_classification_policy, public_classification_policy
 
 from starhope.database import (
     FIGURE_ALIGN_VALUES,
@@ -73,37 +73,37 @@ from starhope.database import (
     normalize_figure_size,
 )
 from starhope.sub_knowledge import detect_curriculum_version, normalize_sub_knowledge
-from starhope.question_reads import find_association_candidates, question_summary_load_options
-from starhope.question_queries import QuestionReadSnapshot, page_questions
+from starhope.question.question_reads import find_association_candidates, question_summary_load_options
+from starhope.question.question_queries import QuestionReadSnapshot, page_questions
 from starhope.agent_api import create_agent_router
-from starhope.knowledge_points import (
+from starhope.knowledge.knowledge_points import (
     apply_knowledge_point_filters,
     create_local_point,
     list_catalog,
     normalize_question_points,
     replace_question_points,
 )
-from starhope.ai_knowledge_points import (
+from starhope.ai.ai_knowledge_points import (
     annotate_ai_knowledge_points, load_ai_knowledge_catalog, bind_ai_knowledge_catalog,
 )
-from starhope.ai_classification import (
+from starhope.ai.ai_classification import (
     CLASSIFICATION_TIMEOUT_SECONDS, build_classification_user_message, parse_classification_response,
 )
-from starhope.question_references import (
+from starhope.question.question_references import (
     export_reference_text,
     reference_payloads,
     refresh_reference_targets_for_labels,
     sync_question_references,
     sync_question_source_labels,
 )
-from starhope.question_duplicates import (
+from starhope.question.question_duplicates import (
     QuestionDuplicateInput,
     build_question_fingerprint,
 )
-from starhope.import_review import (
+from starhope.importing.import_review import (
     make_source_review_advisory, prepare_word_extraction_reviews, finalize_word_extraction_reviews,
 )
-from starhope.question_duplicate_service import (
+from starhope.question.question_duplicate_service import (
     SEMANTIC_ADVISORY_MAX_ITEMS,
     batch_local_matches,
     exact_duplicate_ids,
@@ -119,15 +119,15 @@ from starhope.question_duplicate_service import (
     upsert_question_fingerprint,
     visible_image_signatures as build_visible_image_signatures,
 )
-from starhope.export_preflight import ExportPreflightError, preflight_paper_export, read_export_preflight
-from starhope.paper_helper import build_latex_document, build_answer_sheet_latex, compile_tex_to_pdf, create_tex_zip_package, create_full_bundle_zip_package, collect_referenced_images, build_restricted_tex_environment
-from starhope.word_export_helper import build_word_document, create_word_bundle_zip
+from starhope.exporting.export_preflight import ExportPreflightError, preflight_paper_export, read_export_preflight
+from starhope.exporting.paper_helper import build_latex_document, build_answer_sheet_latex, compile_tex_to_pdf, create_tex_zip_package, create_full_bundle_zip_package, collect_referenced_images, build_restricted_tex_environment
+from starhope.word.word_export_helper import build_word_document, create_word_bundle_zip
 from starhope.runtime_components import (
     PANDOC_INSTALL_MANAGER,
     pandoc_status,
 )
-from starhope.sync_helper import export_database_to_files
-from starhope.background_export import DatabaseExportQueue
+from starhope.exporting.sync_helper import export_database_to_files
+from starhope.exporting.background_export import DatabaseExportQueue
 from starhope.backup import (
     acquire_runtime_lock, backup_asset_warnings, create_full_backup, create_full_backup_if_due,
 )
@@ -152,55 +152,40 @@ from starhope.task_manager import (
     TaskManager,
     TaskQueueFull,
 )
-from starhope.docx_helper import extract_docx_markdown
-from starhope.pptx_helper import extract_pptx_markdown
+from starhope.word.docx_helper import extract_docx_markdown
 from starhope.content_locks import lock_visible_math, reconcile_visible_math
 from starhope.source_metadata import prepare_word_source_metadata, source_metadata_diagnostics, normalize_source_fillin
 from starhope.source_metadata_request import request_word_source_metadata, SourceMetadataNoFallbackError
-from starhope.document_task_store import DocumentTaskStore, DurableDocumentTasks
+from starhope.document.document_task_store import DocumentTaskStore, DurableDocumentTasks
 from starhope.formula_notices import separate_formula_notices
 from starhope.paper_parse import (
     PAPER_SPLIT_TIMEOUT_SECONDS, PAPER_SPLIT_CACHE_MAX_CHARACTERS,
     parse_paper_completion, finalize_source_answers, request_pdf_paper_completion,
 )
-from starhope.math_markdown import normalize_question_math_markdown, normalize_table_math_wrappers
-from starhope.fraction_style import normalize_fraction_style
-from starhope.tex_helper import (
-    MAX_TEX_BYTES,
-    decode_and_prepare_tex,
-    prepare_tex_source,
-    tex_asset_basename,
-    tex_asset_references_match,
-)
-from starhope.markdown_helper import (
-    MAX_MARKDOWN_BYTES,
-    decode_and_prepare_markdown,
-    prepare_markdown_source,
-    markdown_image_references,
-    map_markdown_question_images,
-    prepare_markdown_question_for_storage,
-)
+from starhope.importing.math_markdown import normalize_question_math_markdown, normalize_table_math_wrappers
+from starhope.exporting.fraction_style import normalize_fraction_style
 from starhope.latex_diagnostics import (
     build_local_latex_diagnostic,
     merge_ai_latex_diagnostic,
 )
-from starhope.ai_json import parse_ai_json
-from starhope.import_classification import (
+from starhope.ai.ai_json import parse_ai_json
+from starhope.importing.import_classification import (
     normalize_import_classifications,
     summarize_import_classifications,
+    validate_import_knowledge,
 )
-from starhope.document_projects import DocumentProjectStore, DocumentProjectError, ProjectConflict
-from starhope.document_project_service import (
+from starhope.document.document_projects import DocumentProjectStore, DocumentProjectError, ProjectConflict
+from starhope.document.document_project_service import (
     DocumentProjectService, project_question_ids, project_task_guard, project_dispatch_guard,
 )
-from starhope.document_project_pipeline import parse_project_pdf
-from starhope.document_project_import import (
+from starhope.document.document_project_pipeline import parse_project_pdf
+from starhope.document.document_project_import import (
     project_import_guard, prepare_project_import, record_project_import,
 )
-from starhope.ai_http import (
+from starhope.ai.ai_http import (
     post_chat_completion,
 )
-from starhope.ai_providers import (
+from starhope.ai.ai_providers import (
     MultimodalProviderConfig,
     apply_model_thinking_policy,
     apply_structured_output_policy,
@@ -210,14 +195,14 @@ from starhope.ai_providers import (
     resolve_text_provider,
     text_provider_supports_images,
 )
-from starhope.curriculums import (
+from starhope.knowledge.curriculums import (
     build_default_metadata,
     build_curriculum_routing_index,
     get_curriculum_preset,
     load_curriculum,
     route_curriculum_location,
 )
-from starhope.prompts import (
+from starhope.ai.prompts import (
     COMMON_OCR_PROMPT,
     PDF_ORIGINAL_COMMON_OCR_PROMPT,
     PDF_VISUAL_FIDELITY_RULE,
@@ -226,41 +211,40 @@ from starhope.prompts import (
     build_single_ocr_vision_prompt,
     build_ai_solve_prompts,
     build_classification_system_prompt,
-    build_import_parse_system_prompt,
     build_latex_error_explanation_prompts,
     build_paper_selection_prompts,
     build_pdf_parse_system_prompt,
     build_tikz_correction_prompt,
     build_tikz_draw_prompt,
 )
-from starhope.ocr_illustrations import (
+from starhope.ocr.ocr_illustrations import (
     MAX_OCR_RESPONSE_CHARS,
     materialize_ocr_illustrations,
     parse_single_ocr_response,
 )
-from starhope.ocr_figure_review import review_single_ocr_figures, review_tikz_previews
-from starhope.question_types import (
+from starhope.ocr.ocr_figure_review import review_single_ocr_figures, review_tikz_previews
+from starhope.question.question_types import (
     detect_structured_question_form,
     normalize_ai_question_form,
     normalize_section_order,
 )
 import shutil
-from starhope.pdf_inspector_helper import (
+from starhope.pdf.inspector_helper import (
     is_pdf_inspector_available,
     get_pdf_inspector_version,
     inspect_and_extract_pdf,
     merge_pdf_page_texts,
 )
-from starhope.pdf_figures import (
+from starhope.pdf.figures import (
     PDF_STRATEGIES,
     apply_pdf_layout_reviews,
     refresh_pdf_review_items,
     enrich_pdf_with_figures,
     isolate_shared_pdf_figures,
 )
-from starhope.pdf_layout import inspect_pdf_page
-from starhope.document_requests import DOCUMENT_AI_TIMEOUT_SECONDS
-from starhope.pdf_vision_request import PDFVisionResponseError, completion_content, request_pdf_vision, collected_usage
+from starhope.pdf.layout import inspect_pdf_page
+from starhope.document.document_requests import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.pdf.vision_request import PDFVisionResponseError, completion_content, request_pdf_vision, collected_usage
 from starhope.tikz_geometry import TikzGeometryError, render_geometry_reply
 from starhope.tikz_circle_review import (
     add_anchor_probes, circumcircles, review_compiled_circles, wants_circle_review,
@@ -307,10 +291,9 @@ from starhope.asset_lifecycle import (
     serialize_asset_lifecycle,
 )
 from starhope.paths import RETAINED_UPLOADS_DIR
-from starhope.question_stem import clean_question_fields
-from starhope.question_assets import (
+from starhope.question.question_stem import clean_question_fields
+from starhope.question.question_assets import (
     embedded_question_assets,
-    markdown_literal_ranges,
     rewrite_image_layout_paths,
     rewrite_question_asset_paths,
     rewrite_structured_asset_paths,
@@ -909,7 +892,7 @@ def _document_status(task_id, task):
     if result["can_resume"]:
         result["recovery_message"] = "已保留文档及成功阶段，可继续处理；不会重新识别已完成页面。"
     return result
-from starhope.pdf_ocr_capacity import PdfOcrCapacity, configured_pdf_ocr_concurrency
+from starhope.pdf.ocr_capacity import PdfOcrCapacity, configured_pdf_ocr_concurrency
 PDF_OCR_CAPACITY = PdfOcrCapacity(configured_pdf_ocr_concurrency())
 # Auxiliary OCR/verification retains its four-request lane, sharing the same
 # process total with the wider first-pass PDF page lane.
@@ -937,7 +920,7 @@ def plan_book_page_retry(page_errors, limit=BOOK_PAGE_RETRY_LIMIT):
 PDF_SPLIT_RETRY_MAX_BYTES = 4 * 1024 * 1024
 
 def get_seq_mapping(db: Session, question_ids=None):
-    from starhope.question_ordering import sequence_mapping
+    from starhope.question.question_ordering import sequence_mapping
     return sequence_mapping(db, question_ids)
 
 # ----------------- Static Files & Index -----------------
@@ -1569,7 +1552,7 @@ def _solve_request_images(content: str, raw_paths: str):
         raise HTTPException(status_code=400, detail="题目附图清单格式无效。") from exc
     if not isinstance(supplied, list):
         raise HTTPException(status_code=400, detail="题目附图清单格式无效。")
-    from starhope.question_assets import embedded_question_assets
+    from starhope.question.question_assets import embedded_question_assets
 
     references = [*supplied, *embedded_question_assets(content)]
     unique = []
@@ -1802,454 +1785,6 @@ def ai_solve(
             content={"status": "error", "message": f"AI 解析生成出错: {str(e)}"},
             status_code=500
         )
-
-# ----------------- Save ENV Settings from UI -----------------
-
-@app.get("/api/settings")
-def get_settings():
-    from starhope.mineru_api import MINERU_API_DOCS, MINERU_HOMEPAGE, mineru_api_token, mineru_pdf_figures_enabled
-
-    ds_key = os.getenv("DEEPSEEK_API_KEY", "")
-    sf_key = os.getenv("SILICONFLOW_API_KEY", "")
-    ali_key = os.getenv("ALI_BAILIAN_API_KEY", "")
-    
-    # 兼容老版 ZHONGZHAN 环境变量
-    zz_gpt_key = os.getenv("ZHONGZHAN_GPT_API_KEY") or os.getenv("ZHONGZHAN_API_KEY", "")
-    zz_gpt_base = os.getenv("ZHONGZHAN_GPT_BASE_URL") or os.getenv("ZHONGZHAN_BASE_URL", "")
-    zz_gpt_ocr_model = os.getenv("ZHONGZHAN_GPT_OCR_MODEL") or os.getenv("ZHONGZHAN_OCR_MODEL", "gpt-4o")
-    
-    zz_claude_key = os.getenv("ZHONGZHAN_CLAUDE_API_KEY", "")
-    zz_claude_base = os.getenv("ZHONGZHAN_CLAUDE_BASE_URL", "")
-    zz_claude_ocr_model = os.getenv("ZHONGZHAN_CLAUDE_OCR_MODEL", "claude-3-5-sonnet")
-    
-    prefer_engine = os.getenv("OCR_PREFER_ENGINE", "siliconflow")
-    ds_model = os.getenv("DEEPSEEK_OCR_MODEL") or "deepseek-flash"
-    sf_model = os.getenv("SILICONFLOW_OCR_MODEL", "Qwen/Qwen3-VL-8B-Instruct")
-    ali_model = os.getenv("ALI_BAILIAN_OCR_MODEL", "qwen3.7-flash")
-    prefer_solve_model = os.getenv("PREFER_SOLVE_MODEL", "deepseek-v4-pro")
-    prefer_parse_model = os.getenv("PREFER_PARSE_MODEL", "deepseek-flash")
-    prefer_classify_model = os.getenv("PREFER_CLASSIFY_MODEL") or os.getenv("DEEPSEEK_CLASSIFY_MODEL", "deepseek-flash")
-    prefer_draw_model = os.getenv("PREFER_DRAW_MODEL", "Qwen/Qwen3-VL-32B-Instruct")
-    
-    masked_ds = ""
-    if ds_key:
-        masked_ds = ds_key[:4] + "••••" + ds_key[-4:] if len(ds_key) > 8 else "••••••••"
-        
-    masked_sf = ""
-    if sf_key:
-        masked_sf = sf_key[:4] + "••••" + sf_key[-4:] if len(sf_key) > 8 else "••••••••"
-        
-    masked_ali = ""
-    if ali_key:
-        masked_ali = ali_key[:4] + "••••" + ali_key[-4:] if len(ali_key) > 8 else "••••••••"
-
-    masked_zz_gpt = ""
-    if zz_gpt_key:
-        masked_zz_gpt = zz_gpt_key[:4] + "••••" + zz_gpt_key[-4:] if len(zz_gpt_key) > 8 else "••••••••"
-        
-    masked_zz_claude = ""
-    if zz_claude_key:
-        masked_zz_claude = zz_claude_key[:4] + "••••" + zz_claude_key[-4:] if len(zz_claude_key) > 8 else "••••••••"
-        
-    return {
-        "deepseek_key": masked_ds,
-        "mineru_api_token": "••••••••" if mineru_api_token() else "",
-        "mineru_pdf_figures": mineru_pdf_figures_enabled(),
-        "mineru_homepage": MINERU_HOMEPAGE,
-        "mineru_api_docs": MINERU_API_DOCS,
-        "siliconflow_key": masked_sf,
-        "ali_bailian_key": masked_ali,
-        "zhongzhan_gpt_key": masked_zz_gpt,
-        "zhongzhan_gpt_base_url": zz_gpt_base,
-        "zhongzhan_gpt_ocr_model": zz_gpt_ocr_model,
-        "zhongzhan_claude_key": masked_zz_claude,
-        "zhongzhan_claude_base_url": zz_claude_base,
-        "zhongzhan_claude_ocr_model": zz_claude_ocr_model,
-        "prefer_engine": prefer_engine,
-        "deepseek_model": ds_model,
-        "siliconflow_model": sf_model,
-        "ali_bailian_model": ali_model,
-        "prefer_solve_model": prefer_solve_model,
-        "prefer_parse_model": prefer_parse_model,
-        "prefer_classify_model": prefer_classify_model,
-        "prefer_draw_model": prefer_draw_model,
-        "request_timeouts": {
-            "ai_seconds": AI_REQUEST_TIMEOUT_SECONDS,
-            "document_seconds": DOCUMENT_AI_TIMEOUT_SECONDS,
-        },
-        "processing_limits": public_processing_limits(),
-        "classification_policy": public_classification_policy(),
-        "semantic_duplicate_advisory": semantic_duplicate_advisory_enabled(),
-    }
-
-@app.post("/api/settings/save")
-def save_settings(
-    deepseek_key: str = Form(""),
-    siliconflow_key: str = Form(""),
-    ali_bailian_key: str = Form(""),
-    zhongzhan_gpt_key: str = Form(""),
-    zhongzhan_gpt_base_url: str = Form(""),
-    zhongzhan_gpt_ocr_model: str = Form(""),
-    zhongzhan_claude_key: str = Form(""),
-    zhongzhan_claude_base_url: str = Form(""),
-    zhongzhan_claude_ocr_model: str = Form(""),
-    prefer_engine: str = Form("siliconflow"),
-    deepseek_model: str | None = Form(None),
-    siliconflow_model: str = Form("Qwen/Qwen3-VL-8B-Instruct"),
-    ali_bailian_model: str = Form("qwen3.7-flash"),
-    prefer_solve_model: str = Form("deepseek-v4-pro"),
-    prefer_parse_model: str = Form("deepseek-flash"),
-    prefer_classify_model: str = Form("deepseek-flash"),
-    prefer_draw_model: str = Form("Qwen/Qwen3-VL-32B-Instruct"),
-    classify_quality: Optional[str] = Form(None),
-    mineru_api_token_value: Optional[str] = Form(None, alias="mineru_api_token"),
-    mineru_pdf_figures: Optional[bool] = Form(None),
-    semantic_duplicate_advisory: Optional[bool] = Form(None),
-):
-    from starhope.mineru_api import MineruAPIError, mineru_api_token, mineru_pdf_figures_enabled, validate_mineru_api_token
-
-    mineru_updates = {}
-    try:
-        if isinstance(mineru_api_token_value, str) or type(mineru_pdf_figures) is bool:
-            token = mineru_api_token()
-            if isinstance(mineru_api_token_value, str) and mineru_api_token_value != "••••••••":
-                token = validate_mineru_api_token(mineru_api_token_value)
-            enabled = mineru_pdf_figures if type(mineru_pdf_figures) is bool else mineru_pdf_figures_enabled()
-            if enabled and not token:
-                raise MineruAPIError("请先填写 MinerU API Token 再开启 PDF 配图定位。")
-            mineru_updates = {"MINERU_API_TOKEN": token, "MINERU_PDF_FIGURES": str(enabled).lower()}
-    except MineruAPIError as exc:
-        return JSONResponse(content={"status": "error", "message": str(exc)}, status_code=400)
-    try:
-        selected_quality = resolve_classification_policy(
-            mode=classify_quality if isinstance(classify_quality, str) else None).mode
-    except ValueError as exc:
-        return JSONResponse(content={"status": "error", "message": str(exc)}, status_code=400)
-    # Older clients that omit the field keep the current preference.
-    semantic_advisory_enabled = (
-        semantic_duplicate_advisory
-        if type(semantic_duplicate_advisory) is bool
-        else semantic_duplicate_advisory_enabled()
-    )
-    try:
-        # Older clients and other OCR providers may omit this new field.
-        deepseek_model = deepseek_model or os.getenv("DEEPSEEK_OCR_MODEL") or "deepseek-flash"
-        settings_values = {
-            "deepseek_key": deepseek_key,
-            "siliconflow_key": siliconflow_key,
-            "ali_bailian_key": ali_bailian_key,
-            "zhongzhan_gpt_key": zhongzhan_gpt_key,
-            "zhongzhan_gpt_base_url": zhongzhan_gpt_base_url,
-            "zhongzhan_gpt_ocr_model": zhongzhan_gpt_ocr_model,
-            "zhongzhan_claude_key": zhongzhan_claude_key,
-            "zhongzhan_claude_base_url": zhongzhan_claude_base_url,
-            "zhongzhan_claude_ocr_model": zhongzhan_claude_ocr_model,
-            "prefer_engine": prefer_engine,
-            "deepseek_model": deepseek_model,
-            "siliconflow_model": siliconflow_model,
-            "ali_bailian_model": ali_bailian_model,
-            "prefer_solve_model": prefer_solve_model,
-            "prefer_parse_model": prefer_parse_model,
-            "prefer_classify_model": prefer_classify_model,
-            "prefer_draw_model": prefer_draw_model,
-            "classify_quality": selected_quality,
-        }
-        if any("\r" in value or "\n" in value for value in settings_values.values()):
-            raise ValueError("配置值不能包含换行符。")
-
-        # If masked, preserve current key
-        if "••••" in deepseek_key:
-            deepseek_key = os.getenv("DEEPSEEK_API_KEY", "")
-        if "••••" in siliconflow_key:
-            siliconflow_key = os.getenv("SILICONFLOW_API_KEY", "")
-        if "••••" in ali_bailian_key:
-            ali_bailian_key = os.getenv("ALI_BAILIAN_API_KEY", "")
-        if "••••" in zhongzhan_gpt_key:
-            zhongzhan_gpt_key = os.getenv("ZHONGZHAN_GPT_API_KEY") or os.getenv("ZHONGZHAN_API_KEY", "")
-        if "••••" in zhongzhan_claude_key:
-            zhongzhan_claude_key = os.getenv("ZHONGZHAN_CLAUDE_API_KEY", "")
-            
-        # Read current .env
-        env_lines = []
-        if ENV_FILE.exists():
-            with ENV_FILE.open("r", encoding="utf-8") as f:
-                env_lines = f.readlines()
-        
-        keys_replaced = {
-            "DEEPSEEK_API_KEY": False,
-            "DEEPSEEK_OCR_MODEL": False,
-            "SILICONFLOW_API_KEY": False,
-            "ALI_BAILIAN_API_KEY": False,
-            "ZHONGZHAN_GPT_API_KEY": False,
-            "ZHONGZHAN_GPT_BASE_URL": False,
-            "ZHONGZHAN_GPT_OCR_MODEL": False,
-            "ZHONGZHAN_CLAUDE_API_KEY": False,
-            "ZHONGZHAN_CLAUDE_BASE_URL": False,
-            "ZHONGZHAN_CLAUDE_OCR_MODEL": False,
-            "OCR_PREFER_ENGINE": False,
-            "SILICONFLOW_OCR_MODEL": False,
-            "ALI_BAILIAN_OCR_MODEL": False,
-            "PREFER_SOLVE_MODEL": False,
-            "PREFER_PARSE_MODEL": False,
-            "PREFER_CLASSIFY_MODEL": False,
-            "STARHOPE_CLASSIFY_MODE": False,
-            "PREFER_DRAW_MODEL": False,
-            "SEMANTIC_DUPLICATE_ADVISORY": False,
-        }
-        new_lines = []
-        
-        for line in env_lines:
-            line_strip = line.strip()
-            if line_strip.removeprefix("export ").partition("=")[0].strip() in mineru_updates:
-                continue
-            # Skip old Pix2Text settings to clean .env
-            if line_strip.startswith("PIX2TEXT_API_KEY=") or line_strip.startswith("PIX2TEXT_SERVER_TYPE="):
-                continue
-                
-            if line_strip.startswith("DEEPSEEK_API_KEY="):
-                new_lines.append(f"DEEPSEEK_API_KEY={deepseek_key}\n")
-                keys_replaced["DEEPSEEK_API_KEY"] = True
-            elif line_strip.startswith("DEEPSEEK_OCR_MODEL="):
-                new_lines.append(f"DEEPSEEK_OCR_MODEL={deepseek_model}\n")
-                keys_replaced["DEEPSEEK_OCR_MODEL"] = True
-            elif line_strip.startswith("SILICONFLOW_API_KEY="):
-                new_lines.append(f"SILICONFLOW_API_KEY={siliconflow_key}\n")
-                keys_replaced["SILICONFLOW_API_KEY"] = True
-            elif line_strip.startswith("ALI_BAILIAN_API_KEY="):
-                new_lines.append(f"ALI_BAILIAN_API_KEY={ali_bailian_key}\n")
-                keys_replaced["ALI_BAILIAN_API_KEY"] = True
-            elif line_strip.startswith("ZHONGZHAN_GPT_API_KEY="):
-                new_lines.append(f"ZHONGZHAN_GPT_API_KEY={zhongzhan_gpt_key}\n")
-                keys_replaced["ZHONGZHAN_GPT_API_KEY"] = True
-            elif line_strip.startswith("ZHONGZHAN_GPT_BASE_URL="):
-                new_lines.append(f"ZHONGZHAN_GPT_BASE_URL={zhongzhan_gpt_base_url}\n")
-                keys_replaced["ZHONGZHAN_GPT_BASE_URL"] = True
-            elif line_strip.startswith("ZHONGZHAN_GPT_OCR_MODEL="):
-                new_lines.append(f"ZHONGZHAN_GPT_OCR_MODEL={zhongzhan_gpt_ocr_model}\n")
-                keys_replaced["ZHONGZHAN_GPT_OCR_MODEL"] = True
-            elif line_strip.startswith("ZHONGZHAN_CLAUDE_API_KEY="):
-                new_lines.append(f"ZHONGZHAN_CLAUDE_API_KEY={zhongzhan_claude_key}\n")
-                keys_replaced["ZHONGZHAN_CLAUDE_API_KEY"] = True
-            elif line_strip.startswith("ZHONGZHAN_CLAUDE_BASE_URL="):
-                new_lines.append(f"ZHONGZHAN_CLAUDE_BASE_URL={zhongzhan_claude_base_url}\n")
-                keys_replaced["ZHONGZHAN_CLAUDE_BASE_URL"] = True
-            elif line_strip.startswith("ZHONGZHAN_CLAUDE_OCR_MODEL="):
-                new_lines.append(f"ZHONGZHAN_CLAUDE_OCR_MODEL={zhongzhan_claude_ocr_model}\n")
-                keys_replaced["ZHONGZHAN_CLAUDE_OCR_MODEL"] = True
-            elif line_strip.startswith("OCR_PREFER_ENGINE="):
-                new_lines.append(f"OCR_PREFER_ENGINE={prefer_engine}\n")
-                keys_replaced["OCR_PREFER_ENGINE"] = True
-            elif line_strip.startswith("SILICONFLOW_OCR_MODEL="):
-                new_lines.append(f"SILICONFLOW_OCR_MODEL={siliconflow_model}\n")
-                keys_replaced["SILICONFLOW_OCR_MODEL"] = True
-            elif line_strip.startswith("ALI_BAILIAN_OCR_MODEL="):
-                new_lines.append(f"ALI_BAILIAN_OCR_MODEL={ali_bailian_model}\n")
-                keys_replaced["ALI_BAILIAN_OCR_MODEL"] = True
-            elif line_strip.startswith("PREFER_SOLVE_MODEL="):
-                new_lines.append(f"PREFER_SOLVE_MODEL={prefer_solve_model}\n")
-                keys_replaced["PREFER_SOLVE_MODEL"] = True
-            elif line_strip.startswith("PREFER_PARSE_MODEL="):
-                new_lines.append(f"PREFER_PARSE_MODEL={prefer_parse_model}\n")
-                keys_replaced["PREFER_PARSE_MODEL"] = True
-            elif line_strip.startswith("PREFER_CLASSIFY_MODEL=") or line_strip.startswith("DEEPSEEK_CLASSIFY_MODEL="):
-                new_lines.append(f"PREFER_CLASSIFY_MODEL={prefer_classify_model}\n")
-                keys_replaced["PREFER_CLASSIFY_MODEL"] = True
-            elif line_strip.startswith("STARHOPE_CLASSIFY_MODE="):
-                new_lines.append(f"STARHOPE_CLASSIFY_MODE={selected_quality}\n")
-                keys_replaced["STARHOPE_CLASSIFY_MODE"] = True
-            elif line_strip.startswith("SEMANTIC_DUPLICATE_ADVISORY="):
-                new_lines.append(
-                    f"SEMANTIC_DUPLICATE_ADVISORY={str(semantic_advisory_enabled).lower()}\n"
-                )
-                keys_replaced["SEMANTIC_DUPLICATE_ADVISORY"] = True
-            elif line_strip.startswith("PREFER_DRAW_MODEL="):
-                new_lines.append(f"PREFER_DRAW_MODEL={prefer_draw_model}\n")
-                keys_replaced["PREFER_DRAW_MODEL"] = True
-            else:
-                new_lines.append(line)
-                
-        # Append keys if not replaced
-        if not keys_replaced["DEEPSEEK_API_KEY"]:
-            new_lines.append(f"DEEPSEEK_API_KEY={deepseek_key}\n")
-        if not keys_replaced["DEEPSEEK_OCR_MODEL"]:
-            new_lines.append(f"DEEPSEEK_OCR_MODEL={deepseek_model}\n")
-        if not keys_replaced["SILICONFLOW_API_KEY"]:
-            new_lines.append(f"SILICONFLOW_API_KEY={siliconflow_key}\n")
-        if not keys_replaced["ALI_BAILIAN_API_KEY"]:
-            new_lines.append(f"ALI_BAILIAN_API_KEY={ali_bailian_key}\n")
-        if not keys_replaced["ZHONGZHAN_GPT_API_KEY"]:
-            new_lines.append(f"ZHONGZHAN_GPT_API_KEY={zhongzhan_gpt_key}\n")
-        if not keys_replaced["ZHONGZHAN_GPT_BASE_URL"]:
-            new_lines.append(f"ZHONGZHAN_GPT_BASE_URL={zhongzhan_gpt_base_url}\n")
-        if not keys_replaced["ZHONGZHAN_GPT_OCR_MODEL"]:
-            new_lines.append(f"ZHONGZHAN_GPT_OCR_MODEL={zhongzhan_gpt_ocr_model}\n")
-        if not keys_replaced["ZHONGZHAN_CLAUDE_API_KEY"]:
-            new_lines.append(f"ZHONGZHAN_CLAUDE_API_KEY={zhongzhan_claude_key}\n")
-        if not keys_replaced["ZHONGZHAN_CLAUDE_BASE_URL"]:
-            new_lines.append(f"ZHONGZHAN_CLAUDE_BASE_URL={zhongzhan_claude_base_url}\n")
-        if not keys_replaced["ZHONGZHAN_CLAUDE_OCR_MODEL"]:
-            new_lines.append(f"ZHONGZHAN_CLAUDE_OCR_MODEL={zhongzhan_claude_ocr_model}\n")
-        if not keys_replaced["OCR_PREFER_ENGINE"]:
-            new_lines.append(f"OCR_PREFER_ENGINE={prefer_engine}\n")
-        if not keys_replaced["SILICONFLOW_OCR_MODEL"]:
-            new_lines.append(f"SILICONFLOW_OCR_MODEL={siliconflow_model}\n")
-        if not keys_replaced["ALI_BAILIAN_OCR_MODEL"]:
-            new_lines.append(f"ALI_BAILIAN_OCR_MODEL={ali_bailian_model}\n")
-        if not keys_replaced["PREFER_SOLVE_MODEL"]:
-            new_lines.append(f"PREFER_SOLVE_MODEL={prefer_solve_model}\n")
-        if not keys_replaced["PREFER_PARSE_MODEL"]:
-            new_lines.append(f"PREFER_PARSE_MODEL={prefer_parse_model}\n")
-        if not keys_replaced["PREFER_CLASSIFY_MODEL"]:
-            new_lines.append(f"PREFER_CLASSIFY_MODEL={prefer_classify_model}\n")
-        if not keys_replaced["STARHOPE_CLASSIFY_MODE"]:
-            new_lines.append(f"STARHOPE_CLASSIFY_MODE={selected_quality}\n")
-        if not keys_replaced["PREFER_DRAW_MODEL"]:
-            new_lines.append(f"PREFER_DRAW_MODEL={prefer_draw_model}\n")
-        if not keys_replaced["SEMANTIC_DUPLICATE_ADVISORY"]:
-            new_lines.append(
-                f"SEMANTIC_DUPLICATE_ADVISORY={str(semantic_advisory_enabled).lower()}\n"
-            )
-            
-        if mineru_updates:
-            if new_lines and not new_lines[-1].endswith("\n"):
-                new_lines[-1] += "\n"
-            new_lines.extend(f"{key}={value}\n" for key, value in mineru_updates.items())
-        write_private_text_atomic(ENV_FILE, "".join(new_lines))
-        os.environ.update(mineru_updates)
-
-        # Clean current process env
-        os.environ.pop("PIX2TEXT_API_KEY", None)
-        os.environ.pop("PIX2TEXT_SERVER_TYPE", None)
-        
-        os.environ["DEEPSEEK_API_KEY"] = deepseek_key
-        os.environ["DEEPSEEK_OCR_MODEL"] = deepseek_model
-        os.environ["SILICONFLOW_API_KEY"] = siliconflow_key
-        os.environ["ALI_BAILIAN_API_KEY"] = ali_bailian_key
-        os.environ["ZHONGZHAN_GPT_API_KEY"] = zhongzhan_gpt_key
-        os.environ["ZHONGZHAN_GPT_BASE_URL"] = zhongzhan_gpt_base_url
-        os.environ["ZHONGZHAN_GPT_OCR_MODEL"] = zhongzhan_gpt_ocr_model
-        os.environ["ZHONGZHAN_CLAUDE_API_KEY"] = zhongzhan_claude_key
-        os.environ["ZHONGZHAN_CLAUDE_BASE_URL"] = zhongzhan_claude_base_url
-        os.environ["ZHONGZHAN_CLAUDE_OCR_MODEL"] = zhongzhan_claude_ocr_model
-        
-        os.environ["OCR_PREFER_ENGINE"] = prefer_engine
-        os.environ["SILICONFLOW_OCR_MODEL"] = siliconflow_model
-        os.environ["ALI_BAILIAN_OCR_MODEL"] = ali_bailian_model
-        os.environ["PREFER_SOLVE_MODEL"] = prefer_solve_model
-        os.environ["PREFER_PARSE_MODEL"] = prefer_parse_model
-        os.environ["PREFER_CLASSIFY_MODEL"] = prefer_classify_model
-        os.environ["STARHOPE_CLASSIFY_MODE"] = selected_quality
-        os.environ["PREFER_DRAW_MODEL"] = prefer_draw_model
-        os.environ["SEMANTIC_DUPLICATE_ADVISORY"] = str(
-            semantic_advisory_enabled
-        ).lower()
-
-        return {"status": "success", "message": "API 与首选大模型配置已成功保存并即时生效！"}
-    except Exception as e:
-        return JSONResponse(
-            content={"status": "error", "message": f"保存配置失败: {str(e)}"},
-            status_code=500
-        )
-
-# ----------------- Version & Update Check API -----------------
-
-def parse_version_tuple(v_str: str):
-    """Parse version string like 'v2.0.1' or '2.0.1' into integer tuple for comparison."""
-    if not v_str:
-        return (0, 0, 0)
-    cleaned = v_str.strip().lstrip("vV").split("-")[0].split("+")[0]
-    parts = []
-    for p in cleaned.split("."):
-        try:
-            parts.append(int(re.sub(r"\D", "", p) or "0"))
-        except Exception:
-            parts.append(0)
-    while len(parts) < 3:
-        parts.append(0)
-    return tuple(parts[:3])
-
-@app.get("/api/version")
-def get_version_info():
-    """Return local version info."""
-    from starhope import __version__, GITHUB_REPO
-    from starhope.paths import project_instance_id
-    is_git_repo = (PROJECT_ROOT / ".git").exists()
-    return {
-        "current_version": __version__,
-        "repo": GITHUB_REPO,
-        "is_git_repo": is_git_repo,
-        "server_instance_id": SERVER_INSTANCE_ID,
-        "project_instance_id": project_instance_id(),
-    }
-
-@app.get("/api/version/check-update")
-def check_version_update():
-    """Check for latest release on GitHub."""
-    from starhope import __version__, GITHUB_REPO
-    from starhope.ai_http import robust_request_get
-    
-    is_git_repo = (PROJECT_ROOT / ".git").exists()
-    current_ver = __version__
-    
-    result = {
-        "status": "success",
-        "current_version": current_ver,
-        "latest_version": current_ver,
-        "has_update": False,
-        "release_title": "",
-        "release_body": "",
-        "release_url": f"https://github.com/{GITHUB_REPO}/releases/latest",
-        "published_at": "",
-        "assets": {},
-        "is_git_repo": is_git_repo
-    }
-    
-    try:
-        url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
-        headers = {
-            "Accept": "application/vnd.github.v3+json",
-            "User-Agent": "StarHope-Question-Bank-App"
-        }
-        resp = robust_request_get(url, headers=headers, timeout=5)
-        if resp.status_code == 200:
-            data = resp.json()
-            latest_tag = data.get("tag_name", "").strip()
-            latest_ver = latest_tag.lstrip("vV")
-            
-            # Compare versions
-            current_tuple = parse_version_tuple(current_ver)
-            latest_tuple = parse_version_tuple(latest_ver)
-            
-            has_update = latest_tuple > current_tuple
-            
-            assets_map = {}
-            for asset in data.get("assets", []):
-                name = asset.get("name", "")
-                download_url = asset.get("browser_download_url", "")
-                size_mb = round(asset.get("size", 0) / (1024 * 1024), 1)
-                download_count = asset.get("download_count", 0)
-                if "macOS" in name or "mac" in name.lower() or "darwin" in name.lower():
-                    assets_map["macOS"] = {"name": name, "url": download_url, "size_mb": size_mb, "downloads": download_count}
-                elif "Windows" in name or "win" in name.lower():
-                    assets_map["Windows"] = {"name": name, "url": download_url, "size_mb": size_mb, "downloads": download_count}
-            
-            result.update({
-                "latest_version": latest_tag,
-                "has_update": has_update,
-                "release_title": data.get("name", "") or latest_tag,
-                "release_body": data.get("body", ""),
-                "release_url": data.get("html_url", result["release_url"]),
-                "published_at": data.get("published_at", ""),
-                "assets": assets_map
-            })
-        else:
-            result["status"] = "warning"
-            result["message"] = f"GitHub API 返回状态码: {resp.status_code}"
-    except Exception as e:
-        result["status"] = "warning"
-        result["message"] = f"检查更新超时或失败: {str(e)}"
-        
-    return result
 
 # ----------------- TikZ Render & AI Correction API -----------------
 from starhope.chemistry import chemical_latex_packages, wrap_chemical_drawing
@@ -3239,10 +2774,23 @@ def import_library_transfer(
 
 from starhope.subject_annotations import create_subject_router, SUBJECT_TASKS, SUBJECTS, EDUCATION_STAGES
 app.include_router(create_subject_router(get_db, load_metadata=lambda: METADATA_CACHE, on_saved=_sharing_post_commit_export))
-from starhope.learning import create_learning_router, PROFILE_TASKS, AutoProfileUpdater
+from starhope.learning.learning import create_learning_router, PROFILE_TASKS, AutoProfileUpdater
 LEARNING_UPDATER = AutoProfileUpdater(lambda: SessionLocal())
 app.include_router(create_learning_router(get_db, updater=LEARNING_UPDATER))
-from starhope.learning_scans import LearningScanService
+from starhope.api.import_sources import create_import_sources_router
+app.include_router(create_import_sources_router(
+    get_curriculum=lambda: get_current_curriculum(),
+    get_upload_dirs=lambda: (UPLOAD_DIR, UPLOAD_DIR_REL),
+))
+from starhope.api.system import create_system_router, parse_version_tuple
+app.include_router(create_system_router(
+    get_db, get_server_instance_id=lambda: SERVER_INSTANCE_ID,
+))
+import starhope.api.settings as settings_api
+from starhope.api.settings import get_settings
+settings_api.get_env_file = lambda: ENV_FILE
+app.include_router(settings_api.router)
+from starhope.learning.learning_scans import LearningScanService
 LEARNING_SCANS = LearningScanService(uploads_dir=UPLOAD_DIR, url_prefix=UPLOAD_DIR_REL,
     updater=LEARNING_UPDATER, on_saved=_sharing_post_commit_export,
     active_version=lambda: get_active_version_code(), capacity=PDF_OCR_CAPACITY,
@@ -3250,11 +2798,10 @@ LEARNING_SCANS = LearningScanService(uploads_dir=UPLOAD_DIR, url_prefix=UPLOAD_D
     default_difficulty=lambda: next((row['value'] for row in METADATA_CACHE['difficulties'] if row['value'] == 'normal'), METADATA_CACHE['difficulties'][0]['value']))
 app.include_router(LEARNING_SCANS.router(get_db))
 app.include_router(_LIBRARY_TRANSFER_UPLOAD_ROUTER)
-from starhope.question_relations import create_question_relations_router
+from starhope.question.question_relations import create_question_relations_router
 from starhope.semantic_index import (
     create_semantic_router,
     get_indexer as get_semantic_indexer,
-    semantic_duplicate_advisory_enabled,
 )
 app.include_router(create_question_relations_router(get_db))
 app.include_router(create_semantic_router(get_db))
@@ -3341,8 +2888,8 @@ def list_questions(
                 selectinload(Question.knowledge_points),
             )
 
-        from starhope.question_ordering import library_list_order
-        from starhope.question_search import (
+        from starhope.question.question_ordering import library_list_order
+        from starhope.question.question_search import (
             apply_question_search, apply_question_search_rules, decode_question_search_rule,
             MAX_SEARCH_RULES,
         )
@@ -3788,7 +3335,7 @@ def get_question(question_id: int, db: Session = Depends(get_db)):
 
 def normalize_fillin_macro(text: str) -> str:
     """Compatibility entry point for the shared fill-in normalizer."""
-    from starhope.fillin import normalize_fillin_macro as normalize
+    from starhope.importing.fillin import normalize_fillin_macro as normalize
     return normalize(text)
 
 def committed_question_response(
@@ -4762,7 +4309,7 @@ def delete_question(
     except Exception as semantic_exc:
         print(f"[Semantic Index] remove failed (type={type(semantic_exc).__name__})")
     try:
-        from starhope.question_graph import get_graph
+        from starhope.question.question_graph import get_graph
         get_graph().remove_question(question_id)
     except Exception as graph_exc:
         print(f"[Question Graph] remove failed (type={type(graph_exc).__name__})")
@@ -4994,7 +4541,7 @@ def _save_metadata_config(payload: dict, background_tasks: BackgroundTasks, db: 
                 catalog_paths = [{"point_code": row.point_code, **row.to_dict()}
                                  for row in db.query(KnowledgePointCurriculum).filter(
                                      KnowledgePointCurriculum.version_code.in_((source_version, target_version))).all()]
-                from starhope.knowledge_points import get_curriculum_ancestors
+                from starhope.knowledge.knowledge_points import get_curriculum_ancestors
                 routing_index = build_curriculum_routing_index(
                     catalog_paths, source_version, target_version, payload["curriculum"],
                     target_ancestors=get_curriculum_ancestors(target_version),
@@ -5077,73 +4624,6 @@ def _save_metadata_config(payload: dict, background_tasks: BackgroundTasks, db: 
 
 # ----------------- DB Statistics API -----------------
 
-@app.get("/api/stats")
-def get_db_stats(db: Session = Depends(get_db)):
-    try:
-        total = db.query(Question).count()
-        normal = db.query(Question).filter(Question.difficulty == "normal").count()
-        easy_error = db.query(Question).filter(Question.difficulty == "easy_error").count()
-        challenge = db.query(Question).filter(Question.difficulty == "challenge").count()
-        qiangji = db.query(Question).filter(Question.difficulty == "qiangji").count()
-        
-        # Cascaded Stage & Chapter Counts
-        rows = db.query(
-            Question.category_compulsory,
-            Question.category_chapter
-        ).all()
-        
-        comp_chap_stats = {}
-        for comp, chap in rows:
-            comp_val = comp or "未分类"
-            chap_val = chap or "未分章节"
-            if comp_val not in comp_chap_stats:
-                comp_chap_stats[comp_val] = {}
-            if chap_val not in comp_chap_stats[comp_val]:
-                comp_chap_stats[comp_val][chap_val] = 0
-            comp_chap_stats[comp_val][chap_val] += 1
-            
-        def compulsory_sort_key(comp_name: str):
-            if not comp_name or comp_name == "未分类":
-                return (99, 99, comp_name or "")
-            num_map = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6}
-            is_comp = 0 if ("必修" in comp_name and "选" not in comp_name) else 1
-            num = 99
-            for k, v in num_map.items():
-                if k in comp_name:
-                    num = min(num, v)
-            return (is_comp, num, comp_name)
-
-        sorted_comp_chap_stats = {
-            k: comp_chap_stats[k]
-            for k in sorted(comp_chap_stats.keys(), key=compulsory_sort_key)
-        }
-            
-        # Daily additions in local time (UTC+8)
-        date_rows = db.query(Question.created_at).all()
-        daily_adds = {}
-        for (created_at,) in date_rows:
-            if created_at:
-                # Convert UTC to UTC+8 local time
-                local_time = created_at + datetime.timedelta(hours=8)
-                date_str = local_time.strftime("%Y-%m-%d")
-                daily_adds[date_str] = daily_adds.get(date_str, 0) + 1
-
-        return {
-            "status": "success",
-            "total_count": total,
-            "normal_count": normal,
-            "easy_error_count": easy_error,
-            "challenge_count": challenge,
-            "qiangji_count": qiangji,
-            "compulsory_chapter_counts": sorted_comp_chap_stats,
-            "daily_adds": daily_adds
-        }
-    except Exception as e:
-        return JSONResponse(
-            content={"status": "error", "message": f"获取统计数据失败: {str(e)}"},
-            status_code=500
-        )
-
 @app.get("/api/categories")
 def list_categories(db: Session = Depends(get_db)):
     # Initialize with predefined curriculum
@@ -5219,7 +4699,7 @@ def ai_classify(content: str = Form(...), answer_markdown: str = Form(""),
         user_message, input_context, input_warnings = build_classification_user_message(
             question_input, provider, uploads_dir=UPLOAD_DIR, url_prefix=UPLOAD_DIR_REL)
         if input_context.get("image_manifest"):
-            from starhope.prompts import build_classification_image_evidence_rule
+            from starhope.ai.prompts import build_classification_image_evidence_rule
             system_instructions += build_classification_image_evidence_rule()
         started = time.monotonic()
         data = {
@@ -5302,146 +4782,6 @@ def ai_classify(content: str = Form(...), answer_markdown: str = Form(""),
             status_code=500
         )
 
-# ----------------- LaTeX Batch Paper Import APIs -----------------
-
-@app.post("/api/upload/tex-source")
-def upload_tex_source(file: UploadFile = File(...)):
-    """Decode and inspect a single TeX source file without executing it."""
-    filename = file.filename or ""
-    if not filename.lower().endswith(".tex"):
-        return JSONResponse(
-            content={"status": "error", "message": "上传文件格式不正确，必须为 .tex 格式！"},
-            status_code=400,
-        )
-    try:
-        content = read_stream_limited(file.file, MAX_TEX_BYTES)
-        result = decode_and_prepare_tex(content)
-        return {
-            "status": "success",
-            "source": result["source"],
-            "title": result["title"],
-            "diagnostics": result["diagnostics"],
-        }
-    except UploadTooLargeError:
-        return JSONResponse(
-            content={"status": "error", "message": f"TeX 文件过大，请上传 {MAX_TEX_BYTES // (1024 * 1024)}MB 以内的单文件试卷源码！"},
-            status_code=413,
-        )
-    except ValueError as exc:
-        return JSONResponse(content={"status": "error", "message": str(exc)}, status_code=400)
-
-
-@app.post("/api/upload/markdown-source")
-def upload_markdown_source(file: UploadFile = File(...)):
-    """Decode a bounded Markdown source without reading its linked assets."""
-    if not (file.filename or "").lower().endswith(".md"):
-        return JSONResponse(
-            content={"status": "error", "message": "上传文件格式不正确，必须为 .md 格式！"},
-            status_code=400,
-        )
-    try:
-        result = decode_and_prepare_markdown(read_stream_limited(file.file, MAX_MARKDOWN_BYTES))
-        return {
-            "status": "success",
-            "source": result["source"],
-            "title": result["title"],
-            "diagnostics": result["diagnostics"],
-        }
-    except UploadTooLargeError:
-        return JSONResponse(
-            content={"status": "error", "message": f"Markdown 文件过大，请上传 {MAX_MARKDOWN_BYTES // (1024 * 1024)}MB 以内的单文件试卷源码！"},
-            status_code=413,
-        )
-    except ValueError as exc:
-        return JSONResponse(content={"status": "error", "message": str(exc)}, status_code=400)
-
-
-@app.post("/api/upload/pptx-source")
-def upload_pptx_source(file: UploadFile = File(...)):
-    """Extract slide text and pictures from a PPTX as an editable Markdown source."""
-    if not (file.filename or "").lower().endswith(".pptx"):
-        return JSONResponse(
-            content={"status": "error", "message": "上传文件格式不正确，必须为 .pptx 格式！"},
-            status_code=400,
-        )
-    try:
-        content = read_stream_limited(file.file, MAX_PDF_BYTES)
-    except UploadTooLargeError:
-        return JSONResponse(
-            content={"status": "error", "message": f"PPTX 文件过大，请上传 {MAX_PDF_BYTES // (1024 * 1024)}MB 以内的试卷文件！"},
-            status_code=413,
-        )
-    if len(content) < 4 or content[:4] != b"PK\x03\x04":
-        return JSONResponse(
-            content={"status": "error", "message": "文件内容不是有效的 PPTX 压缩包！"},
-            status_code=400,
-        )
-    try:
-        result = extract_pptx_markdown(content, asset_prefix=f"pptx_{uuid.uuid4().hex[:8]}")
-        return {
-            "status": "success",
-            "source": result["markdown"],
-            "title": result["title"],
-            "diagnostics": result["diagnostics"],
-            "image_mapping": result["image_mapping"],
-            "slide_count": result["slide_count"],
-        }
-    except ValueError as exc:
-        return JSONResponse(content={"status": "error", "message": str(exc)}, status_code=400)
-    except Exception as exc:
-        return JSONResponse(content={"status": "error", "message": f"PPTX 解析失败: {exc}"}, status_code=500)
-
-
-@app.post("/api/upload/batch")
-def upload_batch_images(files: List[UploadFile] = File(...)):
-    try:
-        if not files or len(files) > 20:
-            return JSONResponse(
-                content={"status": "error", "message": "配图数量必须为 1 至 20 张。"},
-                status_code=400,
-            )
-        validated = []
-        total_bytes = 0
-        seen_names: set[str] = set()
-        for file in files:
-            original_name = tex_asset_basename(file.filename or "image") or "image"
-            normalized_name = original_name.casefold()
-            if normalized_name in seen_names:
-                raise ValueError(f"存在重名配图 {original_name}，请保留一张或先重命名。")
-            seen_names.add(normalized_name)
-            try:
-                raw = read_stream_limited(file.file, MAX_SINGLE_IMAGE_BYTES)
-            except UploadTooLargeError as exc:
-                raise ValueError(f"图片 {original_name} 超过 {MAX_SINGLE_IMAGE_BYTES // (1024 * 1024)}MB。") from exc
-            total_bytes += len(raw)
-            if total_bytes > 50 * 1024 * 1024:
-                raise ValueError("配图总大小不能超过 50MB。")
-            try:
-                normalized = normalize_raster_image(raw)
-            except InvalidImageError as exc:
-                raise ValueError(f"图片 {original_name} 不是安全的栅格图片。") from exc
-            validated.append((original_name, normalized))
-
-        mapping = {}
-        for original_name, normalized in validated:
-            filename = f"{uuid.uuid4().hex}{normalized.extension}"
-            filepath = os.path.join(UPLOAD_DIR, filename)
-            with open(filepath, "wb") as f:
-                f.write(normalized.data)
-            relative_path = f"/{UPLOAD_DIR_REL}/{filename}"
-            mapping[original_name] = relative_path
-            
-        return {
-            "status": "success",
-            "mapping": mapping
-        }
-    except (ValueError, OSError, Image.DecompressionBombError) as e:
-        return JSONResponse(
-            content={"status": "error", "message": f"批量图片上传失败: {str(e)}"},
-            status_code=400
-        )
-
-
 def parse_paper_text_internal(
     latex_content: str,
     generate_answers_bool: bool,
@@ -5522,7 +4862,7 @@ def parse_paper_text_internal(
         bind_ai_knowledge_catalog(question, knowledge_catalog)
     if preserve_source_answers:
         validate_import_knowledge(parsed_questions, curriculum, diagnostics=diagnostics)
-        from starhope.choice_format import normalize_question_choice_format
+        from starhope.importing.choice_format import normalize_question_choice_format
         for question in parsed_questions:
             normalize_question_choice_format(question)
         # Compare the original response before answer filtering or formula edits.
@@ -5548,258 +4888,11 @@ def parse_paper_text_internal(
             if isinstance(value, str) and value:
                 q[field] = normalize_question_math_markdown(value)
 
-    from starhope.choice_format import normalize_question_choice_format
+    from starhope.importing.choice_format import normalize_question_choice_format
     for question in parsed_questions:
         normalize_question_choice_format(question)
     return parsed_questions
 
-
-def validate_import_knowledge(questions: list[dict], curriculum: dict, *, diagnostics=None) -> None:
-    """Preserve imported source bodies while flagging uncertain placement."""
-    normalize_import_classifications(questions, curriculum, diagnostics)
-
-
-@app.post("/api/ai/parse-paper")
-def ai_parse_paper(
-    latex_content: str = Form(...),
-    paper_title: str = Form(""),
-    image_mapping_json: str = Form("{}"),
-    generate_answers: str = Form("false"),
-    source_format: str = Form("tex"),
-):
-    if source_format not in ("tex", "markdown"):
-        return JSONResponse(
-            content={"status": "error", "message": "源码格式仅支持 tex 或 markdown。"},
-            status_code=400,
-        )
-    generate_answers_bool = generate_answers.lower() in ("true", "1", "yes")
-    parse_model = os.getenv("PREFER_PARSE_MODEL") or os.getenv("DEEPSEEK_PARSE_MODEL", "deepseek-flash")
-    provider = resolve_text_provider(parse_model)
-    api_key = provider.api_key
-    api_base = provider.api_base
-    model_name = provider.model_name
-    provider_name = provider.provider_label
-
-    if not api_key:
-        return JSONResponse(
-            content={
-                "status": "error", 
-                "message": f"未配置对应的 API Key ({provider.credential_label})，无法智能拆解试卷！请在工作台右上角设置面板进行配置。"
-            },
-            status_code=400
-        )
-        
-    try:
-        image_mapping = json.loads(image_mapping_json)
-        if not isinstance(image_mapping, dict):
-            image_mapping = {}
-    except Exception:
-        image_mapping = {}
-
-    try:
-        tex_result = (prepare_markdown_source(latex_content) if source_format == "markdown"
-                      else prepare_tex_source(latex_content))
-        tex_diagnostics = tex_result["diagnostics"]
-        model_source, math_locks = lock_visible_math(
-            tex_result["model_source"],
-            ("MD_" if source_format == "markdown" else "TEX_") + uuid.uuid4().hex[:16],
-            literal_ranges=(markdown_literal_ranges(tex_result["model_source"])
-                            if source_format == "markdown" else ()),
-        )
-        tex_diagnostics["math_locks_created"] = len(math_locks)
-        if not paper_title.strip() and tex_result["title"]:
-            paper_title = tex_result["title"]
-
-        curriculum = copy.deepcopy(get_current_curriculum())
-        knowledge_catalog = load_ai_knowledge_catalog()
-        system_instructions = build_import_parse_system_prompt(curriculum, source_format, knowledge_catalog)
-
-        max_output_tokens = 65536
-
-        data = {
-            "model": model_name,
-            "messages": [
-                {"role": "system", "content": system_instructions},
-                {"role": "user", "content": model_source}
-            ],
-            "response_format": {
-                "type": "json_object"
-            },
-            "temperature": 0.2,
-            "max_tokens": max_output_tokens
-        }
-        
-        data = apply_model_thinking_policy(
-            data,
-            provider=provider,
-            task="parse",
-        )
-        
-        response = post_chat_completion(
-            provider,
-            data,
-            timeout=PAPER_SPLIT_TIMEOUT_SECONDS,
-            provider_name=provider_name,
-        )
-            
-        parsed_questions = parse_paper_completion(
-            response.json(), diagnostics=tex_diagnostics,
-        )
-        validate_import_knowledge(parsed_questions, curriculum, diagnostics=tex_diagnostics)
-        lock_report = reconcile_visible_math(
-            parsed_questions, math_locks, tex_result["model_source"],
-            tex_comments=source_format != "markdown",
-        )
-        previous_warnings = list(tex_diagnostics.get("warnings", []))
-        tex_diagnostics.update(lock_report)
-        tex_diagnostics["warnings"] = previous_warnings + lock_report.get("warnings", [])
-        finalize_source_answers(parsed_questions, tex_result["model_source"])
-        tex_diagnostics["source_review_count"] = sum(
-            bool(q.get("source_review", {}).get("required")) for q in parsed_questions
-        )
-        tex_diagnostics["question_count_actual"] = len(parsed_questions)
-        estimated_count = tex_diagnostics.get("question_count_estimate", 0)
-        if estimated_count and estimated_count != len(parsed_questions):
-            tex_diagnostics.setdefault("warnings", []).append(
-                f"源码约识别到 {estimated_count} 道题，但模型返回 {len(parsed_questions)} 道，请重点核对是否漏题或误拆。"
-            )
-
-        for graphic_ref in tex_diagnostics.get("referenced_graphics", []):
-            graphic_ref = str(graphic_ref)
-            candidates = []
-            for question in parsed_questions:
-                content_graphics = (markdown_image_references(
-                    question.get("content", "") + "\n" + question.get("answer_markdown", ""),
-                ) if source_format == "markdown" else re.findall(
-                    r"\\includegraphics(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}",
-                    question.get("content", ""),
-                ))
-                question_refs = content_graphics + [
-                    str(value) for value in question.get("referenced_images", [])
-                ]
-                if any(tex_asset_references_match(graphic_ref, value) for value in question_refs):
-                    candidates.append(question)
-            if len(candidates) == 1 and not any(
-                tex_asset_references_match(graphic_ref, existing)
-                for existing in candidates[0]["referenced_images"]
-            ):
-                candidates[0]["referenced_images"].append(graphic_ref)
-            elif not candidates:
-                tex_diagnostics.setdefault("unassigned_source_images", []).append(graphic_ref)
-        
-        # Translate referenced_images to server paths
-        for q in parsed_questions:
-            # 智能提取出处双重保险：AI 提取优先，若 AI 未提取则尝试正则从 content 中提取
-            extracted_source = q.get("source")
-            content_str = q.get("content", "")
-            
-            # 正则匹配题干开头形如 "10. (2019·全国·高考真题)已知..." 的出处
-            # group(1): 题号前缀, group(2): 左括号, group(3): 出处内容, group(4): 右括号
-            prefix_match = re.match(r'^(\s*(?:\d+[\.、\s]*)?)([\(（])([^\(（\)）\s]{4,})([\)）])', content_str)
-            if prefix_match:
-                if not extracted_source:
-                    extracted_source = prefix_match.group(3).strip()
-                # 剔除题干中的出处括号及前面的题号前缀，保持题干纯净
-                to_remove = prefix_match.group(1) + prefix_match.group(2) + prefix_match.group(3) + prefix_match.group(4)
-                content_str = content_str.replace(to_remove, "", 1).strip()
-                # 移除可能残存的开头符号（如句点或顿号）
-                content_str = re.sub(r'^[\s、\.．]+', '', content_str)
-                q["content"] = content_str
-                
-            q["source"] = (extracted_source or paper_title).strip()
-            
-            # Clean up double-escaped literal \n in fields
-            for field in ["content", "answer_markdown"]:
-                if field in q and isinstance(q[field], str):
-                    text = q[field]
-                    # Replace literal "\n" safely using negative lookahead (so it doesn't touch commands like \normalsize or \nabla)
-                    if source_format == "tex":
-                        text = re.sub(r'\\n(?![a-zA-Z])', '\n', text)
-                    q[field] = text
-
-            if source_format == "markdown":
-                map_markdown_question_images(q, image_mapping, tex_diagnostics)
-                prepare_markdown_question_for_storage(q, tex_diagnostics)
-                continue
-            
-            # Map images
-            mapped_images = []
-            ref_imgs = q.get("referenced_images", [])
-            for ref_name in ref_imgs:
-                ref_name = str(ref_name)
-                # Direct match or fuzzy match
-                found_path = None
-                for orig_name, serv_path in image_mapping.items():
-                    if tex_asset_references_match(ref_name, orig_name):
-                        found_path = serv_path
-                        break
-                if found_path:
-                    if found_path not in mapped_images:
-                        mapped_images.append(found_path)
-                    include_pattern = re.compile(
-                        r"\\includegraphics(?:\s*\[[^\]]*\])?\s*\{\s*([^}]+?)\s*\}"
-                    )
-                    q["content"] = include_pattern.sub(
-                        lambda match: (
-                            f"![插图]({found_path})"
-                            if tex_asset_references_match(ref_name, match.group(1))
-                            else match.group(0)
-                        ),
-                        q["content"],
-                    )
-                else:
-                    tex_diagnostics.setdefault("unmapped_images", []).append(str(ref_name))
-                    
-            q["image_paths"] = mapped_images
-            
-            # If AI didn't map it in content text but referenced it, append it to content
-            for img_path in mapped_images:
-                if img_path not in q["content"]:
-                    q["content"] += f"\n\n![插图]({img_path})\n\n"
-
-        unmapped_images = sorted(set(tex_diagnostics.get("unmapped_images", [])))
-        unassigned_images = sorted(set(tex_diagnostics.get("unassigned_source_images", [])))
-        tex_diagnostics["unmapped_images"] = unmapped_images
-        tex_diagnostics["unassigned_source_images"] = unassigned_images
-        if unmapped_images:
-            tex_diagnostics.setdefault("warnings", []).append(
-                f"以下 {'Markdown' if source_format == 'markdown' else 'TeX'} 配图未找到同名上传文件：" + "、".join(unmapped_images[:8])
-            )
-        if unassigned_images:
-            tex_diagnostics.setdefault("warnings", []).append(
-                "以下配图未能确定所属题目：" + "、".join(unassigned_images[:8])
-            )
-        for question in parsed_questions:
-            annotate_ai_knowledge_points(question, knowledge_catalog)
-        separate_formula_notices(parsed_questions)
-        make_source_review_advisory(parsed_questions, tex_diagnostics)
-        return {
-            "status": "success",
-            "questions": parsed_questions,
-            "tex_diagnostics": tex_diagnostics,
-            "source_format": source_format,
-        }
-    except Exception as e:
-        return JSONResponse(
-            content={
-                "status": "error", "message": f"试卷解析失败: {str(e)}",
-                "tex_diagnostics": locals().get("tex_diagnostics", {}),
-            },
-            status_code=500
-        )
-
-@app.get("/api/sources")
-def get_sources(db: Session = Depends(get_db)):
-    results = db.query(Question.source).distinct().all()
-    sources = []
-    for r in results:
-        val = r[0]
-        if val and val.strip():
-            sources.append(val.strip())
-            
-    # Sort alphabetically (case-insensitive)
-    sources.sort(key=str.lower)
-    return sources
 
 @app.post("/api/shutdown")
 def shutdown_server(
@@ -5901,7 +4994,7 @@ def _referenced_question_assets(db: Session) -> set[Path]:
                 continue
             resolved_references.add(resolved)
     from starhope.database import LearningAttempt
-    from starhope.learning import assessment_images
+    from starhope.learning.learning import assessment_images
     for content, answer, assessment in db.query(LearningAttempt.content, LearningAttempt.reference_answer, LearningAttempt.assessment).yield_per(250):
         for reference in [*embedded_question_assets(content, answer), *assessment_images(assessment)]:
             try:
@@ -6309,7 +5402,7 @@ def ai_select_paper(payload: dict, db: Session = Depends(get_db)):
         candidate_revision, review_shortlist, prepare_full_review, changed_review_image_ids,
         MAX_REVIEW_CANDIDATES,
     )
-    from starhope.question_search import apply_question_search, apply_question_search_rules
+    from starhope.question.question_search import apply_question_search, apply_question_search_rules
     from starhope.paper_standards import build_paper_standard_context
     from starhope.paper_standard_alignment import validate_standard_alignment, standard_analysis_text
 
@@ -6718,7 +5811,7 @@ def post_process_pdf_parsed_questions(parsed_questions: list, paper_title: str, 
     # destroys the relationship between an option label and its graph.
     knowledge_catalog = (load_ai_knowledge_catalog() if any(
         not hasattr(question.get("knowledge_points"), "catalog") for question in parsed_questions) else [])
-    from starhope.choice_format import normalize_question_choice_format
+    from starhope.importing.choice_format import normalize_question_choice_format
     for question in parsed_questions:
         if "knowledge_points" in question:
             annotate_ai_knowledge_points(question, knowledge_catalog)
@@ -6727,7 +5820,7 @@ def post_process_pdf_parsed_questions(parsed_questions: list, paper_title: str, 
 
 
 def _can_resume_cloud_pdf_partial(task_id, task):
-    from starhope.pdf_partial import resumable_checkpoint
+    from starhope.pdf.partial import resumable_checkpoint
     return (PDF_CLOUD_ONLY and task.get("status") in {"completed", "error", "interrupted"}
             and resumable_checkpoint({**task, "task_id": task_id}))
 
@@ -6747,7 +5840,7 @@ def _restart_cloud_pdf_partial(task_id):
 
 
 def _can_retry_pdf_split(task_id, task):
-    from starhope.pdf_partial import source_binding
+    from starhope.pdf.partial import source_binding
 
     state = task.get("pdf_split_resume_state")
     return bool(PDF_CLOUD_ONLY and task.get("document_type") == "pdf"
@@ -6794,11 +5887,11 @@ def run_pdf_parsing_task(
 
     from contextlib import closing
 
-    from starhope.pdf_fidelity import clean_empty_fraction_wrappers, enforce_source_fields, protect_choice_grids
+    from starhope.pdf.fidelity import clean_empty_fraction_wrappers, enforce_source_fields, protect_choice_grids
     from starhope.mineru_api import mineru_api_token, mineru_pdf_figures_enabled
-    from starhope.pdf_request_pipeline import iter_pdf_page_requests
-    from starhope.pdf_vision_request import PDFVisionRequestError
-    from starhope.pdf_partial import (SCHEMA as PDF_PARTIAL_SCHEMA, source_binding,
+    from starhope.pdf.request_pipeline import iter_pdf_page_requests
+    from starhope.pdf.vision_request import PDFVisionRequestError
+    from starhope.pdf.partial import (SCHEMA as PDF_PARTIAL_SCHEMA, source_binding,
         checkpoint_summary, complete_boundary_drafts, merge_partial_drafts,
         merge_recovered_questions)
 
@@ -6827,7 +5920,7 @@ def run_pdf_parsing_task(
         DOCUMENT_TASKS.fail(task_id, "整页识图分辨率无效。", document_type="pdf")
         return
     if mineru_source is not None or mineru_figures_only:
-        from starhope.pdf_mineru_source import MineruPDFSource
+        from starhope.pdf.mineru_source import MineruPDFSource
 
         if (not isinstance(mineru_source, MineruPDFSource)
                 or mineru_source.source_sha256 != hashlib.sha256(file_bytes).hexdigest()
@@ -6968,7 +6061,7 @@ def run_pdf_parsing_task(
             if total_pages == 0:
                 raise ValueError("此 PDF 没有有效页面，或者格式已损坏！")
             target_page_indices = parse_page_range(page_range, total_pages)
-            from starhope.book_import import MAX_BOOK_PAGES
+            from starhope.importing.book_import import MAX_BOOK_PAGES
             page_limit = MAX_BOOK_PAGES if pdf_document_kind == "book" else MAX_PDF_TASK_PAGES
             if len(target_page_indices) > page_limit:
                 raise ValueError(
@@ -7033,7 +6126,7 @@ def run_pdf_parsing_task(
 
         furniture_pages = set()
         if pdf_strategy == "layout_aware":
-            from starhope.pdf_blank_pages import is_confirmed_number_only_page
+            from starhope.pdf.blank_pages import is_confirmed_number_only_page
 
             # Exact printed number is a prefilter; pixel proof is required.
             possible = [index for index in pages_requiring_ocr
@@ -7080,7 +6173,7 @@ def run_pdf_parsing_task(
         }
         regional_plans: dict[int, dict] = copy.deepcopy((recovery or {}).get("regional_plans") or {})
         if pdf_strategy != "force_ocr" and pages_requiring_ocr:
-            from starhope.pdf_native_regions import plan_pdf_regions
+            from starhope.pdf.native_regions import plan_pdf_regions
             with fitz.open(stream=file_bytes, filetype="pdf") as document:
                 for local_idx in pages_requiring_ocr:
                     DOCUMENT_TASKS.check_cancelled(task_id)
@@ -7135,7 +6228,7 @@ def run_pdf_parsing_task(
                 return None
 
         def prepared_pages():
-            from starhope.pdf_vision_details import render_pdf_detail_views
+            from starhope.pdf.vision_details import render_pdf_detail_views
 
             detail_bytes_remaining = 80 * 1024 * 1024
             with fitz.open(tmp_pdf_path) as document:
@@ -7306,7 +6399,7 @@ def run_pdf_parsing_task(
                 permit = None
                 try:
                     if local_idx in mineru_pending:
-                        from starhope.pdf_page_vision import _prompt_page_info, _validated_page
+                        from starhope.pdf.page_vision import _prompt_page_info, _validated_page
 
                         try:
                             check_request_cancelled()
@@ -7329,7 +6422,7 @@ def run_pdf_parsing_task(
                     real_page_num = target_page_indices[local_idx] + 1
                     joint = None
                     if local_idx in regional_plans:
-                        from starhope.pdf_region_vision import request_pdf_regions
+                        from starhope.pdf.region_vision import request_pdf_regions
                         joint = request_pdf_regions(
                             image_path, page_info, regional_plans[local_idx],
                             include_figures=pdf_strategy == "layout_aware",
@@ -7338,7 +6431,7 @@ def run_pdf_parsing_task(
                         )
                         raw_text = joint["markdown"]
                     elif pdf_strategy == "layout_aware":
-                        from starhope.pdf_page_vision import request_pdf_page
+                        from starhope.pdf.page_vision import request_pdf_page
                         detail_kwargs = ({"detail_views": details["views"]}
                                          if details.get("views") else {})
                         joint = request_pdf_page(
@@ -7557,7 +6650,7 @@ def run_pdf_parsing_task(
         DOCUMENT_TASKS.check_cancelled(task_id)
         if pdf_strategy == "layout_aware":
             if mineru_api_enabled and not use_mineru_ocr:
-                from starhope.pdf_figures import describe_figure_slots
+                from starhope.pdf.figures import describe_figure_slots
 
                 can_locate = any(
                     len(describe_figure_slots(ocr_results[index] or "", page_num)) == 1
@@ -7599,7 +6692,7 @@ def run_pdf_parsing_task(
                 message = diagnostics["pdf_mineru_api"].get("message")
                 if message:
                     layout_result["diagnostics"]["notes"].append(message)
-            from starhope.pdf_layout import crop_pdf_figure
+            from starhope.pdf.layout import crop_pdf_figure
 
             def crop_choice_grid(page, box, figure_id):
                 path = crop_pdf_figure(page, box, Path(TMP_UPLOAD_DIR), f"/{UPLOAD_DIR_REL}/tmp",
@@ -7699,7 +6792,7 @@ def run_pdf_parsing_task(
         if not paper_title:
             paper_title = extract_title_from_latex(full_latex_content) or os.path.splitext(filename)[0]
         if pdf_document_kind == "book":
-            from starhope.book_import import extract_book
+            from starhope.importing.book_import import extract_book
             model = pdf_parse_model or os.getenv("PREFER_PARSE_MODEL") or os.getenv("DEEPSEEK_PARSE_MODEL", "deepseek-flash")
             provider = resolve_text_provider(model)
             if not provider.api_key:
@@ -7781,8 +6874,8 @@ def run_pdf_parsing_task(
         pdf_preserved_indices = frozenset()
         if layout_result is not None:
             if split_retry is None:
-                from starhope.pdf_hybrid_request import prepare_pdf_task_plan, request_pdf_hybrid
-                from starhope.pdf_hybrid_plan import pdf_hybrid_plan_diagnostics
+                from starhope.pdf.hybrid_request import prepare_pdf_task_plan, request_pdf_hybrid
+                from starhope.pdf.hybrid_plan import pdf_hybrid_plan_diagnostics
 
                 pdf_plan = prepare_pdf_task_plan(source_content, diagnostics, source_pages=source_pages,
                     layout_result=layout_result, task_id=task_id, generation=0,
@@ -7844,7 +6937,7 @@ def run_pdf_parsing_task(
                     if hint not in review.setdefault("reasons", []):
                         review["reasons"].append(hint)
         if layout_result is not None:
-            from starhope.pdf_symbol_risks import annotate_pdf_symbol_risks
+            from starhope.pdf.symbol_risks import annotate_pdf_symbol_risks
             annotate_pdf_symbol_risks(final_questions, diagnostics)
             # Refresh explanations only: reapplying layout attachment here
             # would undo the independently cloned image identity above.
@@ -7864,7 +6957,7 @@ def run_pdf_parsing_task(
                 review_preview_published = bool(preview and review_updated)
                 acquired = False
                 try:
-                    from starhope.pdf_source_verify import verify_pdf_source_suspicions
+                    from starhope.pdf.source_verify import verify_pdf_source_suspicions
                     while not acquired:
                         DOCUMENT_TASKS.check_cancelled(task_id)
                         acquired = PDF_OCR_SEMAPHORE.acquire(timeout=0.25)
@@ -8288,8 +7381,8 @@ def run_docx_parsing_task(
         )
         diagnostics["math_locks_created"] = len(math_locks)
         DOCUMENT_TASKS.check_cancelled(task_id)
-        from starhope.word_hybrid_plan import build_word_hybrid_plan, word_hybrid_plan_diagnostics
-        from starhope.word_hybrid_request import request_word_hybrid
+        from starhope.word.word_hybrid_plan import build_word_hybrid_plan, word_hybrid_plan_diagnostics
+        from starhope.word.word_hybrid_request import request_word_hybrid
         hybrid_plan = None
         preserved_indices = frozenset()
         if docx_res.get("_source_review_evidence") is not None:
@@ -8434,8 +7527,8 @@ def run_docx_parsing_task(
             )
             acquired = False
             try:
-                from starhope.docx_source_evidence import prepare_docx_source_evidence
-                from starhope.docx_source_verify import verify_docx_source_suspicions
+                from starhope.word.docx_source_evidence import prepare_docx_source_evidence
+                from starhope.word.docx_source_verify import verify_docx_source_suspicions
 
                 evidence = prepare_docx_source_evidence(
                     file_bytes, output_dir=Path(TMP_UPLOAD_DIR), url_prefix=f"/{UPLOAD_DIR_REL}/tmp",
@@ -8672,7 +7765,7 @@ def _dispatch_document_project(project_id, analyze=False):
     options = dict(metadata["options"])
     task_id = str(uuid.uuid4())
     if state:
-        from starhope.pdf_task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
+        from starhope.pdf.task_resume import prepare_pdf_checkpoint, seal_pdf_checkpoint
         state = prepare_pdf_checkpoint(state,task_id=state["task_id"],
             document_sha256=metadata["source_sha256"],page_indices=state["page_indices"],
             strategy=state["strategy"],verify_suspicions=state["verify_suspicions"],
@@ -8791,7 +7884,7 @@ def _maintain_document_projects():
         _DOCUMENT_PROJECT_STOP.wait(60)
 
 
-from starhope.document_project_api import register_document_project_routes
+from starhope.document.document_project_api import register_document_project_routes
 register_document_project_routes(app,get_service=_document_project_service,
     dispatch_project=_dispatch_document_project,release_assets=_release_document_project_assets)
 

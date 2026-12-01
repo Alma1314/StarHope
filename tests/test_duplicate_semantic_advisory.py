@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from starhope.database import Question
-from starhope.question_duplicates import build_question_fingerprint
+from starhope.question.question_duplicates import build_question_fingerprint
 from starhope.semantic_index import EmbeddingConfig, SemanticIndex
 
 MODEL = "BAAI/bge-m3"
@@ -37,7 +37,7 @@ def _fake_index(tmp_path, question_id, vector):
 def test_semantic_hint_is_returned_without_changing_classification(
     db_session, tmp_path, monkeypatch
 ):
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     question = Question(content="完全不同情境下的等差数列题。", question_type="detailed_answer")
     db_session.add(question)
@@ -69,7 +69,7 @@ def test_semantic_hint_is_returned_without_changing_classification(
 
 
 def test_below_threshold_and_unconfigured_never_hint(db_session, tmp_path, monkeypatch):
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     question = Question(content="与查询无关的另一道题。", question_type="detailed_answer")
     db_session.add(question)
@@ -113,7 +113,7 @@ def test_below_threshold_and_unconfigured_never_hint(db_session, tmp_path, monke
 
 
 def test_embedding_failure_degrades_quietly(db_session, tmp_path, monkeypatch):
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     question = Question(content="向量服务故障时仍可保存。", question_type="detailed_answer")
     db_session.add(question)
@@ -144,7 +144,7 @@ def test_embedding_failure_degrades_quietly(db_session, tmp_path, monkeypatch):
 def test_api_exposes_advisory_and_never_changes_level(
     client, db_session, tmp_path, monkeypatch
 ):
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     question = Question(content="另一道完全不同的几何题。", question_type="detailed_answer")
     db_session.add(question)
@@ -188,14 +188,14 @@ def test_api_exposes_advisory_and_never_changes_level(
 
 
 def test_word_level_hit_skips_embedding_call(client, db_session, monkeypatch):
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     content = "题库已有的原题 $x=1$，求 $x+1$。"
     client_db = Question(content=content, question_type="single_choice")
     db_session.add(client_db)
     db_session.commit()
     # Word-level recall needs a stored fingerprint.
-    from starhope.question_duplicate_service import upsert_question_fingerprint
+    from starhope.question.question_duplicate_service import upsert_question_fingerprint
 
     upsert_question_fingerprint(
         db_session,
@@ -224,7 +224,7 @@ def test_word_level_hit_skips_embedding_call(client, db_session, monkeypatch):
 
 
 def test_disabled_switch_skips_embedding(db_session, tmp_path, monkeypatch):
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     question = Question(content="关闭开关后不应调用向量服务。", question_type="detailed_answer")
     db_session.add(question)
@@ -258,7 +258,7 @@ def test_settings_toggle_round_trips_and_takes_effect(
     client, db_session, tmp_path, monkeypatch
 ):
     import main
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     monkeypatch.setattr(main, "ENV_FILE", tmp_path / ".env")
     monkeypatch.setenv("SEMANTIC_DUPLICATE_ADVISORY", "true")
@@ -307,7 +307,7 @@ def test_settings_toggle_round_trips_and_takes_effect(
 
 
 def test_large_batch_skips_semantic_recall(client, monkeypatch):
-    import starhope.question_duplicate_service as service
+    import starhope.question.question_duplicate_service as service
 
     def forbidden(*_args, **_kwargs):
         raise AssertionError("批量查重不应逐题调用向量服务")

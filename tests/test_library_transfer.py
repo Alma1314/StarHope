@@ -21,8 +21,8 @@ from starhope.database import (
     QuestionKnowledgePoint, QuestionReference, QuestionSourceLabel,
 )
 from starhope import library_transfer as transfer
-from starhope.question_duplicate_service import fingerprint_for_question, prepare_fingerprint_values
-from starhope.question_references import (
+from starhope.question.question_duplicate_service import fingerprint_for_question, prepare_fingerprint_values
+from starhope.question.question_references import (
     reference_payloads, sync_question_references, sync_question_source_labels,
 )
 
@@ -114,7 +114,7 @@ def rewrite_zip(path, *, mutate_manifest=None, mutate_records=None, extra=None, 
 
 
 def test_share_contains_one_hashed_scoped_source_catalog_not_per_question(share):
-    from starhope.content_sources import content_source_export_files
+    from starhope.exporting.content_sources import content_source_export_files
     package, _ = share
     expected = content_source_export_files()
     with zipfile.ZipFile(package) as archive:
@@ -1065,7 +1065,7 @@ def test_incremental_question_json_rejects_ambiguous_or_malformed_data(tmp_path,
 
 
 def test_image_layout_rewrites_reuse_package_mapping_and_skip_empty_layouts():
-    from starhope.question_assets import rewrite_image_layout_paths
+    from starhope.question.question_assets import rewrite_image_layout_paths
     class NoRepeatedMapping(dict):
         def items(self):
             raise AssertionError("do not rebuild the package mapping per question")

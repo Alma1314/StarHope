@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from starhope.ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS, DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import AI_REQUEST_TIMEOUT_SECONDS, DOCUMENT_AI_TIMEOUT_SECONDS
 from starhope.processing_timeouts import TIKZ_COMPILE_TIMEOUT_SECONDS
 
 
@@ -60,7 +60,7 @@ def test_saved_env_is_loaded_before_business_timeout_aliases(tmp_path):
     script = """
 import pytest, json
 import main
-from starhope.ocr_figure_review import REVIEW_TIMEOUT_SECONDS
+from starhope.ocr.ocr_figure_review import REVIEW_TIMEOUT_SECONDS
 print('TIMEOUT_POLICY=' + json.dumps([main.get_settings()['request_timeouts'],
     main.CLASSIFICATION_TIMEOUT_SECONDS, REVIEW_TIMEOUT_SECONDS,
     main.request_tikz_completion.__kwdefaults__['timeout']]))

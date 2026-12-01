@@ -8,12 +8,12 @@ from sqlalchemy import create_engine, event, select, update
 from sqlalchemy.orm import sessionmaker
 
 from starhope.database import Base, Question
-from starhope import question_queries
-from starhope.question_queries import QuestionReadSnapshot, page_questions
-from starhope.question_references import (
+from starhope.question import question_queries
+from starhope.question.question_queries import QuestionReadSnapshot, page_questions
+from starhope.question.question_references import (
     reference_payloads, sync_question_references, sync_question_source_labels,
 )
-from starhope.question_search import (
+from starhope.question.question_search import (
     SQLITE_SEARCH_FUNCTION, apply_question_search, searchable_question_text,
 )
 

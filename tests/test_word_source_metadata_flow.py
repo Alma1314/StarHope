@@ -6,7 +6,7 @@ import uuid
 import pytest
 
 import main
-from starhope import docx_helper
+from starhope.word import docx_helper
 from starhope.task_manager import TaskCancelled
 
 

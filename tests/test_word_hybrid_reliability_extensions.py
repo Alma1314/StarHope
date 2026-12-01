@@ -1,6 +1,6 @@
 """Source declarations/values can be recognized without weakening boundaries."""
 import pytest
-from starhope.docx_helper import _new_diagnostics
+from starhope.word.docx_helper import _new_diagnostics
 from starhope.source_metadata import prepare_word_source_metadata
 
 def plan(source):

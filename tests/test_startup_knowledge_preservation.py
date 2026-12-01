@@ -1,6 +1,6 @@
 """Startup must preserve chapter-level, custom and cross-version classification."""
 import pytest
-from starhope.curriculums import CURRICULUM_NAMES, load_curriculum
+from starhope.knowledge.curriculums import CURRICULUM_NAMES, load_curriculum
 from starhope.database import Question, QuestionCurriculum
 
 

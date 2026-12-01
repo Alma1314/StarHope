@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from PIL import Image
-from starhope.ai_providers import resolve_text_provider
+from starhope.ai.ai_providers import resolve_text_provider
 
 
 def _image(root: Path, name: str) -> str:

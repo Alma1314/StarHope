@@ -5,9 +5,9 @@ import json
 import pytest
 import requests
 
-from starhope import pdf_symbol_risks as risks
-from starhope import pdf_source_verify as verify
-from starhope import prompts
+from starhope.pdf import symbol_risks as risks
+from starhope.pdf import source_verify as verify
+from starhope.ai import prompts
 from test_pdf_source_verify import setup as verification_setup, checks
 
 TICK = chr(96)

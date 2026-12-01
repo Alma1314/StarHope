@@ -4,8 +4,8 @@ from __future__ import annotations
 import hashlib
 import re
 
-from starhope.question_assets import _mask_literals, markdown_literal_ranges
-from starhope.math_markdown import _is_escaped
+from starhope.question.question_assets import _mask_literals, markdown_literal_ranges
+from starhope.importing.math_markdown import _is_escaped
 from starhope.content_locks import _formulas
 
 

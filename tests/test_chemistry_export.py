@@ -7,8 +7,8 @@ import pytest
 from PIL import Image
 import pymupdf
 
-from starhope import word_export_helper as word
-from starhope.paper_helper import build_latex_document, compile_tex_to_pdf
+from starhope.word import word_export_helper as word
+from starhope.exporting.paper_helper import build_latex_document, compile_tex_to_pdf
 from starhope.chemistry import wrap_chemical_drawing
 
 pytestmark=pytest.mark.skipif(os.getenv('STARHOPE_TEST_CHEMISTRY_NATIVE')!='1',reason='requires local XeLaTeX chemistry packages')

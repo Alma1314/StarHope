@@ -406,7 +406,7 @@ def validate_release_source():
     print("[validate] Validating release source imports and type annotations...")
     validation_code = (
         "from typing import get_type_hints; "
-        "from starhope.ai_json import parse_ai_json; "
+        "from starhope.ai.ai_json import parse_ai_json; "
         "get_type_hints(parse_ai_json)"
     )
     subprocess.check_call([sys.executable, "-c", validation_code], cwd=BASE_DIR)
@@ -1331,7 +1331,7 @@ def validate_windows_runtime(root):
             "import sqlite3, fastapi, uvicorn, sqlalchemy, greenlet, colorama; "
             "import pymupdf, pdf_inspector, sqlite_vec, cozo_embedded, pycozo; "
             "from markitdown.converters import PdfConverter; import pdfminer,pdfplumber; "
-            "import starhope.ai_json, scripts; "
+            "import starhope.ai.ai_json, scripts; "
             "assert sqlite_vec.loadable_path().endswith('vec0')"
         )
         subprocess.check_call(

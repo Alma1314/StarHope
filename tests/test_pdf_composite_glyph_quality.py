@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from starhope import pdf_inspector_helper as helper
+from starhope.pdf import inspector_helper as helper
 
 
 @pytest.mark.parametrize("components", ["\uf8f1\uf8f2\uf8f3", "\uf8fc\uf8fd\uf8fe", "⎧⎨⎩", "⎫⎬⎭"])

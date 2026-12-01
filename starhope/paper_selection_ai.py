@@ -7,16 +7,16 @@ import json
 import re
 from collections import Counter
 
-from .pdf_vision_request import completion_content
+from .pdf.vision_request import completion_content
 from .source_comments import strip_source_attribution_comment
 from .source_review_results import parse_review_response
 from .paper_selection import _content_key
-from .ai_providers import supports_classification_images
+from .ai.ai_providers import supports_classification_images
 from .asset_security import (InvalidImageError, UploadTooLargeError, normalize_raster_image,
                              read_stream_limited, resolve_upload_asset)
-from .knowledge_annotation_targets import extract_knowledge_annotation_targets
+from .knowledge.knowledge_annotation_targets import extract_knowledge_annotation_targets
 from .paths import UPLOADS_DIR
-from .question_assets import image_reference_spans
+from .question.question_assets import image_reference_spans
 
 
 MAX_REVIEW_CANDIDATES = 36

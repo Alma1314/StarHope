@@ -6,10 +6,10 @@ from copy import deepcopy
 from typing import Callable
 
 from starhope.source_review_results import parse_review_response as strict_json_loads
-from starhope.ai_providers import apply_model_thinking_policy
-from starhope.ai_knowledge_points import load_ai_knowledge_catalog
+from starhope.ai.ai_providers import apply_model_thinking_policy
+from starhope.ai.ai_knowledge_points import load_ai_knowledge_catalog
 from starhope.paper_parse import PAPER_SPLIT_TIMEOUT_SECONDS
-from starhope.pdf_vision_request import completion_content
+from starhope.pdf.vision_request import completion_content
 from starhope.source_metadata import (
     SourceMetadataContractError,
     SourceMetadataIdentityError,
@@ -19,7 +19,7 @@ from starhope.source_metadata import (
     source_metadata_diagnostics,
 )
 from starhope.task_manager import TaskCancelled
-from starhope.document_requests import is_retryable_document_http_status
+from starhope.document.document_requests import is_retryable_document_http_status
 
 
 class SourceMetadataPermanentHTTPError(SourceMetadataNoFallbackError):

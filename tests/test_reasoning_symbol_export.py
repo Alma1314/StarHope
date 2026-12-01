@@ -8,8 +8,8 @@ import subprocess
 
 import pytest
 
-from starhope.geometry_symbols import normalize_school_math_symbols
-from starhope.paper_helper import build_latex_document, clean_content_for_latex
+from starhope.exporting.geometry_symbols import normalize_school_math_symbols
+from starhope.exporting.paper_helper import build_latex_document, clean_content_for_latex
 
 
 @pytest.mark.parametrize("source,expected", [

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from starhope.knowledge_annotation_guidance import (
+from starhope.knowledge.knowledge_annotation_guidance import (
     KNOWLEDGE_ANNOTATION_GUIDANCE_VERSION, build_knowledge_annotation_guidance,
 )
 
@@ -77,7 +77,7 @@ def test_catalogue_order_does_not_change_guidance_and_no_global_catalogue_is_req
 
 
 def test_ai_directory_keeps_all_identities_without_broad_search_aliases():
-    from starhope.ai_knowledge_points import build_ai_knowledge_prompt
+    from starhope.ai.ai_knowledge_points import build_ai_knowledge_prompt
     catalog = [row("1932", "利用二项分布求分布列", original_name="二项分布", aliases=["二项分布"]),
                row("local:custom", "老师定义的函数目标", original_name="来源旧名", aliases=["函数"])]
     frozen = deepcopy(catalog)

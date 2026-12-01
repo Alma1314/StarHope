@@ -79,7 +79,7 @@ def recover_pdf_text_pages(file_bytes: bytes, pages: list[dict], *, check_cancel
     ponytail: at most ten pages per import, one 30-second child process; expand
     only after profiling real documents, rather than multiplying local work.
     """
-    from starhope.pdf_inspector_helper import _PAINT_VISIBILITY_REASON
+    from starhope.pdf.inspector_helper import _PAINT_VISIBILITY_REASON
     # A physically proved obstruction cannot be repaired by another text
     # extractor. Reuse that rejection without reopening the original PDF.
     rejected = [row for row in pages if row.get("needs_ocr") and row.get("source") != "pdf-inspector-legacy"
@@ -87,8 +87,8 @@ def recover_pdf_text_pages(file_bytes: bytes, pages: list[dict], *, check_cancel
     if not rejected or find_spec("markitdown") is None:
         return
     import pymupdf as fitz
-    from starhope.pdf_source_scopes import _physical_assessment
-    from starhope.pdf_inspector_helper import native_text_quality_reasons, _has_math_formula_loss
+    from starhope.pdf.source_scopes import _physical_assessment
+    from starhope.pdf.inspector_helper import native_text_quality_reasons, _has_math_formula_loss
 
     with fitz.open(stream=file_bytes, filetype="pdf") as document, tempfile.TemporaryDirectory(
         prefix="starhope-markitdown-"

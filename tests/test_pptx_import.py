@@ -4,7 +4,7 @@ import zipfile
 import pytest
 from PIL import Image
 
-from starhope.pptx_helper import extract_pptx_markdown
+from starhope.importing.pptx_helper import extract_pptx_markdown
 
 P = "http://schemas.openxmlformats.org/presentationml/2006/main"
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"

@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from starhope.paper_helper import build_latex_document, build_restricted_tex_environment
+from starhope.exporting.paper_helper import build_latex_document, build_restricted_tex_environment
 
 
 def _item(number, content, *, qtype="fill_in_blank", space=0):

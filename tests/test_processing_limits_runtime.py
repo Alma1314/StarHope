@@ -15,7 +15,7 @@ import pymupdf as fitz
 from fastapi.testclient import TestClient
 import main
 from starhope.asset_security import MAX_PDF_BYTES,MAX_SINGLE_IMAGE_BYTES,MAX_IMAGE_PIXELS
-from starhope.tex_helper import MAX_TEX_BYTES
+from starhope.importing.tex_helper import MAX_TEX_BYTES
 from starhope.database import SessionLocal,Question,engine
 assert Path(engine.url.database).resolve().parent==Path.cwd()
 assert not Path('.env').exists()

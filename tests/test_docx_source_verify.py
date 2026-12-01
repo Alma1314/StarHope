@@ -1,5 +1,5 @@
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 from copy import deepcopy
 import hashlib
 import json
@@ -8,8 +8,8 @@ from types import SimpleNamespace
 from PIL import Image, ImageDraw
 import pytest
 
-from starhope import docx_source_verify as verify
-from starhope.ai_providers import resolve_ocr_provider
+from starhope.word import docx_source_verify as verify
+from starhope.ai.ai_providers import resolve_ocr_provider
 from starhope.content_locks import _source_parts, lock_visible_math, reconcile_visible_math
 from starhope.task_manager import TaskCancelled
 
@@ -70,7 +70,7 @@ def test_visual_confirmation_preserves_content_evidence_and_unrelated_unmatched(
 
 
 def _signed_footer_evidence(state, tmp_path, monkeypatch):
-    from starhope import docx_source_evidence as renderer
+    from starhope.word import docx_source_evidence as renderer
     from test_docx_footer_cache_render_evidence import package
     import pymupdf as fitz
     monkeypatch.setattr(renderer, 'SYSTEM_GENERATED_DIR', tmp_path / 'isolated-system')

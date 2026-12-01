@@ -20,9 +20,9 @@ def _base():
 
 
 HELPERS = r'''
-from starhope.pdf_task_resume import prepare_pdf_checkpoint,seal_pdf_checkpoint
+from starhope.pdf.task_resume import prepare_pdf_checkpoint,seal_pdf_checkpoint
 from starhope.content_locks import lock_visible_math
-from starhope.pdf_inspector_helper import merge_pdf_page_texts
+from starhope.pdf.inspector_helper import merge_pdf_page_texts
 
 OPTIONS={"generate_answers":False,"page_range":None,"pdf_strategy":"force_ocr",
          "pdf_verify_suspicions":False,"paper_title":"repair fixture"}
@@ -275,7 +275,7 @@ main.inspect_and_extract_pdf=lambda *_a,**_kw:{"pdf_type":"mixed","pages":[
     {"page_index":index,"markdown":"","needs_ocr":True,
      "quality_reasons":["native_formula_missing_after_quality_upgrade"] if index!=3 else []}
     for index in range(7)]}
-from starhope import pdf_native_regions
+from starhope.pdf import native_regions as pdf_native_regions
 pdf_native_regions.plan_pdf_regions=lambda *_a,**_kw:None
 ocr_calls.clear()
 def refresh_ocr(path,**kwargs):

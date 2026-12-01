@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from starhope.paper_helper import build_latex_document, clean_content_for_latex
+from starhope.exporting.paper_helper import build_latex_document, clean_content_for_latex
 from starhope.source_comments import SOURCE_ATTRIBUTION_PREFIX, SOURCE_ATTRIBUTION_SUFFIX
 
 
@@ -150,7 +150,7 @@ def test_image_only_source_keeps_hidden_header_hidden_after_detachment():
 
 
 def test_source_example_after_image_still_prevents_end_group_detachment():
-    from starhope.paper_helper import _split_export_image_anchors
+    from starhope.exporting.paper_helper import _split_export_image_anchors
     source = "题干\n" + IMAGE + "\n" + r"\verb|\begin{choices}|"
     assert _split_export_image_anchors(source) == (source, "")
 

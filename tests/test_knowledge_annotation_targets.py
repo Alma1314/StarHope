@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import pytest
 
-from starhope.knowledge_annotation_targets import (
+from starhope.knowledge.knowledge_annotation_targets import (
     diagnose_knowledge_target_coverage,
     extract_knowledge_annotation_targets,
     knowledge_annotation_targets_for_prompt,

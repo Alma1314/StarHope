@@ -221,7 +221,7 @@ PDF_FIDELITY_MODULE_SHA256 = {'pdf_figures.py': '0040446c7e9e3f0d3c2a52090041e7b
 
 @pytest.mark.parametrize("filename", MODULE_HASHES)
 def test_cloud_pdf_modules_match_original_bytes(filename):
-    content = (ROOT / "starhope" / filename).read_bytes()
+    content = (ROOT / "starhope" / "pdf" / filename.removeprefix("pdf_")).read_bytes()
     if filename in PDF_FIDELITY_MODULE_SHA256:
         assert hashlib.sha256(content).hexdigest() == PDF_FIDELITY_MODULE_SHA256[filename]
         return
@@ -284,7 +284,7 @@ def test_cloud_pdf_paid_prompt_outputs_match_original_golden(name):
     frozen upstream revision. Runtime tests neither fetch Git nor execute a
     historical fixture which could accidentally change with current code.
     """
-    from starhope import prompts
+    from starhope.ai import prompts
 
     regions = [{"id": "r1", "page_info": PROMPT_PAGE_INFO},
                {"id": "r2", "page_info": {"candidates": []}}]
@@ -301,7 +301,7 @@ def test_cloud_pdf_paid_prompt_outputs_match_original_golden(name):
     }
     value = values[name]()
     if name in {"parse_extract", "parse_generate"}:
-        from starhope.ai_knowledge_points import build_ai_knowledge_prompt
+        from starhope.ai.ai_knowledge_points import build_ai_knowledge_prompt
         addition = build_ai_knowledge_prompt()
         field = '      "knowledge_points": [],\n'
         assert value.count(addition) == value.count(field) == 1

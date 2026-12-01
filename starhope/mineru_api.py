@@ -10,8 +10,8 @@ import uuid
 
 import requests
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
-from starhope.pdf_mineru_source import (
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.pdf.mineru_source import (
     MAX_MINERU_BUNDLE_BYTES, MAX_MINERU_DOCUMENT_BYTES, MAX_MINERU_DOCUMENT_PAGES, load_mineru_pdf_source,
 )
 

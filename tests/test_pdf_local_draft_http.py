@@ -136,7 +136,7 @@ with TestClient(main.app)as client:
     else:
         expected=deepcopy(first["data"])
         if CASE=="old_accepted":
-            from starhope.document_project_parse import _decode,_encode
+            from starhope.document.document_project_parse import _decode,_encode
             manifest=json.loads((main.DOCUMENT_PROJECTS.root/pid/"manifest.json").read_text())
             for name,entry in manifest["stages"].items():
                 if name.startswith("legacy-accepted-"):

@@ -4,7 +4,7 @@ import hashlib
 
 import pytest
 
-from starhope.ai_knowledge_points import annotate_ai_knowledge_points
+from starhope.ai.ai_knowledge_points import annotate_ai_knowledge_points
 
 
 CATALOG = [{"code": "demo:goal", "name": "直接目标"},

@@ -22,9 +22,9 @@ from starhope.db_migrations import LATEST_SCHEMA_VERSION
 
 
 NEW_RUNTIME_MODULES = (
-    "starhope/question_reads.py",
-    "starhope/background_export.py",
-    "starhope/question_queries.py",
+    "starhope/question/question_reads.py",
+    "starhope/exporting/background_export.py",
+    "starhope/question/question_queries.py",
 )
 
 
@@ -70,9 +70,9 @@ def test_actual_portable_copy_includes_both_new_runtime_modules(portable_source_
     assert not (tree / "tests").exists()
     assert {p.name for p in (tree / "static/uploads").iterdir()} == {".gitkeep"}
     run_child(tree, """
-        from starhope.question_reads import find_association_candidates, question_summary_load_options
-        from starhope.background_export import DatabaseExportQueue
-        from starhope.question_queries import QuestionReadSnapshot, page_questions
+        from starhope.question.question_reads import find_association_candidates, question_summary_load_options
+        from starhope.exporting.background_export import DatabaseExportQueue
+        from starhope.question.question_queries import QuestionReadSnapshot, page_questions
         from starhope.paths import DATABASE_FILE
         assert callable(find_association_candidates)
         assert callable(question_summary_load_options)
@@ -91,7 +91,7 @@ from starhope import database
 from starhope.database import (
     Question, QuestionCurriculum, QuestionKnowledgePoint, KnowledgePoint, SessionLocal,
 )
-from starhope.curriculums import build_default_metadata
+from starhope.knowledge.curriculums import build_default_metadata
 
 database.init_db()
 image_url = '/static/uploads/old-user-diagram.png'

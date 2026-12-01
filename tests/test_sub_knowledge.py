@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import create_engine
 
 from starhope import db_migrations
-from starhope.curriculums import CURRICULUM_NAMES, build_default_metadata
+from starhope.knowledge.curriculums import CURRICULUM_NAMES, build_default_metadata
 from starhope.database import Base, Question, QuestionCurriculum, QuestionSubKnowledge
 from starhope.sub_knowledge import normalize_sub_knowledge, resolve_active_version
 

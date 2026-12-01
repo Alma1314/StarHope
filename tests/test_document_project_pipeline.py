@@ -6,11 +6,11 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-import starhope.document_project_pipeline as module
-from starhope.ai_providers import resolve_text_provider
-from starhope.document_project_pipeline import PLAN_STAGE, RESULT_STAGE, parse_project_pdf
-from starhope.document_projects import DocumentProjectStore, ProjectCorrupt
-from starhope.pdf_local_structure import PdfLocalStructureError
+import starhope.document.document_project_pipeline as module
+from starhope.ai.ai_providers import resolve_text_provider
+from starhope.document.document_project_pipeline import PLAN_STAGE, RESULT_STAGE, parse_project_pdf
+from starhope.document.document_projects import DocumentProjectStore, ProjectCorrupt
+from starhope.pdf.local_structure import PdfLocalStructureError
 from starhope.task_manager import TaskCancelled
 
 
@@ -21,7 +21,7 @@ PROVIDER = resolve_text_provider("deepseek-flash", {"DEEPSEEK_API_KEY": "fake-of
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
     monkeypatch.setattr(requests.sessions.Session, "request", lambda *_a, **_kw: pytest.fail("Real model requests forbidden"))
-    monkeypatch.setattr("starhope.pdf_vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
+    monkeypatch.setattr("starhope.pdf.vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
 
 
 @pytest.fixture

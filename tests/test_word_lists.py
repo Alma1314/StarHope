@@ -4,7 +4,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from starhope.word_lists import LatexList, LatexListItem, find_latex_lists
+from starhope.word.word_lists import LatexList, LatexListItem, find_latex_lists
 
 
 SIMPLE = r"\begin{enumerate}\item 求 $E$ 的方程；\item 求 $k$.\end{enumerate}"

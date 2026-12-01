@@ -3,8 +3,8 @@ import struct
 
 import pytest
 
-from starhope.mtef_helper import decode_mtef_formula
-from starhope.omml_helper import normalize_word_formula_latex
+from starhope.word.mtef_helper import decode_mtef_formula
+from starhope.word.omml_helper import normalize_word_formula_latex
 
 
 def char(code,style=3,font_position=None):

@@ -144,7 +144,7 @@ def test_mineru_ocr_upload_sends_bound_transcript_to_selected_api(monkeypatch):
     from time import monotonic, sleep
 
     import main
-    from starhope import pdf_page_vision
+    from starhope.pdf import page_vision as pdf_page_vision
 
     original = pdf("Source page with material")
     transcript = "一、解答题\n1. 计算 $1+1$。\n\n【答案】$2$。"

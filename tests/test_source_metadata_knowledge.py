@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from starhope.docx_helper import _new_diagnostics
+from starhope.word.docx_helper import _new_diagnostics
 from starhope.source_metadata import (
     _map_normalized_source_evidence, apply_source_metadata_response,
     build_source_metadata_messages, prepare_word_source_metadata,
@@ -26,7 +26,7 @@ CATALOG = [{"code": "local:source-function", "name": "函数求值",
 def offline(monkeypatch):
     monkeypatch.setattr("requests.sessions.Session.request",
                         lambda *_a, **_k: pytest.fail("No live model requests"))
-    for module in ("source_metadata_request", "source_hybrid_request", "ai_knowledge_points"):
+    for module in ("source_metadata_request", "source_hybrid_request", "ai.ai_knowledge_points"):
         monkeypatch.setattr(f"starhope.{module}.load_ai_knowledge_catalog", lambda: deepcopy(CATALOG))
 
 
@@ -142,7 +142,7 @@ def test_word_request_copies_catalogue_before_transport_mutates_it(monkeypatch, 
         loads.append(True)
         return catalogue
     monkeypatch.setattr("starhope.source_metadata_request.load_ai_knowledge_catalog", load)
-    monkeypatch.setattr("starhope.ai_knowledge_points.load_ai_knowledge_catalog",
+    monkeypatch.setattr("starhope.ai.ai_knowledge_points.load_ai_knowledge_catalog",
                         lambda: pytest.fail("Response cannot reread catalogue"))
     def post(_provider, payload, **_options):
         posts.append(payload)
@@ -162,7 +162,7 @@ def test_hybrid_routes_and_scoped_retry_keep_one_catalogue(monkeypatch, tmp_path
         loads.append(True)
         return catalogue
     monkeypatch.setattr("starhope.source_hybrid_request.load_ai_knowledge_catalog", load)
-    monkeypatch.setattr("starhope.ai_knowledge_points.load_ai_knowledge_catalog",
+    monkeypatch.setattr("starhope.ai.ai_knowledge_points.load_ai_knowledge_catalog",
                         lambda: pytest.fail("Response cannot reread catalogue"))
     def post(_provider, payload, **_options):
         posts.append(payload)

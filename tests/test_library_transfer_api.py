@@ -19,7 +19,8 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from starhope import database, sync_helper
+from starhope import database
+from starhope.exporting import sync_helper
 from starhope.backup import verify_full_backup
 from starhope.database import (
     Base, KnowledgePoint, Paper, Question, QuestionCurriculum,

@@ -555,7 +555,7 @@ security.SAFE_IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".w
 security.resolve_upload_asset = lambda *_args, **_kwargs: None
 sys.modules["starhope.asset_security"] = security
 
-import starhope.paper_helper
+import starhope.exporting.paper_helper
 """
     result = subprocess.run(
         [sys.executable, "-c", code],
@@ -677,9 +677,9 @@ def test_release_copy_excludes_internal_tools_and_preserves_runtime_imports(
         "starhope/backup.py",
         "starhope/db_migrations.py",
         "starhope/database.py",
-        "starhope/sync_helper.py",
-        "starhope/ocr_illustrations.py",
-        "starhope/ocr_figure_review.py",
+        "starhope/exporting/sync_helper.py",
+        "starhope/ocr/ocr_illustrations.py",
+        "starhope/ocr/ocr_figure_review.py",
         "starhope/ocr_raster_layout.py",
         *INTERNAL_TOOL_MODULE_PATHS,
         *NON_RUNTIME_RELEASE_SCRIPT_PATHS,
@@ -716,8 +716,8 @@ def test_release_copy_excludes_internal_tools_and_preserves_runtime_imports(
         # A release branch may precede the optional product module. Test it
         # only when this branch contains it; never borrow uncommitted sources.
         *(("starhope.sub_knowledge",) if (PROJECT_ROOT / "starhope/sub_knowledge.py").is_file() else ()),
-        "starhope.question_assets",
-        "starhope.curriculums",
+        "starhope.question.question_assets",
+        "starhope.knowledge.curriculums",
         "starhope.storage_access",
         "scripts.local_launcher",
         "scripts.windows_launcher",
@@ -756,9 +756,9 @@ def test_release_copy_excludes_internal_tools_and_preserves_runtime_imports(
         "starhope/backup.py",
         "starhope/db_migrations.py",
         "starhope/database.py",
-        "starhope/sync_helper.py",
-        "starhope/ocr_illustrations.py",
-        "starhope/ocr_figure_review.py",
+        "starhope/exporting/sync_helper.py",
+        "starhope/ocr/ocr_illustrations.py",
+        "starhope/ocr/ocr_figure_review.py",
         "starhope/ocr_raster_layout.py",
         "starhope/resources/classification_proposal.example.json",
         "starhope/vendor/knowledge_backfill.py",
@@ -798,7 +798,7 @@ sys.path.insert(0, str(root))
 for name in sys.argv[2:]:
     module = importlib.import_module(name)
     assert Path(module.__file__).resolve().is_relative_to(root), name
-from starhope.curriculums import load_curriculum
+from starhope.knowledge.curriculums import load_curriculum
 assert load_curriculum("A")["必修一"]["1. 集合"] == ["1.1 集合的概念"]
 """
     result = subprocess.run(

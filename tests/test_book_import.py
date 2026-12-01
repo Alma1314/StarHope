@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from starhope.book_import import assemble_book, extract_book, validate_batch, build_book_prompt, looks_like_answer_key
-from starhope.ai_providers import resolve_text_provider
+from starhope.importing.book_import import assemble_book, extract_book, validate_batch, build_book_prompt, looks_like_answer_key
+from starhope.ai.ai_providers import resolve_text_provider
 from starhope.task_manager import TaskCancelled
 
 METADATA = {"question_types": ["detailed_answer", "single_choice", "fill_in_blank"],
@@ -365,7 +365,7 @@ def test_cancellation_and_oversized_input_never_start_a_paid_request():
 
 
 def test_import_receipt_binds_subject_and_topics_but_keeps_historical_default():
-    from starhope.document_project_import import import_payload_hash
+    from starhope.document.document_project_import import import_payload_hash
     original = {"content": "原文"}
     default = {**original, "subject": "数学", "subject_topics": ""}
     assert import_payload_hash(original) == import_payload_hash(default)

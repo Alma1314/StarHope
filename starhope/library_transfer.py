@@ -28,7 +28,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import selectinload
 
 from starhope import __version__
-from starhope.content_sources import (
+from starhope.exporting.content_sources import (
     CONTENT_SOURCES_JSON_NAME, CONTENT_SOURCES_NOTICE_NAME,
     content_source_export_files, validate_content_sources,
 )
@@ -40,19 +40,19 @@ from starhope.database import (
     KnowledgePoint, KnowledgePointCurriculum, LibraryImportReceipt, Question, QuestionCurriculum,
     QuestionKnowledgePoint, QuestionReference, QuestionSourceLabel,
 )
-from starhope.curriculums import CURRICULUM_NAMES
+from starhope.knowledge.curriculums import CURRICULUM_NAMES
 from starhope.storage_access import check_directory_access
 from starhope.image_layout import image_key, normalize_image_layouts
-from starhope.knowledge_points import METADATA_FIELDS, apply_knowledge_point_filters, is_zxxk_catalog_code
-from starhope.question_assets import (
+from starhope.knowledge.knowledge_points import METADATA_FIELDS, apply_knowledge_point_filters, is_zxxk_catalog_code
+from starhope.question.question_assets import (
     embedded_question_assets, image_reference_spans, rewrite_image_layout_paths,
     rewrite_question_asset_paths, rewrite_structured_asset_paths,
     structured_question_assets,
 )
-from starhope.question_references import normalize_book_key, normalize_label_key, text_sha256
+from starhope.question.question_references import normalize_book_key, normalize_label_key, text_sha256
 from starhope.paths import SYSTEM_GENERATED_DIR
 from starhope.sub_knowledge import normalize_sub_knowledge
-from starhope.sync_helper import serialize_exchange_questions
+from starhope.exporting.sync_helper import serialize_exchange_questions
 
 FORMAT = "starhope-library-transfer"
 FORMAT_VERSION = 1
@@ -802,7 +802,7 @@ def _existing_question_ids(db, question_ids):
 def select_library_question_ids(db, *, filters=None, active_version="A") -> list[int]:
     """Resolve an explicit stable-ID selection, without loading question bodies."""
     _library_read_snapshot(db, active_version)
-    from starhope.question_ordering import sequence_order
+    from starhope.question.question_ordering import sequence_order
     rows = _library_filtered_query(db, filters).order_by(*sequence_order()).limit(MAX_QUESTIONS + 1).all()
     if len(rows) > MAX_QUESTIONS:
         raise ValueError(f"单次分享最多 {MAX_QUESTIONS} 道题，请缩小筛选范围")
@@ -819,7 +819,7 @@ def preview_library_questions(db, *, filters=None, question_ids=None, page=1,
     if question_ids is not None:
         _question_ids(question_ids, allow_empty=True)
     _library_read_snapshot(db, active_version)
-    from starhope.question_ordering import sequence_order
+    from starhope.question.question_ordering import sequence_order
     missing = []
     if question_ids is not None:
         existing = _existing_question_ids(db, question_ids)
@@ -878,7 +878,7 @@ def export_library_zip(db, output_path: Path, *, uploads_dir: Path,
         query = db.query(Question.id)
         if source_keywords:
             query = query.filter(or_(*(Question.source.contains(value, autoescape=True) for value in source_keywords)))
-        from starhope.question_ordering import sequence_order
+        from starhope.question.question_ordering import sequence_order
         export_ids = [qid for qid, in query.order_by(*sequence_order()).limit(MAX_QUESTIONS + 1)]
     if not export_ids or len(export_ids) > MAX_QUESTIONS:
         raise ValueError("分享包没有题目，或题目数量超过上限")
@@ -1025,7 +1025,7 @@ def _prepare_reference_row(record, reference, replacements, rewritten_fields):
 
 def _prepare_import_rows(package, staged_uploads, rows, progress):
     """Stage bounded batches of database-independent data before taking app locks."""
-    from starhope.question_duplicate_service import fingerprint_for_question, prepare_fingerprint_values
+    from starhope.question.question_duplicate_service import fingerprint_for_question, prepare_fingerprint_values
 
     replacements = {}
     for asset in package["assets"]:
@@ -1137,8 +1137,8 @@ def import_library_zip(db, archive_path: Path, *, uploads_dir: Path, active_vers
         if isinstance(raw, sqlite3.Connection) and not raw.in_transaction:
             connection.exec_driver_sql("BEGIN IMMEDIATE")
         points = _import_points(db, package["definitions"])
-        from starhope.question_duplicate_service import upsert_prepared_fingerprints
-        from starhope.question_ordering import next_append_order
+        from starhope.question.question_duplicate_service import upsert_prepared_fingerprints
+        from starhope.question.question_ordering import next_append_order
 
         # Reserve consecutive positions in the transaction that owns the write
         # lock, rather than finding MAX(display_order) for every insert.

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-from starhope import ai_stream
+from starhope.ai import ai_stream
 from starhope.task_manager import TaskCancelled
 
 

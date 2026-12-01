@@ -170,7 +170,7 @@ def test_type_metadata_does_not_break_numeric_delimiter_matching(returned):
 
 @pytest.mark.skipif(not os.environ.get('STARHOPE_PDF_CHALLENGE_TASK'), reason='local challenge PDF cache is opt-in')
 def test_challenge_pdf_cached_four_questions_match_original_numbers_and_comments():
-    from starhope.pdf_inspector_helper import merge_pdf_page_texts
+    from starhope.pdf.inspector_helper import merge_pdf_page_texts
     task = json.loads(Path(os.environ['STARHOPE_PDF_CHALLENGE_TASK']).read_text())
     source = re.sub(r'<!-- STARHOPE_PDF_PAGE:\d+ -->', '', merge_pdf_page_texts(
         [page['markdown'] for page in task['pdf_source_pages']]))
@@ -786,8 +786,8 @@ def test_notice_heading_inside_an_existing_section_cannot_hide_questions():
 
 @pytest.mark.skipif(not os.getenv("STARHOPE_PDF_SOURCE_TASK"), reason="optional local captured PDF import task")
 def test_captured_task_replay_uses_exact_page_evidence_without_any_model():
-    from starhope.pdf_figures import clear_resolved_figure_placeholders
-    from starhope.pdf_layout import apply_figure_anchors
+    from starhope.pdf.figures import clear_resolved_figure_placeholders
+    from starhope.pdf.layout import apply_figure_anchors
 
     task = json.loads(Path(os.environ["STARHOPE_PDF_SOURCE_TASK"]).read_text())
     pages = {

@@ -1,6 +1,6 @@
 """Real PDF crops and stubbed model responses: no network or production data."""
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 
 import io
 import json
@@ -13,13 +13,13 @@ import pymupdf as fitz
 import pytest
 from PIL import Image
 
-from starhope import pdf_figures
+from starhope.pdf import figures as pdf_figures
 from starhope.task_manager import TaskCancelled
 
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
-    monkeypatch.setattr("starhope.pdf_vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
+    monkeypatch.setattr("starhope.pdf.vision_request.PDF_VISION_RETRY_DELAY_SECONDS", 0)
     def fail(*args, **kwargs):
         raise AssertionError("Tests must not contact a model")
     monkeypatch.setattr("requests.sessions.Session.request", fail)
@@ -223,7 +223,7 @@ def test_containment_requires_nearly_all_of_meaningfully_smaller_crop(first, sec
 
 
 def test_local_guard_created_group_child_overlap_keeps_both_assets_and_source(tmp_path, monkeypatch):
-    from starhope import pdf_raster_guard
+    from starhope.pdf import raster_guard as pdf_raster_guard
     original_inspection = pdf_figures.inspect_pdf_page
     def inspection(page, index):
         return {**original_inspection(page, index), "full_page_image": True}
@@ -250,7 +250,7 @@ def test_local_guard_created_group_child_overlap_keeps_both_assets_and_source(tm
 
 @pytest.mark.parametrize("completed_left", [90, 100])
 def test_component_completion_expands_only_its_proven_side_and_keeps_review(tmp_path, monkeypatch, completed_left):
-    from starhope import pdf_raster_guard
+    from starhope.pdf import raster_guard as pdf_raster_guard
     original_inspection = pdf_figures.inspect_pdf_page
     def inspection(page, index):
         return {**original_inspection(page, index), "full_page_image": True,
@@ -311,7 +311,7 @@ def test_degenerate_model_box_is_not_cropped_and_keeps_its_placeholder(tmp_path,
 
 
 def test_guard_rejection_skips_crop_and_keeps_placeholder(tmp_path, monkeypatch):
-    from starhope import pdf_raster_guard
+    from starhope.pdf import raster_guard as pdf_raster_guard
 
     def guard(_path, box, **_kwargs):
         return {"bbox": box, "changed": False, "accept": False, "status": "suspect",
@@ -359,7 +359,7 @@ def test_cancel_after_vision_stops_before_crop(tmp_path, monkeypatch):
 
 
 def test_vision_request_uses_selected_provider_and_tracks_usage(tmp_path, monkeypatch):
-    from starhope.ai_providers import resolve_ocr_provider
+    from starhope.ai.ai_providers import resolve_ocr_provider
     provider = resolve_ocr_provider("siliconflow", {"SILICONFLOW_API_KEY": "unused-test-key",
         "SILICONFLOW_OCR_MODEL": "Qwen/Qwen3-VL-8B-Instruct"})
     monkeypatch.setattr(pdf_figures, "resolve_ocr_provider", lambda _: provider)
@@ -385,7 +385,7 @@ def test_vision_request_uses_selected_provider_and_tracks_usage(tmp_path, monkey
 
 
 def test_verified_qwen38_layout_uses_json_mode_and_no_implicit_reasoning(tmp_path, monkeypatch):
-    from starhope.ai_providers import resolve_ocr_provider
+    from starhope.ai.ai_providers import resolve_ocr_provider
     provider = resolve_ocr_provider("siliconflow", {"SILICONFLOW_API_KEY": "unused",
                                                   "SILICONFLOW_OCR_MODEL": "Qwen/Qwen3.8-27B"})
     monkeypatch.setattr(pdf_figures, "resolve_ocr_provider", lambda _: provider)
@@ -404,7 +404,7 @@ def test_verified_qwen38_layout_uses_json_mode_and_no_implicit_reasoning(tmp_pat
 
 
 def test_truncated_layout_response_is_rejected_even_if_json_valid(tmp_path, monkeypatch):
-    from starhope.ai_providers import resolve_ocr_provider
+    from starhope.ai.ai_providers import resolve_ocr_provider
     provider = resolve_ocr_provider("siliconflow", {"SILICONFLOW_API_KEY": "unused"})
     monkeypatch.setattr(pdf_figures, "resolve_ocr_provider", lambda _: provider)
     path = tmp_path / "page.png"
@@ -419,7 +419,7 @@ def test_truncated_layout_response_is_rejected_even_if_json_valid(tmp_path, monk
 
 
 def test_layout_timeout_retries_once_with_exact_http_budget(tmp_path, monkeypatch):
-    from starhope.ai_providers import resolve_ocr_provider
+    from starhope.ai.ai_providers import resolve_ocr_provider
     import requests
     provider = resolve_ocr_provider("siliconflow", {"SILICONFLOW_API_KEY": "unused"})
     monkeypatch.setattr(pdf_figures, "resolve_ocr_provider", lambda _: provider)
@@ -442,7 +442,7 @@ def test_layout_timeout_retries_once_with_exact_http_budget(tmp_path, monkeypatc
 
 
 def test_native_layout_bad_geometry_does_not_repeat_paid_call(tmp_path, monkeypatch):
-    from starhope.ai_providers import resolve_ocr_provider
+    from starhope.ai.ai_providers import resolve_ocr_provider
     provider = resolve_ocr_provider("siliconflow", {"SILICONFLOW_API_KEY": "unused"})
     monkeypatch.setattr(pdf_figures, "resolve_ocr_provider", lambda _: provider)
     path = tmp_path / "page.png"
@@ -669,7 +669,7 @@ def test_review_report_identifies_question_and_hides_internal_geometry():
 
 def test_layout_aware_ocr_reuses_joint_layout_without_second_vision_request(monkeypatch):
     import main
-    from starhope import pdf_page_vision
+    from starhope.pdf import page_vision as pdf_page_vision
     task_id = str(uuid.uuid4())
     source = "1. Refer to the diagram.\n[插图待补: 图1]\nFind the answer."
     calls = []

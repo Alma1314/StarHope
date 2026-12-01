@@ -11,8 +11,8 @@ from PIL import Image
 
 import pytest
 
-from starhope.docx_helper import extract_docx_markdown, _new_diagnostics
-from starhope.word_hybrid_plan import (
+from starhope.word.docx_helper import extract_docx_markdown, _new_diagnostics
+from starhope.word.word_hybrid_plan import (
     MAX_GROUPS, WordHybridPlanError, build_word_hybrid_plan,
     require_word_hybrid_plan, word_hybrid_plan_diagnostics,
 )

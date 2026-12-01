@@ -1,6 +1,6 @@
 import pytest
 
-from starhope.fraction_style import normalize_fraction_style
+from starhope.exporting.fraction_style import normalize_fraction_style
 
 
 @pytest.mark.parametrize("opening,closing", [("$", "$"), ("$$", "$$"), (r"\(", r"\)"), (r"\[", r"\]")])

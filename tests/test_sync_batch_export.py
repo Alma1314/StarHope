@@ -8,13 +8,13 @@ import pytest
 from sqlalchemy import create_engine, event, inspect
 from sqlalchemy.orm import Session
 
-from starhope import sync_helper
-from starhope.content_sources import CONTENT_SOURCES_NOTICE_NAME, content_source_export_files
+from starhope.exporting import sync_helper
+from starhope.exporting.content_sources import CONTENT_SOURCES_NOTICE_NAME, content_source_export_files
 from starhope.database import (
     Base, KnowledgePoint, KnowledgePointCurriculum, Question, QuestionCurriculum,
     QuestionKnowledgePoint,
 )
-from starhope.question_references import sync_question_references, sync_question_source_labels
+from starhope.question.question_references import sync_question_references, sync_question_source_labels
 
 
 @pytest.fixture

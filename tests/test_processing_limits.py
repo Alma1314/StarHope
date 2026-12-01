@@ -4,8 +4,8 @@ from dataclasses import FrozenInstanceError, asdict
 import pytest
 
 from starhope.processing_limits import ProcessingLimits, LIMIT_SPECS, resolve_processing_limits
-from starhope.classification_policy import resolve_classification_policy
-from starhope.ai_providers import apply_model_thinking_policy, resolve_text_provider
+from starhope.ai.classification_policy import resolve_classification_policy
+from starhope.ai.ai_providers import apply_model_thinking_policy, resolve_text_provider
 
 
 def test_existing_defaults_and_immutable_policy():

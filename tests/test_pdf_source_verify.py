@@ -1,6 +1,6 @@
 """Safety and cost boundaries for optional PDF source suspicion verification."""
 
-from starhope.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
+from starhope.ai.ai_timeouts import DOCUMENT_AI_TIMEOUT_SECONDS
 
 from copy import deepcopy
 import json
@@ -10,8 +10,8 @@ from PIL import Image
 import pytest
 import requests
 
-from starhope import pdf_source_verify as verify
-from starhope.ai_providers import resolve_ocr_provider
+from starhope.pdf import source_verify as verify
+from starhope.ai.ai_providers import resolve_ocr_provider
 from starhope.task_manager import TaskCancelled
 
 
@@ -572,7 +572,7 @@ def test_unresolved_formula_or_missing_replaced_moved_image_is_not_certified(set
     "原文公式定位信息不完整，请对照原文核对。",
 ])
 def test_formula_suspicion_can_be_cleared_only_by_full_visual_verdict(setup, reason):
-    from starhope.pdf_figures import _review_explanations
+    from starhope.pdf.figures import _review_explanations
     setup.questions.clear()
     setup.diagnostics = {"source_matches": [], "pdf_review_items": []}
     add_question(setup, source="14. 已知 $x-1=2$，求值。", output="已知 $x+1=2$，求值。")

@@ -208,7 +208,7 @@ def test_original_url_serving_and_backup_word_read_cold_assets(store):
     from starlette.testclient import TestClient
     from starhope.asset_lifecycle import RetainedUploadStaticFiles, register_asset_store
     from starhope.backup import _copy_referenced_uploads
-    from starhope.word_export_helper import _resolve_image_paths
+    from starhope.word.word_export_helper import _resolve_image_paths
     storage, root, _, online, now = store
     path = add_file(root)
     uploads = path.parent
@@ -254,8 +254,8 @@ def test_cold_quarantine_offline_is_recoverable_but_readonly_does_not_restore(st
 
 
 def test_document_sources_keep_existing_store_contracts(store):
-    from starhope.document_projects import DocumentProjectStore
-    from starhope.document_task_store import DocumentTaskStore
+    from starhope.document.document_projects import DocumentProjectStore
+    from starhope.document.document_task_store import DocumentTaskStore
     storage, root, _, online, now = store
     projects = DocumentProjectStore(root/'.system_generated/document_projects')
     row = projects.create(b'%PDF-source', 'source.pdf', {}, {})

@@ -7,18 +7,18 @@ import json,re
 from PIL import Image
 import pytest
 
-from starhope.ai_providers import resolve_text_provider
-from starhope.pdf_layout import apply_figure_anchors
-from starhope.pdf_figures import clear_resolved_figure_placeholders
-from starhope.pdf_transcription_scopes import (
+from starhope.ai.ai_providers import resolve_text_provider
+from starhope.pdf.layout import apply_figure_anchors
+from starhope.pdf.figures import clear_resolved_figure_placeholders
+from starhope.pdf.transcription_scopes import (
     begin_pdf_transcription_witness, finish_pdf_transcription_witness,
     finalize_pdf_transcription_snapshot, verify_pdf_transcription_snapshot,
 )
-from starhope.pdf_hybrid_plan import (
+from starhope.pdf.hybrid_plan import (
     PdfHybridPlanError, build_pdf_snapshot_hybrid_plan,
     require_pdf_hybrid_plan, require_pdf_snapshot_hybrid_plan,
 )
-from starhope.pdf_hybrid_request import request_pdf_hybrid
+from starhope.pdf.hybrid_request import request_pdf_hybrid
 from starhope.source_metadata import SourceMetadataContractError
 from starhope.task_manager import TaskCancelled
 
@@ -218,8 +218,8 @@ def test_public_snapshot_json_cannot_be_replayed_as_private_evidence(tmp_path):
 def test_real_plain_native_proof_and_visual_transcript_proof_cannot_exchange_domains(tmp_path):
     import hashlib
     import pymupdf
-    from starhope.pdf_source_scopes import _capture_native_source_evidence, finalize_pdf_source_review_evidence
-    from starhope.pdf_hybrid_plan import build_pdf_hybrid_plan
+    from starhope.pdf.source_scopes import _capture_native_source_evidence, finalize_pdf_source_review_evidence
+    from starhope.pdf.hybrid_plan import build_pdf_hybrid_plan
     document=pymupdf.open();page=document.new_page()
     page.insert_text((70,70),'1. Plain first question.\n2. Independent second question.',fontname='helv',fontsize=12)
     raw=document.tobytes();markdown=page.get_text('text').strip();document.close()
@@ -240,7 +240,7 @@ def test_real_plain_native_proof_and_visual_transcript_proof_cannot_exchange_dom
     with pytest.raises(PdfHybridPlanError):require_pdf_snapshot_hybrid_plan(native,task_id='native-domain',generation=0)
     snapshot,_,_=prepared(tmp_path)
     original_native=native['_source_review_evidence'];original_snapshot=snapshot['_source_review_evidence']
-    from starhope.pdf_source_scopes import verify_pdf_source_review_evidence
+    from starhope.pdf.source_scopes import verify_pdf_source_review_evidence
     assert verify_pdf_transcription_snapshot(markdown,diagnostics,original_native,
         source_document_sha256=docsha,source_pages=pages,layout_result=layout)['status']=='uncertain'
     assert verify_pdf_source_review_evidence(markdown,diagnostics,original_snapshot,
