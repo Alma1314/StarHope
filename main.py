@@ -153,6 +153,7 @@ from starhope.task_manager import (
     TaskQueueFull,
 )
 from starhope.docx_helper import extract_docx_markdown
+from starhope.pptx_helper import extract_pptx_markdown
 from starhope.content_locks import lock_visible_math, reconcile_visible_math
 from starhope.source_metadata import prepare_word_source_metadata, source_metadata_diagnostics, normalize_source_fillin
 from starhope.source_metadata_request import request_word_source_metadata, SourceMetadataNoFallbackError
@@ -5353,6 +5354,42 @@ def upload_markdown_source(file: UploadFile = File(...)):
         )
     except ValueError as exc:
         return JSONResponse(content={"status": "error", "message": str(exc)}, status_code=400)
+
+
+@app.post("/api/upload/pptx-source")
+def upload_pptx_source(file: UploadFile = File(...)):
+    """Extract slide text and pictures from a PPTX as an editable Markdown source."""
+    if not (file.filename or "").lower().endswith(".pptx"):
+        return JSONResponse(
+            content={"status": "error", "message": "上传文件格式不正确，必须为 .pptx 格式！"},
+            status_code=400,
+        )
+    try:
+        content = read_stream_limited(file.file, MAX_PDF_BYTES)
+    except UploadTooLargeError:
+        return JSONResponse(
+            content={"status": "error", "message": f"PPTX 文件过大，请上传 {MAX_PDF_BYTES // (1024 * 1024)}MB 以内的试卷文件！"},
+            status_code=413,
+        )
+    if len(content) < 4 or content[:4] != b"PK\x03\x04":
+        return JSONResponse(
+            content={"status": "error", "message": "文件内容不是有效的 PPTX 压缩包！"},
+            status_code=400,
+        )
+    try:
+        result = extract_pptx_markdown(content, asset_prefix=f"pptx_{uuid.uuid4().hex[:8]}")
+        return {
+            "status": "success",
+            "source": result["markdown"],
+            "title": result["title"],
+            "diagnostics": result["diagnostics"],
+            "image_mapping": result["image_mapping"],
+            "slide_count": result["slide_count"],
+        }
+    except ValueError as exc:
+        return JSONResponse(content={"status": "error", "message": str(exc)}, status_code=400)
+    except Exception as exc:
+        return JSONResponse(content={"status": "error", "message": f"PPTX 解析失败: {exc}"}, status_code=500)
 
 
 @app.post("/api/upload/batch")

@@ -3575,12 +3575,14 @@
             const details = document.getElementById('importSourceDetails');
             if (details) details.addEventListener('toggle', () => {
                 const images = document.getElementById('texImagesSection');
-                if (images && !window.currentPdfFile && !window.currentDocxFile) images.hidden = !details.open;
+                if (images && !window.currentPdfFile && !window.currentDocxFile && !window.currentPptxFile) images.hidden = !details.open;
             });
         });
 
         // PDF & Crop Global States
         window.currentPdfFile = null;
+        window.currentPptxFile = null;
+        window.currentPptxImageMapping = {};
         window.pdfPageImages = [];
         window.pdfPageNumbers = [];
         window.currentPdfTaskId = null;
@@ -4534,10 +4536,10 @@
             texDrop.addEventListener('drop', (e) => {
                 const file = e.dataTransfer.files[0];
                 const lowerFileName = file ? file.name.toLowerCase() : '';
-                if (file && (lowerFileName.endsWith('.tex') || lowerFileName.endsWith('.md') || lowerFileName.endsWith('.pdf') || lowerFileName.endsWith('.docx'))) {
+                if (file && (lowerFileName.endsWith('.tex') || lowerFileName.endsWith('.md') || lowerFileName.endsWith('.pdf') || lowerFileName.endsWith('.docx') || lowerFileName.endsWith('.pptx'))) {
                     handleTexFileSelect(file);
                 } else {
-                    showToast('请拖入有效的 .tex、.md、.pdf 或 .docx (Word) 格式试卷文件！', 'warning');
+                    showToast('请拖入有效的 .tex、.md、.pdf、.docx (Word) 或 .pptx (PowerPoint) 格式试卷文件！', 'warning');
                 }
             });
 
@@ -4610,19 +4612,21 @@
             function handleTexFileSelect(file) {
                 if (!file) return;
                 const lowerFileName = file.name.toLowerCase();
-                if (!lowerFileName.endsWith('.tex') && !lowerFileName.endsWith('.md') && !lowerFileName.endsWith('.pdf') && !lowerFileName.endsWith('.docx')) {
-                    showToast('仅支持 .tex、.md、.pdf 或 .docx 试卷文件。', 'warning');
+                if (!lowerFileName.endsWith('.tex') && !lowerFileName.endsWith('.md') && !lowerFileName.endsWith('.pdf') && !lowerFileName.endsWith('.docx') && !lowerFileName.endsWith('.pptx')) {
+                    showToast('仅支持 .tex、.md、.pdf、.docx 或 .pptx 试卷文件。', 'warning');
                     texInput.value = '';
                     return;
                 }
-                const sourceFormat = lowerFileName.endsWith('.md') ? 'markdown' : 'tex';
+                const sourceFormat = (lowerFileName.endsWith('.md') || lowerFileName.endsWith('.pptx')) ? 'markdown' : 'tex';
                 const sourceLabel = sourceFormat === 'markdown' ? 'Markdown' : 'TeX';
                 invalidateImportTextRead();
                 setImportTextSourceFormat(sourceFormat);
                 window.currentTexDiagnostics = null;
+                window.currentPptxFile = null;
+                window.currentPptxImageMapping = {};
                 updateImportSourceView(lowerFileName.endsWith('.pdf') ? 'pdf' : lowerFileName.endsWith('.docx') ? 'docx' : sourceFormat);
                 const texImagesSection = document.getElementById('texImagesSection');
-                
+
                 if (lowerFileName.endsWith('.docx')) {
                     window.currentDocxFile = file;
                     window.currentPdfFile = null;
@@ -4640,6 +4644,83 @@
                     const pdfRangeContainer = document.getElementById('pdfPageRangeContainer');
                     if (pdfRangeContainer) pdfRangeContainer.classList.add('hidden');
                     if (texImagesSection) texImagesSection.classList.add('hidden');
+                } else if (lowerFileName.endsWith('.pptx')) {
+                    window.currentDocxFile = null;
+                    window.currentPdfFile = null;
+                    window.currentPptxFile = file;
+                    window.currentPptxImageMapping = {};
+                    texFileName.textContent = file.name;
+                    texFileName.className = "text-xs text-brand-600 font-bold";
+                    texFileIcon.className = "fa-solid fa-file-powerpoint text-orange-500 text-xl mb-1.5 animate-bounce";
+                    latexTextarea.value = `正在安全提取 PowerPoint (.pptx) 幻灯片文字与图片...`;
+                    latexTextarea.disabled = true;
+
+                    const pdfRangeContainer = document.getElementById('pdfPageRangeContainer');
+                    if (pdfRangeContainer) pdfRangeContainer.classList.add('hidden');
+                    if (texImagesSection) texImagesSection.classList.add('hidden');
+
+                    const runBtn = document.getElementById('runParseBtn');
+                    if (runBtn) {
+                        runBtn.disabled = true;
+                        runBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>正在读取 PPTX...</span>`;
+                    }
+                    const readToken = `${Date.now()}-${Math.random()}`;
+                    window.currentTexReadToken = readToken;
+
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+                    const timeoutId = controller ? setTimeout(() => controller.abort(), StarHopeTimeouts.UPLOAD_MS) : null;
+                    fetch('/api/upload/pptx-source', {
+                        method: 'POST',
+                        headers: {'X-Local-Token': localStorage.getItem('local_token') || ''},
+                        body: formData,
+                        signal: controller ? controller.signal : undefined
+                    })
+                    .then(async response => {
+                        const data = await response.json().catch(() => ({}));
+                        if (window.currentTexReadToken !== readToken) return null;
+                        if (!response.ok || data.status !== 'success') {
+                            throw new Error(data.message || data.detail || `HTTP ${response.status}`);
+                        }
+                        return data;
+                    })
+                    .then(data => {
+                        if (!data || window.currentTexReadToken !== readToken) return;
+                        latexTextarea.value = data.source || '';
+                        latexTextarea.disabled = false;
+                        window.currentTexDiagnostics = data.diagnostics || null;
+                        window.currentPptxImageMapping = data.image_mapping || {};
+                        const titleInput = document.getElementById('importPaperTitle');
+                        if (titleInput && !titleInput.value.trim()) {
+                            titleInput.value = data.title || file.name.replace(/\.[^/.]+$/, '');
+                        }
+                        const diagnostics = data.diagnostics || {};
+                        if (Array.isArray(diagnostics.warnings) && diagnostics.warnings.length) {
+                            showToast(`PPTX 提取提示：${diagnostics.warnings[0]}`, 'warning');
+                        }
+                        showToast(`已从 PPTX 提取 ${data.slide_count || 0} 页幻灯片文字，可编辑后开始解析。`, 'success');
+                    })
+                    .catch(error => {
+                        if (window.currentTexReadToken !== readToken) return;
+                        latexTextarea.value = '';
+                        latexTextarea.disabled = false;
+                        window.currentPptxFile = null;
+                        window.currentPptxImageMapping = {};
+                        texInput.value = '';
+                        texFileName.textContent = 'PPTX 文件读取失败，请重新选择';
+                        texFileName.className = 'text-xs text-red-500 font-bold';
+                        showToast(`PPTX 文件读取失败：${error.message}`, 'error');
+                    })
+                    .finally(() => {
+                        if (timeoutId) clearTimeout(timeoutId);
+                        if (window.currentTexReadToken !== readToken) return;
+                        window.currentTexReadToken = null;
+                        if (runBtn) {
+                            runBtn.disabled = false;
+                            runBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>开始解析</span>';
+                        }
+                    });
                 } else if (lowerFileName.endsWith('.pdf')) {
                     window.currentDocxFile = null;
                     window.currentPdfFile = file;
@@ -4877,7 +4958,7 @@
             const sourceLabel = sourceFormat === 'markdown' ? 'Markdown' : 'TeX';
 
             if (!latex && !window.currentPdfFile && !window.currentDocxFile) {
-                showToast('请粘贴或上传 LaTeX、Markdown 试卷内容，或拖入 PDF、Word 文件！', 'warning');
+                showToast('请粘贴或上传 LaTeX、Markdown 试卷内容，或拖入 PDF、Word、PowerPoint 文件！', 'warning');
                 return;
             }
 
@@ -5146,6 +5227,7 @@
             uploadPromise
                 .then(imageMapping => {
                     if (!isCurrentDocumentImportTask(importTaskGeneration)) return null;
+                    imageMapping = Object.assign({}, window.currentPptxImageMapping || {}, imageMapping || {});
                     let parseModelFriendly = systemPreferParseModel.includes('/') ? systemPreferParseModel.split('/').pop() : systemPreferParseModel;
                     let parseBrand = 'AI';
                     document.getElementById('importLoadingText').textContent = `${parseBrand} 正在智能分析并拆解试卷，请稍候...`;
@@ -5759,7 +5841,7 @@
             const texFileName = document.getElementById('texFileName');
             const texFileIcon = document.getElementById('texFileIcon');
             if (texFileName) {
-                texFileName.textContent = "点击或拖放 .tex / .md / .pdf / .docx 试卷文件";
+                texFileName.textContent = "点击或拖放 .tex / .md / .pdf / .docx / .pptx 试卷文件";
                 texFileName.className = "text-xs text-slate-600 font-medium";
             }
             if (texFileIcon) {
@@ -5771,9 +5853,11 @@
             // 重置图片展示列表与状态
             renderImagesList();
             
-            // 重置 PDF 状态
+            // 重置 PDF / Word / PPTX 状态
             window.currentPdfFile = null;
             window.currentDocxFile = null;
+            window.currentPptxFile = null;
+            window.currentPptxImageMapping = {};
             window.currentTexDiagnostics = null;
             window.currentTexReadToken = null;
             if (typeof syncBookImportOptions === 'function') syncBookImportOptions();

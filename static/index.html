@@ -2344,7 +2344,7 @@
                     <span class="import-workspace-heading-icon" aria-hidden="true"><i class="fa-solid fa-file-import"></i></span>
                     <div>
                         <h3 id="importWorkspaceTitle" class="font-bold text-lg text-slate-800">导入中心</h3>
-                        <p>PDF 书籍与试卷、Word、LaTeX 和 Markdown 的题目提取、校对与批量入库</p>
+                        <p>PDF 书籍与试卷、Word、PowerPoint、LaTeX 和 Markdown 的题目提取、校对与批量入库</p>
                     </div>
                 </div>
             </div>
@@ -2378,9 +2378,9 @@
                         <label class="block text-xs font-bold text-slate-500 shrink-0">上传试卷文件</label>
                         <div id="texDropzone" class="border-2 border-dashed border-slate-200 hover:border-brand-500/80 rounded-xl p-3.5 text-center cursor-pointer transition-all duration-200 bg-white hover:bg-brand-50/20 flex flex-col justify-center items-center shrink-0 mb-2">
                             <i class="fa-solid fa-file-lines text-slate-400 text-xl mb-1.5" id="texFileIcon"></i>
-                            <span class="text-xs text-slate-600 font-medium" id="texFileName">点击或拖放 .tex / .md / .pdf / .docx 试卷文件</span>
+                            <span class="text-xs text-slate-600 font-medium" id="texFileName">点击或拖放 .tex / .md / .pdf / .docx / .pptx 试卷文件</span>
                         </div>
-                        <input id="texFileInput" type="file" accept=".tex,.md,.MD,.pdf,.docx,text/markdown,application/x-tex,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden">
+                        <input id="texFileInput" type="file" accept=".tex,.md,.MD,.pdf,.docx,.pptx,text/markdown,application/x-tex,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden">
                         <details id="importSourceDetails" class="import-source-details"><summary id="importSourceLabel">粘贴或编辑 LaTeX 源码</summary>
                         <div class="flex items-center gap-2 my-2">
                             <label for="importSourceFormat" class="text-[11px] text-slate-500">文本格式</label>
@@ -2555,7 +2555,7 @@
                         <div>
                             <h4 class="ui-state-title font-bold text-slate-700 text-sm">等待拆解</h4>
                             <p class="ui-state-description text-xs text-slate-500 max-w-sm mt-1.5 leading-relaxed">
-                                上传 PDF、Word、TeX 或 MD 文件，或展开文本输入区选择格式并粘贴内容，再点击“开始解析”。
+                                上传 PDF、Word、PowerPoint、TeX 或 MD 文件，或展开文本输入区选择格式并粘贴内容，再点击“开始解析”。
                             </p>
                         </div>
                     </div>
