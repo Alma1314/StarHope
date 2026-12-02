@@ -250,7 +250,7 @@ class LearningScanService:
             pages = self.prepare_pages(identifier, sources, check)
             sources.clear()
             self.tasks.update(identifier, pages=pages)
-            records, warnings, seen = [], [], set()
+            records, warnings, seen, seen_content = [], [], set(), set()
             state = self.tasks.snapshot(identifier)
             for offset in range(0, len(pages), 2):
                 check()
@@ -269,8 +269,18 @@ class LearningScanService:
                 warnings.extend(notes)
                 for row in adopted:
                     key = (row["start_page"], row["number"] or _hash(row["content"]))
-                    if key in seen: raise ValueError("扫描返回重复题号，不能自动确定作答归属")
-                    seen.add(key); row["record_id"] = str(len(records) + 1)
+                    content_key = (row["start_page"], row["content"].strip())
+                    if key in seen:
+                        # Sections often restart numbering on one page. A true
+                        # second read of the same question is skipped; a
+                        # different question with the same printed number is
+                        # kept and flagged instead of failing the whole scan.
+                        if content_key in seen_content:
+                            warnings.append(f"第{row['start_page']}页重复识别同一题，已跳过重复项。")
+                            continue
+                        warnings.append(f"第{row['start_page']}页出现重复原题号{row['number']}，请核对作答归属。")
+                    seen.add(key); seen_content.add(content_key)
+                    row["record_id"] = str(len(records) + 1)
                     row["figures"] = self.materialize_figures(identifier, row)
                     if not row["complete"]: warnings.append(f"第{row['start_page']}页题{row['number']}跨页未收全，保留待核对。")
                     records.append(row)
@@ -326,7 +336,10 @@ class LearningScanService:
             self.tasks.complete(identifier, records=records, warnings=warnings, pages=pages, message="识别与分析完成，请核对后录入学习档案")
         except TaskCancelled:
             pass
-        except Exception:
+        except Exception as exc:
+            # Keep the safe cause in the local log; the user-facing message
+            # stays generic because unexpected exceptions may embed paths.
+            print(f"[LearningScan] {identifier} failed: {type(exc).__name__}: {str(exc)[:300]}")
             self.tasks.fail(identifier, "扫描未完成；未录入题目或学习记录。请检查文件、清晰度和识图模型配置后主动重试。", records=[])
         finally:
             sources.clear()

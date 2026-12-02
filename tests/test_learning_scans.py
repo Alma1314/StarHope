@@ -179,6 +179,24 @@ def test_confirmed_crop_enters_question_original_page_stays_personal(env):
         assert len(q.image_paths) == 1 and evidence[0] not in q.content and q.image_paths[0] not in evidence
 
 
+def test_same_printed_number_in_two_sections_keeps_both_questions(env):
+    env.replies['scan']['questions'] = [
+        recognized(number='1', content='单选题，已知$x=1$，求$x+1$。'),
+        recognized(number='1', content='多选题，已知$y=2$，求$y+1$。')]
+    env.replies['grades'] = {'items': [grade(record_id='1'), grade(record_id='2')]}
+    identifier, state = submit(env)
+    assert [row['record_id'] for row in state['records']] == ['1', '2']
+    assert any('重复原题号' in note for note in state['warnings'])
+
+
+def test_repeated_identical_extraction_is_skipped_not_duplicated(env):
+    row = recognized(number='1', content='重复题，已知$x=1$，求$x+1$。')
+    env.replies['scan']['questions'] = [row, dict(row)]
+    identifier, state = submit(env)
+    assert len(state['records']) == 1
+    assert any('已跳过重复项' in note for note in state['warnings'])
+
+
 def test_owner_idempotency_and_input_binding(env):
     identifier, _ = submit(env); submit(env, identifier=identifier)
     assert len(env.calls) == 2
