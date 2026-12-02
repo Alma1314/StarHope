@@ -127,7 +127,8 @@
             node('strong', `#${row.id} · ${row.completed ? '已作答' : row.available === false ? '暂不可用' : '推荐练习'}`, button);
             preview(node('div', '', button, 'learning-preview'), row.content_excerpt);
             node('small', row.reason, button);
-            if (row.available === false) button.disabled = true;
+            if (row.available === false && row.completed) node('small', '可点击查看原题并提交纠错；本次作答已保存。', button);
+            if (row.available === false && !row.completed) button.disabled = true;
             button.addEventListener('click', action('practiceStatus', () => choose(row)));
         });
         if (!seen.size) node('p', '当前范围暂无可推荐题目。可调整学段、学科，或先补充题库。', host);
