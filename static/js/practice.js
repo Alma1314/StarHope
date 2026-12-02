@@ -246,12 +246,16 @@
         });
         await Promise.all([loadProfile(), loadPlan()]);
     }
-    let reportContext = null, reportPending = null, reporting = false;
+    let reportContext = null, reportPending = null, reporting = false, reportRevision = null;
     function openReport() {
         if (!practice.question) return;
         if (!reportPending) {
             reportContext = {request_id: crypto.randomUUID(), question_id: practice.question.question_id,
                 learner_id: practice.owner, question_revision: practice.question.question_revision};
+            // The bank answer can be filled by the AI moments ago; report
+            // against the current revision instead of failing with 409.
+            reportRevision = request('learning/practice/' + reportContext.question_id)
+                .then(fresh => fresh && fresh.question_revision || null).catch(() => null);
             $('questionReportDescription').value = ''; $('questionReportStatus').textContent = '';
         }
         $('questionReportTitle').textContent = `标注题目问题 · #${(reportPending || reportContext).question_id}`;
@@ -261,19 +265,25 @@
     }
     async function report() {
         if (reporting || !reportContext) return;
-        reportPending ||= {...reportContext, kind: $('questionReportKind').value, description: $('questionReportDescription').value.trim()};
-        if (!reportPending.description) { reportPending = null; throw new Error('请填写具体问题。'); }
+        if (!reportPending) {
+            const description = $('questionReportDescription').value.trim();
+            if (!description) { reportPending = null; throw new Error('请填写具体问题。'); }
+            const revision = (reportRevision && await reportRevision) || reportContext.question_revision;
+            reportPending = {...reportContext, question_revision: revision,
+                kind: $('questionReportKind').value, description};
+        }
         reporting = true; $('questionReportSubmit').disabled = true;
         try {
             await request('question-issues', 'POST', reportPending);
-            reportPending = null; $('questionReportDialog').close();
+            reportPending = null; reportRevision = null; $('questionReportDialog').close();
             $('practiceStatus').textContent = '报错已保存，可在“题目纠错”处理。该题暂不进入推荐，不影响个人核对记录。';
         } catch (error) {
-            if ([400, 404, 409, 422].includes(error.status)) reportPending = null;
+            if ([400, 404, 409, 422].includes(error.status)) { reportPending = null; reportRevision = null; }
             else {
                 $('questionReportKind').disabled = true; $('questionReportDescription').readOnly = true;
                 error.message += ' 已保留原报错，再次提交会原样确认上次请求。';
             }
+            $('practiceStatus').textContent = '题目报错未提交：' + error.message;
             throw error;
         } finally { reporting = false; $('questionReportSubmit').disabled = false; }
         await loadPlan().catch(error => { $('practiceStatus').textContent = '报错已保存，推荐刷新未完成：' + error.message; });
