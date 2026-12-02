@@ -1,5 +1,7 @@
 """Local learning records use isolated SQLite and model replacements only."""
+import base64
 from copy import deepcopy
+import io
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,7 +19,7 @@ from starhope.learning import learning
 
 
 @pytest.fixture
-def isolated(tmp_path):
+def isolated(tmp_path, monkeypatch):
     engine = create_engine('sqlite:///' + str(tmp_path / 'learning.sqlite'), connect_args={'check_same_thread': False})
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine)
@@ -28,7 +30,22 @@ def isolated(tmp_path):
         db.add_all([Question(content=f'第{i}道力学题', answer_markdown=f'原答案{i}', subject='物理',
             subject_topics='牛顿第二定律', difficulty='normal') for i in range(1, 5)])
         db.commit()
+    replies = {'grade': {'outcome': 'ungraded', 'certainty': 'review', 'reference_answer': '原答案1',
+        'student_answer_text': '', 'error_types': [], 'evidence': '',
+        'reason': '测试未自动判分', 'suggestion': '人工核对'}}
+    calls = []
+    provider = SimpleNamespace(api_key='fixture', model_name='fixture', provider_code='bailian',
+        api_base='https://fixture.invalid', chat_completions_url='https://fixture.invalid/chat/completions',
+        reasoning_effort=None)
+    monkeypatch.setattr(learning, 'resolve_text_provider', lambda *_: provider)
+    def post(_provider, payload, **_kwargs):
+        calls.append(payload)
+        return SimpleNamespace(json=lambda: {'choices': [{'finish_reason': 'stop',
+            'message': {'content': json.dumps(replies['grade'], ensure_ascii=False)}}]})
+    monkeypatch.setattr(learning, 'post_chat_completion', post)
     with TestClient(app) as client:
+        client.grade_replies = replies
+        client.grade_calls = calls
         learner = client.post('/api/learning/learners', json={'name': '昵称甲', 'grade': '高一', 'goal': '巩固力学'}).json()
         yield client, factory, engine, learner, tmp_path
     engine.dispose()
@@ -64,6 +81,84 @@ def test_practice_records_then_manual_grading_updates_only_its_learner(isolated)
     assert client.get(f"/api/learning/learners/{other['id']}/attempts/{row['id']}").status_code == 404
     assert client.patch(f"/api/learning/learners/{other['id']}/attempts/{row['id']}", json={'revision': 1, 'outcome': 'correct'}).status_code == 404
     with factory() as db: assert db.query(LearningAttempt).count() == 1
+
+
+def tiny_png():
+    image = Image.new('RGB', (40, 40), 'white')
+    buffer = io.BytesIO(); image.save(buffer, 'PNG')
+    return 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode()
+
+
+def test_practice_photo_answer_is_transcribed_and_graded(isolated):
+    client, factory, _, _, _ = isolated
+    client.grade_replies['grade'] = {'outcome': 'correct', 'certainty': 'clear', 'reference_answer': '原答案1',
+        'student_answer_text': '解：x=1', 'error_types': [], 'evidence': '',
+        'reason': '照片作答与参考一致。', 'suggestion': '继续。'}
+    row, _ = record(isolated, student_answer='', answer_image=tiny_png())
+    assert row['outcome'] == 'correct' and row['student_answer'] == '解：x=1'
+    parts = client.grade_calls[-1]['messages'][1]['content']
+    assert any(part.get('type') == 'image_url' for part in parts)
+
+
+def test_practice_ai_answer_fills_empty_question_bank_answer(isolated):
+    client, factory, _, _, _ = isolated
+    with factory() as db:
+        db.get(Question, 1).answer_markdown = ''; db.commit()
+    client.grade_replies['grade'] = {'outcome': 'incorrect', 'certainty': 'clear', 'reference_answer': 'AI求得的参考解答',
+        'student_answer_text': '', 'error_types': ['calculation'], 'evidence': '我的解题步骤',
+        'reason': '步骤有误。', 'suggestion': '检查计算。'}
+    row, _ = record(isolated)
+    assert row['bank_answer_filled'] is True and row['reference_answer'] == 'AI求得的参考解答'
+    with factory() as db:
+        assert db.get(Question, 1).answer_markdown == 'AI求得的参考解答'
+        assert json.loads(db.get(LearningAttempt, row['id']).assessment)['bank_answer_filled'] is True
+
+
+def test_practice_rejects_invalid_answer_photo(isolated):
+    client, factory, _, learner, _ = isolated
+    snapshot = client.get('/api/learning/practice/1').json()
+    response = client.post(f"/api/learning/learners/{learner['id']}/attempts", json={
+        'request_id': str(uuid.uuid4()), 'question_id': 1, 'question_revision': snapshot['question_revision'],
+        'student_answer': '', 'origin': 'practice', 'outcome': 'ungraded',
+        'answer_image': 'data:image/png;base64,bm90LWltYWdl'})
+    assert response.status_code == 400
+    with factory() as db: assert db.query(LearningAttempt).count() == 0
+
+
+def test_practice_submit_is_auto_graded(isolated):
+    client, factory, _, learner, _ = isolated
+    client.grade_replies['grade'] = {'outcome': 'incorrect', 'certainty': 'clear', 'reference_answer': '原答案1',
+        'student_answer_text': '', 'error_types': ['calculation'], 'evidence': '我的解题步骤',
+        'reason': '步骤计算有误。', 'suggestion': '复核计算。'}
+    row, _ = record(isolated)
+    assert row['outcome'] == 'incorrect'
+    assert row['error_types'] == ['calculation']
+    assert row['assessment_source'] == 'practice_ai'
+    assert row['assessment']['reason'] == '步骤计算有误。'
+    detail = client.get(f"/api/learning/learners/{learner['id']}").json()
+    assert detail['graded'] == detail['incorrect'] == 1
+
+
+def test_practice_grade_failure_keeps_answer_and_allows_manual_correction(isolated, monkeypatch):
+    client, factory, _, learner, _ = isolated
+    def broken(*_args, **_kwargs):
+        raise RuntimeError('model unavailable')
+    monkeypatch.setattr(learning, 'post_chat_completion', broken)
+    row, _ = record(isolated)
+    assert row['outcome'] == 'ungraded' and row['assessment']['grading_error']
+    saved = client.patch(f"/api/learning/learners/{learner['id']}/attempts/{row['id']}",
+                         json={'revision': row['revision'], 'outcome': 'correct', 'notes': '人工修正'})
+    assert saved.status_code == 200 and saved.json()['outcome'] == 'correct'
+
+
+def test_practice_replay_does_not_call_the_model_again(isolated, monkeypatch):
+    client, _, _, learner, _ = isolated
+    row, payload = record(isolated)
+    def broken(*_args, **_kwargs):
+        raise AssertionError('replay must not regrade')
+    monkeypatch.setattr(learning, 'post_chat_completion', broken)
+    replay = client.post(f"/api/learning/learners/{learner['id']}/attempts", json=payload)
+    assert replay.status_code == 200 and replay.json()['id'] == row['id']
 
 
 def test_repeat_same_question_uses_latest_grade_not_another_independent_sample(isolated):

@@ -793,7 +793,7 @@ window.LearningWorkspace = (() => {
         const host = $('learningScanResults'); host.replaceChildren();
         data.records.forEach((row, index) => {
             const card = node('details', undefined, host, 'learning-row learning-scan-card'); card.dataset.scanRecord = row.record_id; card.open = index === 0;
-            node('summary', `题${row.number || index + 1} · ${outcomes[row.grade.outcome]} · 第${row.start_page}–${row.end_page}页`, card, 'font-semibold');
+            node('summary', `题${row.number || index + 1} · ${row.grade.outcome === 'incorrect' ? '答案错误' : outcomes[row.grade.outcome]} · 第${row.start_page}–${row.end_page}页`, card, 'font-semibold');
             const body = node('div', undefined, card, 'learning-stack');
             const checks = node('div', undefined, body, 'learning-checks');
             scanCheck(checks, '录入这道题及本次作答', 'selected', row.complete);
@@ -809,10 +809,9 @@ window.LearningWorkspace = (() => {
             node('p', `错误类型：${row.grade.error_types.map(type => errorTypes[type] || type).join('、') || '暂无明确错误类型'}。改进：${row.grade.suggestion}`, body, 'text-sm whitespace-pre-wrap');
             if (row.grade.evidence) node('p', '作答依据：' + row.grade.evidence, body, 'text-sm whitespace-pre-wrap');
             const resultLabel = node('label', '本次记录的结果', body); const result = node('select', undefined, resultLabel, 'glass-select'); result.dataset.scanField = 'outcome';
-            Object.entries(outcomes).forEach(([value, text]) => { const option = node('option', text, result); option.value = value; }); result.value = row.grade.outcome;
+            Object.entries(outcomes).forEach(([value, text]) => { const option = node('option', value === 'incorrect' ? '答案错误' : text, result); option.value = value; }); result.value = row.grade.outcome;
             const confirmations = node('div', undefined, body, 'learning-checks');
-            scanCheck(confirmations, '我已人工核对上述作答与结果', 'human_reviewed');
-            node('p', '修改题干、作答、参考解答或判定后，原自动判断会失效；未勾选人工核对时保存为待核对。', body, 'text-xs text-slate-500');
+            node('p', 'AI 已自动批改，结果会直接保存；如需调整请修改上方“本次记录的结果”。', body, 'text-xs text-slate-500');
             if (row.figures.length) {
                 const figures = node('div', undefined, body, 'learning-stack');
                 row.figures.forEach((figure, i) => { const image = node('img', undefined, figures); image.src = `/api/learning/learners/${owner}/scan-tasks/${task}/images/${figure.id}`; image.alt = `候选题图${i + 1}，请核对没有手写作答或个人信息`; image.loading = 'lazy'; });
@@ -825,7 +824,7 @@ window.LearningWorkspace = (() => {
             }
         });
         $('learningScanApply').hidden = false;
-        $('learningScanStatus').textContent = `${data.education_stage} · ${data.subject} · 识别 ${data.records.length} 题。核对后点击“录入选中题目”，同题将复用题库已有题目。`;
+        $('learningScanStatus').textContent = `${data.education_stage} · ${data.subject} · 识别 ${data.records.length} 题。AI 已自动批改，可直接点击“录入选中题目”，同题将复用题库已有题目。`;
     }
     async function applyScan() {
         if (!scanData || !scanTask || scanSaved || saving) return;

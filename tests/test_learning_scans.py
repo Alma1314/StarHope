@@ -151,13 +151,25 @@ def test_uncertainty_does_not_pollute_mastery(env, change):
 
 
 @pytest.mark.parametrize('changes', [{'content': '修正题目，求$x+2$。', 'outcome': 'correct'}, {'outcome': 'correct'}])
-def test_edits_invalidate_ai_judgement_without_manual_confirmation(env, changes):
+def test_ai_grade_applies_without_manual_confirmation(env, changes):
     identifier, _ = submit(env)
     response, _ = apply(env, identifier, **changes)
-    assert response.status_code == 200 and response.json()['items'][0]['outcome'] == 'ungraded'
+    assert response.status_code == 200
+    item = response.json()['items'][0]
+    assert item['outcome'] == 'correct'
+    with env.factory() as db:
+        assert json.loads(db.get(LearningAttempt, item['id']).assessment)['invalidated'] is False
+
+
+def test_stem_cleanup_keeps_ai_incorrect_verdict_and_error_reason(env):
     identifier, _ = submit(env)
-    response, _ = apply(env, identifier, content='人工核对题目，求$x+3$。', outcome='correct', human_reviewed=True)
-    assert response.status_code == 200 and response.json()['items'][0]['outcome'] == 'correct'
+    response, _ = apply(env, identifier, content='已清理出处的题目，求$x+1$。')
+    assert response.status_code == 200
+    item = response.json()['items'][0]
+    assert item['outcome'] == 'incorrect'
+    assert item['error_types'] == ['calculation']
+    with env.factory() as db:
+        assert json.loads(db.get(LearningAttempt, item['id']).assessment)['invalidated'] is False
 
 
 def test_grading_failure_keeps_recognition_without_retry(env):

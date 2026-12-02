@@ -124,6 +124,11 @@
                 selectWorkspace('learning','学习档案');
                 if (LearningWorkspace.receivePhoto(file)) close();
             });
+            button('用于智能刷题',async () => {
+                const file = await photo(row);
+                selectWorkspace('practice','智能刷题');
+                if (PracticeWorkspace.receivePhoto(file)) close();
+            });
             button('移除照片',async () => {
                 if (!confirm('确认从电脑收件箱移除此照片？请先确认已完成校对或下载。')) return;
                 await request('/photos/'+row.id,'DELETE'); snapshot=''; await refresh(); message('已移除收件箱照片。');

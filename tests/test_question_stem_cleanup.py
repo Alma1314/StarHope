@@ -76,6 +76,48 @@ def test_preserves_conditions_literals_and_ambiguous_text(raw):
     assert clean_question_fields(raw) == (raw, "", "")
 
 
+@pytest.mark.parametrize("label", [
+    "2023 新课标 II, 15",
+    "2023 新课标 I, 6",
+    "2023 全国乙文, 11",
+    "2022 全国甲文, 14",
+    "2022 北京, 3",
+    "2022 天津, 12",
+])
+def test_short_exam_source_with_number_moves_to_metadata(label):
+    raw = f"（{label}）已知$x=1$，求$x+1$。"
+    assert clean_question_fields(raw) == ("已知$x=1$，求$x+1$。", "", label)
+    assert clean_question_fields(*clean_question_fields(raw))[0] == "已知$x=1$，求$x+1$。"
+
+
+@pytest.mark.parametrize("raw, stem, source", [
+    ("【多选题】(2023 新课标 II, 15) 已知$x=1$，求$x+1$。", "【多选题】已知$x=1$，求$x+1$。", "2023 新课标 II, 15"),
+    ("【不定项】(2022 北京, 3) 已知$x=1$，求$x+1$。", "【不定项】已知$x=1$，求$x+1$。", "2022 北京, 3"),
+    ("[多选题] (2024 江苏泰州中学月考) 已知$x=1$，求$x+1$。", "[多选题] 已知$x=1$，求$x+1$。", "2024 江苏泰州中学月考"),
+])
+def test_type_marker_stays_while_following_source_moves(raw, stem, source):
+    assert clean_question_fields(raw) == (stem, "", source)
+
+
+def test_type_markers_are_never_removed():
+    for raw in ("【多选题】已知$x=1$，求$x+1$。", "【不定项】已知$x=1$，求$x+1$。",
+                "【单选题】已知$x=1$，求$x+1$。", "【解答题】已知$x=1$，求$x+1$。"):
+        assert clean_question_fields(raw) == (raw, "", "")
+
+
+@pytest.mark.parametrize("raw", [
+    "（2023 北京, 3人参加）求概率。",
+    "（2023 新课标 II, 1.5）求$x$。",
+    "（2023 新课标 II, 15人）求人数。",
+])
+def test_numbered_exam_like_conditions_stay_conservative(raw):
+    assert clean_question_fields(raw) == (raw, "", "")
+
+
+def test_exam_source_with_score_moves_whole_label_to_metadata():
+    assert clean_question_fields("（2023 高考, 150分）求$x$。") == ("求$x$。", "", "2023 高考, 150分")
+
+
 def test_literal_protection_uses_offsets_after_prefix_cleanup():
     stem = "题目\n```text\n来源：示例\n答案：示例\n```"
     assert clean_question_fields("（2024 北京高考）" + stem) == (stem, "", "2024 北京高考")

@@ -62,12 +62,30 @@ _SOURCE_LINE = re.compile(r"(?m)^[ \t]*(?:题目来源|试题来源|来源)\s*[:
 _SOURCE_PREFIX = re.compile(
     r"^\s*(?:【([^【】\n]{1,160})】|（([^（）\n]{1,160})）|\(([^()\n]{1,160})\))\s*"
 )
+# Leading question-type markers are part of the stem, not source metadata.
+# They may precede a source label that still needs moving.
+_TYPE_MARKER = re.compile(
+    r"^\s*(?:【\s*(?:单项选择题?|多项选择题?|不定项(?:选择题)?|单选题?|多选题?|选择题|"
+    r"填空题?|解答题?|判断题|计算题|证明题|应用题)\s*】"
+    r"|\[\s*(?:单项选择题?|多项选择题?|不定项(?:选择题)?|单选题?|多选题?|选择题|"
+    r"填空题?|解答题?|判断题|计算题|证明题|应用题)\s*\])\s*"
+)
 _ANSWER_LINE = re.compile(
     r"(?m)^[ \t]*(?:【\s*(?:参考答案|答案|解析|详解|解答)\s*】\s*[:：]?"
     r"|(?:参考答案|答案|解析|详解|解答)\s*[:：])[ \t]*"
 )
 _PAREN_ANSWER = re.compile(r"[（(]([^()（）\n]{1,80})[)）][。．]?\s*$")
 _SCORE_LABEL = re.compile(r"(?:(?:本小题|本题)\s*(?:满分|共)?|满分)\s*\d+(?:\.\d+)?\s*分")
+_EXAM_MARKER = re.compile(
+    r"高考|中考|模拟|联考|月考|期中|期末|统考|学考|真题|新课标|全国[甲乙丙]|全国卷|"
+    r"北京|天津|上海|重庆|浙江|江苏|山东|广东|福建|湖南|湖北|安徽|四川|辽宁|吉林|"
+    r"黑龙江|河北|河南|陕西|海南|广西|贵州|云南|江西|山西|甘肃|青海|宁夏|新疆|西藏|内蒙古"
+)
+# Year, "第N题", "N分" and a trailing ", N" paper number are metadata, not
+# conditions; any other digit still blocks removal.
+_EXAM_RESIDUE = re.compile(
+    r"(?:19|20)\d{2}|第\s*\d{1,3}\s*题|\d{1,2}\s*分|[，,]\s*\d{1,3}(?:\s*题)?"
+)
 
 
 def split_trailing_parenthesis_answer(content: str, question_type: str) -> tuple[str, str]:
@@ -138,19 +156,23 @@ def clean_question_fields(content: str, answer: str = "", source: str = "", ques
                     break  # Trimming can shift the other matches' offsets.
 
         content = move_number(content)
-        prefix = _SOURCE_PREFIX.match(content)
-        if prefix and not protected(content, prefix.start(), prefix.end()):
+        # A leading 【多选题】/【不定项】-style marker stays in the stem; only a
+        # source label directly after it is moved to metadata.
+        marker = _TYPE_MARKER.match(content)
+        offset = marker.end() if marker and not protected(content, marker.start(), marker.end()) else 0
+        prefix = _SOURCE_PREFIX.match(content[offset:])
+        if prefix and not protected(content, offset + prefix.start(), offset + prefix.end()):
             label = next(value for value in prefix.groups() if value).strip()
             explicit = re.fullmatch(r"(?:题目来源|试题来源|来源)\s*[:：]\s*(.+)", label)
             exam = (re.search(r"(?:19|20)\d{2}", label) and
-                    re.search(r"高考|中考|模拟|联考|月考|期中|期末|统考|学考|真题", label) and
+                    _EXAM_MARKER.search(label) and
                     not re.search(r"[$\\=<>]|已知|设|若|当|求|函数|概率|人|增长|减少|总分|平均|满足|条件|参加|录取|为|是|有|无", label) and
-                    not re.search(r"\d", re.sub(r"(?:19|20)\d{2}|第\s*\d{1,3}\s*题|\d{1,2}\s*分", "", label)))
+                    not re.search(r"\d", _EXAM_RESIDUE.sub("", label)))
             score = (_SCORE_LABEL.fullmatch(label) or
                      (number_moved and re.fullmatch(r"\d+(?:\.\d+)?\s*分", label)))
-            if (explicit or exam or score) and content[prefix.end():].strip():
+            if (explicit or exam or score) and content[offset + prefix.end():].strip():
                 add_source(explicit[1] if explicit else label)
-                content = content[prefix.end():]
+                content = content[:offset] + content[offset + prefix.end():]
 
         for marker in _ANSWER_LINE.finditer(content):
             stem, extracted = content[:marker.start()].rstrip(), content[marker.end():].strip()

@@ -1325,14 +1325,46 @@
                 <header class="practice-heading"><div><p class="practice-eyebrow">每一次练习，都有下一步</p><h2 id="practiceTitle">智能刷题</h2><p>优先复习到期题，再练需要巩固的知识点。</p></div><button class="glass-btn" type="button" onclick="selectWorkspace('learning', '学习档案')">管理学习档案</button></header>
                 <div class="practice-scope"><span id="practiceIdentity">正在载入学习档案…</span><label>教育学段<select id="practiceStage" class="glass-select"><option value="高中">高中</option><option>未标注</option><option>小学</option><option>初中</option><option>本科</option><option>研究生</option><option>其他</option><option value="">全部学段（跨学段）</option></select></label><label>学科<select id="practiceSubject" class="glass-select"><option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option><option>历史</option><option>地理</option><option>政治</option><option>信息技术</option><option>其他</option><option value="">全部学科</option></select></label></div>
                 <p id="practiceStatus" role="status" aria-live="polite"></p>
-                <div class="practice-grid">
+                <div class="practice-grid" id="practiceIdle">
                     <aside class="practice-card practice-plan"><div class="practice-card-heading"><h3>今天练什么</h3><button id="practiceRefresh" class="glass-btn" type="button" aria-label="刷新推荐"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button></div><p id="practiceProgress"></p><progress id="practiceProgressBar" max="5" value="0" aria-label="今日作答进度"></progress><button id="practiceStart" class="glass-btn ui-primary-action" type="button">开始今日练习</button><div id="practiceRecommendations" class="practice-stack"></div></aside>
-                    <article class="practice-card practice-question"><div class="practice-card-heading"><h3 id="practiceQuestionTitle" tabindex="-1">准备好，开始下一道题</h3><button id="practiceReport" class="glass-btn" type="button" hidden>题目有误</button></div><p id="practiceReason"></p><div id="practiceQuestionBody" class="learning-preview practice-question-body">从今日题单中选择一道题，作答后即可对照原答案核对。</div>
-                        <form id="practiceForm" class="practice-stack" hidden><fieldset id="practiceChoices" class="practice-choices" hidden><legend id="practiceChoiceLegend">选择答案</legend></fieldset><label>你的作答<textarea id="practiceAnswer" class="glass-input" rows="6" maxlength="10000" placeholder="写下答案或关键步骤；选择题的步骤可选填"></textarea></label><button id="practiceSubmit" class="glass-btn ui-primary-action" type="submit">提交并查看原答案</button></form>
-                        <section id="practiceReview" class="practice-stack" hidden aria-label="核对作答"><div><h4>你的作答</h4><pre id="practiceSubmitted" class="practice-pre"></pre></div><div><h4>题库原答案</h4><div id="practiceReference" class="learning-preview"></div></div><p>请对照答案核对；题目本身有误时，使用“题目有误”标注。</p><label>核对结果<select id="practiceOutcome" class="glass-select"><option value="ungraded">待核对</option><option value="correct">正确</option><option value="partial">部分正确</option><option value="incorrect">错误</option></select></label><label>错因或备注<textarea id="practiceNotes" class="glass-input" rows="2" maxlength="2000"></textarea></label><fieldset id="practiceErrors" class="practice-choices"><legend>错误类型（可多选）</legend></fieldset><div class="practice-actions"><button id="practiceGrade" class="glass-btn ui-primary-action" type="button">保存核对，更新画像</button><button id="practiceNext" class="glass-btn" type="button">下一题</button></div></section>
-                    </article>
+                    <article class="practice-card practice-idle-card"><p class="practice-eyebrow">智能刷题</p><h3>准备好，开始下一道题</h3><p>从今日题单或推荐中选择一道题；作答提交后由 AI 自动判分并显示原答案。</p></article>
                     <aside class="practice-card practice-profile"><div class="practice-card-heading"><h3>我的学习画像</h3><span class="practice-live">随记录更新</span></div><p>与学习档案共用同一份画像。</p><div id="practiceProfile" class="practice-stack"></div><p id="practiceProfileStatus" role="status"></p><button type="button" class="glass-btn" onclick="selectWorkspace('learning', '学习档案'); LearningWorkspace.showPanel('profile')">查看完整画像与历史</button></aside>
                 </div>
+                <section id="practiceAnswerStage" class="practice-stage" hidden aria-label="作答界面">
+                    <header class="practice-stage-head">
+                        <div><p class="practice-eyebrow">智能刷题 · 作答</p><h2 id="practiceQuestionTitle" tabindex="-1">准备好，开始下一道题</h2><p id="practiceReason"></p></div>
+                        <div class="practice-stage-tools"><button id="practiceBack" class="glass-btn" type="button">返回题单</button><button id="practiceReport" class="glass-btn" type="button" hidden>题目有误</button></div>
+                    </header>
+                    <div class="practice-stage-card">
+                        <div id="practiceQuestionBody" class="learning-preview practice-question-body"></div>
+                        <form id="practiceForm" class="practice-form" hidden><fieldset id="practiceChoices" class="practice-choices" hidden><legend id="practiceChoiceLegend">选择答案</legend></fieldset><label>你的作答（也可拍照上传手写解答）<textarea id="practiceAnswer" class="glass-input" rows="7" maxlength="10000" placeholder="写下答案或关键步骤；选择题的步骤可选填"></textarea></label><div class="practice-actions"><label class="glass-btn" for="practiceAnswerPhoto">手机拍照 / 选择解答照片</label><input id="practiceAnswerPhoto" type="file" accept="image/*" capture="environment" hidden><span id="practiceAnswerPhotoName" class="text-xs"></span><button id="practiceAnswerPhotoClear" class="glass-btn" type="button" hidden>移除照片</button></div><button id="practiceSubmit" class="glass-btn ui-primary-action" type="submit">提交，AI 自动判分</button></form>
+                    </div>
+                </section>
+                <section id="practiceReviewStage" class="practice-stage" hidden aria-label="核对界面">
+                    <header class="practice-stage-head">
+                        <div><p class="practice-eyebrow">智能刷题 · AI 核对结果</p><h2 id="practiceReviewTitle">核对作答</h2></div>
+                        <div class="practice-stage-tools"><button id="practiceReviewBack" class="glass-btn" type="button">返回题单</button><button id="practiceReviewReport" class="glass-btn" type="button">题目有误</button></div>
+                    </header>
+                    <div class="practice-stage-card">
+                        <div id="practiceReviewQuestion" class="learning-preview practice-question-body"></div>
+                        <section id="practiceReview" class="practice-stack" hidden aria-label="核对作答">
+                            <div class="practice-review-grid">
+                                <div class="practice-stack">
+                                    <div><h4>你的作答</h4><pre id="practiceSubmitted" class="practice-pre"></pre></div>
+                                    <div><h4>题库原答案</h4><div id="practiceReference" class="learning-preview"></div></div>
+                                </div>
+                                <div class="practice-stack">
+                                    <p id="practiceAiNote" class="practice-pre" hidden></p>
+                                    <p>AI 已自动判分；可对照原答案，必要时修正结果并保存。题目本身有误时，使用“题目有误”标注。</p>
+                                    <label>核对结果<select id="practiceOutcome" class="glass-select"><option value="ungraded">待核对</option><option value="correct">正确</option><option value="partial">部分正确</option><option value="incorrect">答案错误</option></select></label>
+                                    <label>错因或备注<textarea id="practiceNotes" class="glass-input" rows="2" maxlength="2000"></textarea></label>
+                                    <fieldset id="practiceErrors" class="practice-choices"><legend>错误类型（可多选）</legend></fieldset>
+                                    <div class="practice-actions"><button id="practiceGrade" class="glass-btn ui-primary-action" type="button">保存修正，更新画像</button><button id="practiceNext" class="glass-btn" type="button">下一题</button></div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </section>
             </div>
         </section>
         <section id="correctionsWorkspaceSection" class="practice-workspace hidden w-full h-full overflow-y-auto custom-scrollbar" aria-labelledby="correctionsTitle"><div class="practice-shell">

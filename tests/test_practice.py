@@ -1,4 +1,5 @@
 """Practice identity, report lifecycle and schema upgrades use synthetic local data."""
+import json
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,11 +14,12 @@ from sqlalchemy.orm import sessionmaker
 from starhope import database, db_migrations
 from starhope.api.question_issues import create_question_issues_router
 from starhope.backup import create_full_backup, verify_full_backup, restore_full_backup
+from starhope.learning import learning
 from starhope.learning.learning import create_learning_router
 
 
 @pytest.fixture
-def practice(tmp_path):
+def practice(tmp_path, monkeypatch):
     path = tmp_path / 'practice.sqlite'
     engine = create_engine('sqlite:///' + str(path), connect_args={'check_same_thread': False})
     @event.listens_for(engine, 'connect')
@@ -38,6 +40,16 @@ def practice(tmp_path):
         session.add(database.Question(id=1, content='计算速度。', answer_markdown='原答案',
             subject='物理', education_stage='高中', subject_topics='运动学', question_type='detailed_answer'))
         session.commit()
+    provider = SimpleNamespace(api_key='fixture', model_name='fixture', provider_code='bailian',
+        api_base='https://fixture.invalid', chat_completions_url='https://fixture.invalid/chat/completions',
+        reasoning_effort=None)
+    monkeypatch.setattr(learning, 'resolve_text_provider', lambda *_: provider)
+    reply = {'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps({
+        'outcome': 'ungraded', 'certainty': 'review', 'reference_answer': '原答案',
+        'student_answer_text': '', 'error_types': [], 'evidence': '',
+        'reason': '测试未自动判分', 'suggestion': '人工核对'}, ensure_ascii=False)}}]}
+    monkeypatch.setattr(learning, 'post_chat_completion',
+                        lambda _provider, _payload, **_kwargs: SimpleNamespace(json=lambda: reply))
     with TestClient(app) as client:
         yield client, factory, engine, queued, path, tmp_path
     engine.dispose()

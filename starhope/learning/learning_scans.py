@@ -489,13 +489,16 @@ class LearningScanService:
             outcome = raw.get("outcome", original["grade"]["outcome"])
             if type(human) is not bool or type(include) is not bool or not isinstance(outcome, str) or outcome not in OUTCOMES:
                 raise HTTPException(400, "阅卷确认选项无效")
-            changed = any(item[k] != (original["grade"][k] if k == "reference_answer" else original[k])
-                          for k in ("content", "student_answer", "reference_answer")) or outcome != original["grade"]["outcome"]
+            # AI verdicts are saved directly; no manual confirmation tick. The
+            # result dropdown (defaults to the AI verdict) can override. A
+            # stem-only edit such as source cleanup does not invalidate the
+            # grade; editing the student/reference answer does.
+            basis_changed = any(item[key] != (original["grade"][key] if key == "reference_answer" else original[key])
+                                for key in ("student_answer", "reference_answer"))
             missing_figure = original["figures_required"] and (not include or not original["figures"])
-            item["outcome"] = raw.get("outcome", original["grade"]["outcome"]) if human else ("ungraded" if changed or missing_figure else original["grade"]["outcome"])
-            if not item["student_answer"].strip() and not human: item["outcome"] = "ungraded"
+            item["outcome"] = outcome
             item.update(original=original, human_reviewed=human, include_figures=include,
-                        invalidated=changed or missing_figure)
+                        invalidated=basis_changed or missing_figure)
             prepared.append(item)
         if db.query(LearningAttempt.id).filter_by(learner_id=learner_id).count() + len(prepared) > 50000:
             raise HTTPException(400, "本档案记录已达50000条上限")

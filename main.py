@@ -2776,7 +2776,7 @@ from starhope.subject_annotations import create_subject_router, SUBJECT_TASKS, S
 app.include_router(create_subject_router(get_db, load_metadata=lambda: METADATA_CACHE, on_saved=_sharing_post_commit_export))
 from starhope.learning.learning import create_learning_router, PROFILE_TASKS, AutoProfileUpdater
 LEARNING_UPDATER = AutoProfileUpdater(lambda: SessionLocal())
-app.include_router(create_learning_router(get_db, updater=LEARNING_UPDATER))
+app.include_router(create_learning_router(get_db, updater=LEARNING_UPDATER, on_saved=_sharing_post_commit_export))
 from starhope.api.question_issues import create_question_issues_router
 app.include_router(create_question_issues_router(get_db))
 from starhope.api.import_sources import create_import_sources_router

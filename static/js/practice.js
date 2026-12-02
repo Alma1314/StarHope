@@ -13,9 +13,9 @@
         if (window.renderQuestionPreviewContent) window.renderQuestionPreviewContent(host, value || '暂无内容');
         else host.textContent = value || '暂无内容';
     }
-    async function request(path, method = 'GET', payload) {
+    async function request(path, method = 'GET', payload, timeoutMs = window.StarHopeTimeouts?.QUERY_MS || 60000) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), window.StarHopeTimeouts?.QUERY_MS || 60000);
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
             const response = await fetch('/api/' + path, {method, signal: controller.signal,
                 ...(payload === undefined ? {} : {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)})});
@@ -38,18 +38,36 @@
         };
     }
     const practice = {owner: 0, epoch: 0, loading: 0, profileRead: 0, planRead: 0, question: null,
-        attempt: null, pending: null, requestId: '', started: 0, plan: [], recommendations: [], busy: false, timer: null};
+        attempt: null, pending: null, requestId: '', started: 0, plan: [], recommendations: [], busy: false, timer: null,
+        answerPhoto: null, answerPhotoUrl: ''};
+    function setAnswerPhoto(file) {
+        if (practice.answerPhotoUrl) URL.revokeObjectURL(practice.answerPhotoUrl);
+        practice.answerPhoto = file || null;
+        practice.answerPhotoUrl = file ? URL.createObjectURL(file) : '';
+        $('practiceAnswerPhotoName').textContent = file ? `已选择：${file.name || '手机照片'}（提交时由 AI 转录判分，不保存照片）` : '';
+        $('practiceAnswerPhotoClear').hidden = !file;
+        if ($('practiceAnswerPhoto').value) $('practiceAnswerPhoto').value = '';
+    }
     function dirty() {
-        return Boolean(practice.question && !practice.attempt && ($('practiceAnswer').value.trim() || $('practiceChoices').querySelector('input:checked') || practice.pending));
+        return Boolean(practice.question && !practice.attempt && ($('practiceAnswer').value.trim() || $('practiceChoices').querySelector('input:checked') || practice.answerPhoto || practice.pending));
     }
     function mayReplace() { return !practice.busy && (!dirty() || confirm('当前作答尚未提交，确定放弃并切换？')); }
+    function showStage(stage) {
+        $('practiceIdle').hidden = stage !== 'idle';
+        $('practiceAnswerStage').hidden = stage !== 'answer';
+        $('practiceReviewStage').hidden = stage !== 'review';
+    }
+    function backToIdle() {
+        if (practice.busy) return;
+        if (practice.attempt || !dirty() || confirm('当前作答尚未提交，确定返回题单？')) reset();
+    }
     function reset() {
         practice.loading++; practice.question = null; practice.attempt = null; practice.pending = null;
         $('practiceForm').hidden = true; $('practiceReview').hidden = true; $('practiceReport').hidden = true;
         $('practiceQuestionTitle').textContent = '准备好，开始下一道题';
-        $('practiceQuestionBody').textContent = '从今日题单中选择一道题，作答后即可对照原答案核对。';
+        $('practiceQuestionBody').textContent = '';
         $('practiceAnswer').value = ''; $('practiceReason').textContent = ''; $('practiceChoices').replaceChildren();
-        $('practiceAnswer').readOnly = false;
+        $('practiceAnswer').readOnly = false; setAnswerPhoto(null); showStage('idle');
     }
     function scope() { return {education_stage: $('practiceStage').value, subject: $('practiceSubject').value}; }
     async function locked(handler) {
@@ -126,7 +144,7 @@
             reset();
         }
         practice.owner = owner.id; window.LearningIdentity.set(owner.id);
-        $('practiceStatus').textContent = '先作答再核对，核对后更新同一份学习画像。';
+        $('practiceStatus').textContent = '先作答提交，AI 会自动判分并更新同一份学习画像。';
         await Promise.all([loadProfile(), loadPlan()]);
     }
     async function choose(row) {
@@ -151,6 +169,7 @@
                 input.name = 'practice-choice'; input.value = value; label.append(input); node('span', value, label);
             });
         }
+        showStage('answer');
         $('practiceQuestionTitle').focus({preventScroll: true});
         $('practiceQuestionBody').scrollIntoView({block: 'nearest', behavior: 'smooth'});
     }
@@ -165,13 +184,25 @@
         const selected = [...$('practiceChoices').querySelectorAll('input:checked')].map(el => el.value);
         if (!practice.pending && !$('practiceChoices').hidden && !selected.length) throw new Error('请先选择答案。');
         const answer = [selected.join('、'), $('practiceAnswer').value.trim()].filter(Boolean).join('\n');
-        if (!practice.pending && !answer) throw new Error('请先填写作答或选择答案。');
+        if (!practice.pending && !answer && !practice.answerPhoto) throw new Error('请先填写作答、选择答案或拍照上传解答。');
         await locked(async () => {
+            let answerImage = '';
+            if (!practice.pending && practice.answerPhoto) {
+                answerImage = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.onerror = () => reject(new Error('读取解答照片失败，请重试。'));
+                    reader.readAsDataURL(practice.answerPhoto);
+                });
+            }
             practice.pending ||= {request_id: practice.requestId, question_id: practice.question.question_id,
                 question_revision: practice.question.question_revision, student_answer: answer, origin: 'practice', outcome: 'ungraded',
+                answer_image: answerImage || undefined,
                 elapsed_seconds: Math.min(86400, Math.max(0, Math.round((performance.now() - practice.started) / 1000)))};
+            $('practiceStatus').textContent = '正在提交，AI 正在自动批改…';
             let row;
-            try { row = await request(`learning/learners/${practice.owner}/attempts`, 'POST', practice.pending); }
+            try { row = await request(`learning/learners/${practice.owner}/attempts`, 'POST', practice.pending,
+                window.StarHopeTimeouts?.UPLOAD_MS || 600000); }
             catch (error) {
                 if ([400, 404, 409, 422].includes(error.status)) practice.pending = null;
                 else {
@@ -180,13 +211,26 @@
                 }
                 throw error;
             }
-            practice.pending = null; practice.attempt = row;
+            practice.pending = null; practice.attempt = row; setAnswerPhoto(null);
             $('practiceForm').hidden = true; $('practiceReview').hidden = false;
+            $('practiceReviewTitle').textContent = `#${row.question_id} · ${row.subject}`;
+            preview($('practiceReviewQuestion'), row.content || '');
+            showStage('review');
             $('practiceSubmitted').textContent = row.student_answer;
-            preview($('practiceReference'), row.reference_answer || '原题暂无参考答案，请人工核对。');
-            $('practiceOutcome').value = row.outcome; $('practiceNotes').value = row.notes;
-            $('practiceErrors').querySelectorAll('input').forEach(input => { input.checked = false; });
-            $('practiceStatus').textContent = '作答已保存。请人工核对；待核对记录不计入正确率。';
+            preview($('practiceReference'), row.reference_answer || '原题暂无参考答案，未自动判分。');
+            $('practiceOutcome').value = row.outcome; $('practiceNotes').value = row.notes || '';
+            $('practiceErrors').querySelectorAll('input').forEach(input => { input.checked = (row.error_types || []).includes(input.value); });
+            const assessment = row.assessment || {};
+            const notes = [];
+            if (assessment.reason) notes.push('AI 分析：' + assessment.reason);
+            if (assessment.suggestion) notes.push('建议：' + assessment.suggestion);
+            if (assessment.image_note) notes.push(assessment.image_note);
+            if (assessment.grading_error) notes.push(assessment.grading_error);
+            if (row.bank_answer_filled) notes.push('本题原无答案，AI 参考解答已写入题库，请核对。');
+            $('practiceAiNote').textContent = notes.join(' '); $('practiceAiNote').hidden = !notes.length;
+            const autoGraded = row.assessment_source === 'practice_ai' && !assessment.grading_error && row.outcome !== 'ungraded';
+            $('practiceStatus').textContent = autoGraded ? '作答已保存，AI 已自动判分；如需修正可修改结果后保存。'
+                : '作答已保存，AI 未能自动判分；可对照原答案人工核对。';
         });
         await Promise.all([loadProfile(), loadPlan()]);
     }
@@ -282,10 +326,22 @@
             await listIssues();
         } finally { corrections.busy = false; $('correctionSave').disabled = false; }
     }
-    window.PracticeWorkspace = {open: () => openPractice().catch(error => { $('practiceStatus').textContent = error.message; })};
+    function receivePhoto(file) {
+        if (!practice.question) { $('practiceStatus').textContent = '请先在智能刷题中选择一道题，再从手机照片选择作答。'; return false; }
+        if (practice.attempt) { $('practiceStatus').textContent = '本题已提交，请选择下一题后再使用手机照片作答。'; return false; }
+        setAnswerPhoto(file);
+        $('practiceStatus').textContent = '已接收手机照片，提交时由 AI 转录并判分。';
+        return true;
+    }
+    window.PracticeWorkspace = {open: () => openPractice().catch(error => { $('practiceStatus').textContent = error.message; }), receivePhoto};
     window.QuestionCorrections = {open: () => listIssues().catch(error => { $('correctionsStatus').textContent = error.message; })};
     document.addEventListener('DOMContentLoaded', () => {
         $('practiceForm').addEventListener('submit', action('practiceStatus', submit));
+        $('practiceAnswerPhoto').addEventListener('change', () => {
+            const file = $('practiceAnswerPhoto').files[0];
+            if (file) setAnswerPhoto(file);
+        });
+        $('practiceAnswerPhotoClear').addEventListener('click', () => setAnswerPhoto(null));
         $('practiceGrade').addEventListener('click', action('practiceStatus', grade));
         $('practiceNext').addEventListener('click', action('practiceStatus', next));
         $('practiceStart').addEventListener('click', action('practiceStatus', next));
@@ -301,6 +357,9 @@
             option.append(input); node('span', label, option);
         });
         $('practiceReport').addEventListener('click', openReport);
+        $('practiceReviewReport').addEventListener('click', openReport);
+        $('practiceBack').addEventListener('click', action('practiceStatus', backToIdle));
+        $('practiceReviewBack').addEventListener('click', action('practiceStatus', backToIdle));
         $('questionReportForm').addEventListener('submit', action('questionReportStatus', report));
         $('questionReportCancel').addEventListener('click', () => { if (!reporting) $('questionReportDialog').close(); });
         $('questionReportDialog').addEventListener('cancel', event => { if (reporting) event.preventDefault(); });
